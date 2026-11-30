@@ -40,6 +40,12 @@ Everything is at the top of the script in `chumash/index.html`: `STORY` (chapter
 
 Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/chumash/
 
+## Vocabulary
+
+Jack's Quiz Friday words (list #5: astronomer, contrast, despair, flee, constellation, observe, prairie, space, spirit, value). **Study the Words**, **Word Quiz** (pick the meaning, then write the word), **Same or Opposite** (synonyms and antonyms, like the Monday homework) and **Mini-Stories** (pick the word that fits a short story about Jack and his friends). For a new list, change `WORDS`, `SAME`, `OPP` and `MINI` at the top of the script in `vocab/index.html` (the right answer is first in `SAME`) and the `5` in the best-score keys (`quiz5`, `same5`, `mini5`).
+
+Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/vocab/
+
 ## Reading
 
 Short stories at reading levels O–P with tap-to-answer comprehension questions. After each answer, "Show me in the story" highlights the sentences that prove it. To add a story, add an entry at the top of `STORIES` in `reading/index.html` (the first answer listed is the right one; `look` sentences must be copied exactly from the story; a paragraph starting with `## ` becomes a heading). Then run `node tools/check-reading.js` and fix anything it reports. Stories Jack hasn't opened yet show a NEW badge.

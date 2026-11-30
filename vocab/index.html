@@ -70,8 +70,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-o
 .sheet { background: var(--sand); border: 2px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 24px 16px 22px; text-align: center; transition: background .15s, border-color .15s; }
 .sheet.ok { background: var(--good-bg); border-color: var(--good); }
 .sheet.no { background: var(--bad-bg); border-color: var(--bad); }
-.sheet .word { font-size: clamp(48px, 13vw, 80px); font-weight: 800; line-height: 1.1; color: var(--vocab-a); }
+.sheet .word { font-size: clamp(40px, 11vw, 72px); overflow-wrap: anywhere; font-weight: 800; line-height: 1.1; color: var(--vocab-a); }
 .sheet .meaning { font-size: clamp(22px, 5.5vw, 28px); font-weight: 700; line-height: 1.3; margin: 6px 0 0; }
+.sheet .story { text-align: left; font-size: clamp(20px, 5vw, 24px); font-weight: 600; }
+.blank { display: inline-block; min-width: 3em; border-bottom: 3px solid var(--vocab-a); color: var(--vocab-a); font-weight: 800; }
 .sheet .ask { font-size: 18px; color: var(--muted); font-weight: 700; }
 .fix { min-height: 30px; margin-top: 10px; font-size: 18px; font-weight: 700; color: var(--bad); }
 .gloss { margin-top: 6px; font-size: 18px; font-weight: 600; line-height: 1.35; min-height: 24px; }
@@ -145,18 +147,53 @@ async function sendLog() {
   } catch (e) {}
 }
 
-/* The words from Jack's Friday vocabulary sheet (Quiz Friday, #4). */
+/* The words from Jack's Friday vocabulary sheet (Quiz Friday, #5). m = the sheet's meaning; note = the short way the other worksheets use it. */
 const WORDS = [
-  { w: 'depth', m: 'a distance below a surface; a deep place' },
-  { w: 'mystery', m: 'something that is not known, or difficult to understand', note: 'Mystery = something you don’t understand yet' },
-  { w: 'wonder', m: 'something that is very surprising, beautiful, or amazing', note: 'Wonder = feel curious or amazed' },
-  { w: 'explore', m: 'to travel over through a place to learn more about it or to find something', note: 'Explore = investigate to learn more' },
-  { w: 'fluency', m: 'the ability to read with accuracy, phrasing, and expression at an appropriate rate' },
-  { w: 'marsh', m: 'an area of soft, wet land that has many grasses and other plants' },
-  { w: 'refrain', m: 'to stop yourself from doing something' },
-  { w: 'luminous', m: 'giving off light; brightly lit' },
-  { w: 'inspire', m: 'to make a person want to do something; to give a person an idea about what to create' },
-  { w: 'perform', m: 'to do or present something to entertain an audience' }
+  { w: 'astronomer', m: 'a scientist who studies stars, planets, and other objects in space', note: 'Astronomer = space scientist' },
+  { w: 'contrast', m: 'when an artist uses very different or opposite elements of art', note: 'Contrast = how two things are different (bright stars, dark sky)' },
+  { w: 'despair', m: 'to lose hope or feel hopeless', note: 'Despair = hopelessness. Opposite: hope' },
+  { w: 'flee', m: 'to run away from danger', note: 'Flee = run away. Opposite: stay' },
+  { w: 'constellation', m: 'a group of stars that forms a particular shape in the sky', note: 'Constellation = a star picture' },
+  { w: 'observe', m: 'to watch someone or something carefully', note: 'Observe = watch carefully' },
+  { w: 'prairie', m: 'a large, mostly flat area of grassland in North America', note: 'Prairie = grassland' },
+  { w: 'space', m: 'a distant region where there are stars and planets, beyond the layer of air that surrounds Earth; also, an empty area between things', note: 'Two meanings: outer space, or a gap between things' },
+  { w: 'spirit', m: 'the force within someone that is believed to give the body life, energy, and power', note: 'Spirit = courage and energy' },
+  { w: 'value', m: 'an element of art: how light or dark a color appears to a viewer', note: 'Value also means importance or worth' }
+];
+const meaning = w => WORDS.find(x => x.w === w);
+
+/* Same or Opposite: like the synonym and antonym homework, with new practice items. The right answer is first. */
+const SAME = [
+  { cue: 'observe', a: ['watch carefully', 'run away', 'forget'] },
+  { cue: 'flee', a: ['escape', 'stay', 'sleep'] },
+  { cue: 'despair', a: ['hopelessness', 'joy', 'silliness'] },
+  { cue: 'spirit', a: ['courage and energy', 'sleepiness', 'fear'] },
+  { cue: 'prairie', a: ['grassland', 'desert', 'city'] },
+  { cue: 'value', a: ['worth', 'trouble', 'noise'] },
+  { cue: 'astronomer', a: ['space scientist', 'farmer', 'baker'] },
+  { cue: 'constellation', a: ['star pattern', 'rain cloud', 'moon crater'] },
+  { cue: 'contrast', a: ['difference', 'glue', 'music'] }
+];
+const OPP = [
+  { cue: 'hope', a: 'despair' }, { cue: 'stay', a: 'flee' }, { cue: 'ignore', a: 'observe' },
+  { cue: 'unimportant', a: 'value' }, { cue: 'sameness', a: 'contrast' }, { cue: 'fear', a: 'spirit' }
+];
+
+/* Mini-Stories: pick the word that fits the blank. */
+const MINI = [
+  { a: 'constellation', t: 'On a clear night, Jack and Eitan spotted seven bright stars that made the shape of a giant spoon. “Look, a ____!” said Eitan.', h: 'A constellation is a group of stars that makes a shape.' },
+  { a: 'astronomer', t: 'Dr. Levi spends every night at a giant telescope, studying planets and faraway stars. Dr. Levi is an ____.', h: 'An astronomer is a scientist who studies space.' },
+  { a: 'flee', t: 'The sprinkler suddenly sprayed the whole yard. Sammy and Ben had to ____ from the icy water as fast as they could!', h: 'Flee means run away from danger.' },
+  { a: 'despair', t: 'Barry’s Lego tower fell down for the third time. “I’ll NEVER finish!” he groaned. He was full of ____, until Jack helped him.', h: 'Despair means feeling hopeless.' },
+  { a: 'observe', t: 'Yonatan lay in the grass for ten whole minutes, watching the ants carry crumbs. He loves to ____ tiny creatures.', h: 'Observe means watch carefully.' },
+  { a: 'prairie', t: 'The horses galloped for miles across the wide, flat land. There was nothing but tall grass all over the ____.', h: 'A prairie is a big, flat grassland.' },
+  { a: 'space', t: 'The rocket roared past the clouds, past the air, and out into ____, where the stars and planets are.', h: 'Space is where the stars and planets are.' },
+  { a: 'space', t: 'Elan’s teacher smiled. “Leave a ____ between your words, so I can read them!”', h: 'Space can also mean an empty gap between things.' },
+  { a: 'spirit', t: 'The team was losing 5 to 0, but Jack shouted, “We can still do it!” His brave, happy ____ made everyone play harder.', h: 'Spirit means courage and energy.' },
+  { a: 'value', t: 'Nana’s silver Kiddush cup is very old and very important to the whole family. It has great ____ to them.', h: 'Value can mean importance or worth.' },
+  { a: 'value', t: 'In art class, Ben mixed white paint into dark blue, and the blue got lighter. He changed the color’s ____.', h: 'In art, value means how light or dark a color is.' },
+  { a: 'contrast', t: 'Eitan drew a bright yellow star on black paper. The ____ between the bright star and the dark paper made it pop!', h: 'Contrast is when things look very different, like bright and dark.' },
+  { a: 'contrast', t: 'One apple was big and red. The other was tiny and green. Sammy loved to ____ them and spot every difference.', h: 'To contrast is to notice how things are different.' }
 ];
 
 /* High scores: each finished round is logged once in the shared log and ranked against the others of its kind. */
@@ -176,17 +213,21 @@ function rankHTML(game, mode, low, t) {
 /* ---------- HOME ---------- */
 let Q = null;
 function home() {
-  Q = null;
-  const bq = store.get('quiz', null);
+  Q = null; M = null;
+  const bq = store.get('quiz5', null), bs = store.get('same5', null), bm = store.get('mini5', null);
   app.innerHTML = `
     <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a></div>
-    <div class="hero"><div class="word">explore</div><p>Learn the words, then take the quiz.</p></div>
+    <div class="hero"><div class="word">observe</div><p>Quiz Friday words (#5). Learn them, then play!</p></div>
     <div class="modes">
       <button class="mode" id="mStudy"><div class="ico">📚</div><b>Study the Words</b><span>All 10 words and what they mean</span></button>
       <button class="mode" id="mQuiz"><div class="ico">⭐</div><b>Word Quiz</b><span>10 questions, earn 3 stars</span><span class="best">${bq != null ? 'Best: ' + bq + ' / 10' : ''}</span></button>
+      <button class="mode" id="mSame"><div class="ico">🔁</div><b>Same or Opposite</b><span>Synonyms and antonyms</span><span class="best">${bs != null ? 'Best: ' + bs + ' / 10' : ''}</span></button>
+      <button class="mode" id="mMini"><div class="ico">🚀</div><b>Mini-Stories</b><span>Which word fits the story?</span><span class="best">${bm != null ? 'Best: ' + bm + ' / 10' : ''}</span></button>
     </div>`;
   $('mStudy').onclick = study;
   $('mQuiz').onclick = startQuiz;
+  $('mSame').onclick = () => startMC('same');
+  $('mMini').onclick = () => startMC('mini');
 }
 
 /* ---------- STUDY ---------- */
@@ -292,8 +333,8 @@ function redraw() {
 function finish() {
   sendLog();
   const stars = Q.right >= 10 ? 3 : Q.right >= 8 ? 2 : Q.right >= 5 ? 1 : 0, total = Q.qs.length;
-  const best = store.get('quiz', null), isBest = best == null || Q.right > best;
-  if (isBest) store.set('quiz', Q.right);
+  const best = store.get('quiz5', null), isBest = best == null || Q.right > best;
+  if (isBest) store.set('quiz5', Q.right);
   const rt = logRound({ game: 'vocab', mode: 'quiz', score: Q.right, total: Q.qs.length, label: `${Q.right} / ${Q.qs.length}` });
   const uniq = [...new Set(Q.missed)];
   app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>Word Quiz</h1></div>
@@ -312,8 +353,85 @@ function finish() {
   Q = null;
 }
 
+/* ---------- SAME OR OPPOSITE / MINI-STORIES ----------
+   Tap an answer, see why, then Next. 10 questions a round. */
+let M = null;
+const others = (w, n) => shuffle(WORDS.map(x => x.w).filter(x => x !== w)).slice(0, n);
+function startMC(mode) {
+  let qs;
+  if (mode === 'same') {
+    const items = shuffle([
+      ...SAME.map(x => ({ item: x.cue, word: x.cue, kind: 'synonym', ask: 'Which means the <b>SAME</b> as', big: x.cue, right: x.a[0], opts: shuffle(x.a), why: `${x.cue} = ${x.a[0]}` })),
+      ...OPP.map(x => ({ item: x.cue, word: x.a, kind: 'antonym', ask: 'Which vocabulary word is the <b>OPPOSITE</b> of', big: x.cue, right: x.a, opts: shuffle([x.a, ...others(x.a, 3)]), why: `${x.a} is the opposite of ${x.cue}. ${meaning(x.a).note}` }))
+    ]);
+    qs = [...items.filter(q => q.kind === 'synonym').slice(0, 5), ...items.filter(q => q.kind === 'antonym').slice(0, 5)];
+    qs = shuffle(qs);
+  } else {
+    qs = shuffle(MINI).slice(0, 10).map(x => ({ item: x.a, word: x.a, kind: 'mini-story', story: x.t, right: x.a, opts: shuffle([x.a, ...others(x.a, 3)]), why: x.h }));
+  }
+  M = { mode, qs, i: 0, right: 0, missed: [], marks: [], done: false };
+  showMC();
+}
+function showMC() {
+  const q = M.qs[M.i], title = M.mode === 'same' ? 'Same or Opposite' : 'Mini-Stories';
+  const top = q.story
+    ? `<div class="ask">Which word fits?</div><div class="meaning story">${q.story.replace('____', '<span class="blank" id="blank">______</span>')}</div>`
+    : `<div class="ask">${q.ask}</div><div class="word">${q.big}</div>`;
+  app.innerHTML = `
+    <div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${title}</h1><span class="pill">${M.i + 1} of ${M.qs.length}</span></div>
+    <div class="dots">${M.qs.map((_, n) => `<span class="dot ${M.marks[n] === true ? 'g' : M.marks[n] === false ? 'b' : ''}"></span>`).join('')}</div>
+    <div class="sheet" id="sheet" style="margin-top:14px">${top}<div class="gloss" id="gloss"></div></div>
+    <div class="opts" id="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
+    <div class="actions" id="nextRow" hidden><button class="btnbig" id="mcNext">${M.i + 1 < M.qs.length ? 'Next ›' : 'See my stars ›'}</button></div>`;
+  $('quit').onclick = () => { M = null; home(); };
+  document.querySelectorAll('#opts .opt').forEach(b => b.onclick = () => pickMC(+b.dataset.k));
+  $('mcNext').onclick = nextMC;
+}
+function pickMC(k) {
+  if (!M || M.done) return;
+  const q = M.qs[M.i], ok = q.opts[k] === q.right;
+  M.done = true; M.marks[M.i] = ok;
+  logAnswer({ game: 'vocab', mode: M.mode, item: q.item, kind: q.kind, ok });
+  if (ok) M.right++; else M.missed.push(q.word);
+  document.querySelectorAll('#opts .opt').forEach((b, n) => { b.disabled = true; if (q.opts[n] === q.right) b.classList.add('right'); else if (n === k) b.classList.add('wrong'); });
+  $('sheet').className = 'sheet ' + (ok ? 'ok' : 'no');
+  if ($('blank')) $('blank').textContent = q.right;
+  $('gloss').innerHTML = (ok ? '✅ ' : 'The answer is <b>' + q.right + '</b>. ') + q.why;
+  $('nextRow').hidden = false;
+}
+function nextMC() {
+  if (!M || !M.done) return;
+  M.done = false; M.i++;
+  if (M.i < M.qs.length) return showMC();
+  sendLog();
+  const total = M.qs.length, stars = M.right >= 10 ? 3 : M.right >= 8 ? 2 : M.right >= 5 ? 1 : 0, key = M.mode + '5';
+  const best = store.get(key, null), isBest = best == null || M.right > best;
+  if (isBest) store.set(key, M.right);
+  const rt = logRound({ game: 'vocab', mode: M.mode, score: M.right, total, label: `${M.right} / ${total}` });
+  const uniq = [...new Set(M.missed)].map(meaning), mode = M.mode;
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${mode === 'same' ? 'Same or Opposite' : 'Mini-Stories'}</h1></div>
+    <div class="result">
+      <div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('')}</div>
+      <div class="big">${M.right} / ${total}</div>
+      <div>${M.right === total ? 'Perfect!' : stars >= 2 ? 'Great job!' : 'Keep practicing!'}${isBest && best != null ? ' · new best!' : ''}</div>
+      ${rankHTML('vocab', mode, false, rt)}
+      ${uniq.length ? `<div class="missed"><h3>Words to practice</h3><div class="facts">${uniq.map(x => `<div class="fact">${x.w}<br><span style="font-size:15px;font-weight:600">${x.note}</span></div>`).join('')}</div></div>` : ''}
+      <div class="actions">
+        <button class="btnbig" id="again">Play again</button>
+        <button class="ghost" id="study">Study the words</button>
+        <button class="ghost" id="menu">Menu</button></div></div>`;
+  M = null;
+  $('quit').onclick = home; $('menu').onclick = home; $('study').onclick = study;
+  $('again').onclick = () => startMC(mode);
+}
+
 /* keyboard: 1–4 pick an answer, Enter goes to the next question */
 document.addEventListener('keydown', e => {
+  if (M && $('sheet')) {
+    if (!M.done && /^[1-4]$/.test(e.key)) { e.preventDefault(); pickMC(+e.key - 1); }
+    else if (M.done && e.key === 'Enter') { e.preventDefault(); nextMC(); }
+    return;
+  }
   if (!Q || !$('sheet')) return;
   if (Q.phase === 'ask' && /^[1-4]$/.test(e.key)) { e.preventDefault(); pick(+e.key - 1); }
   else if (Q.phase === 'write' && e.key === 'Enter') { e.preventDefault(); next(); }
