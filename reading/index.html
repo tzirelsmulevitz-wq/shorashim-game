@@ -201,6 +201,155 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'rescue-at-sleeping-whale-rock', type: 'adventure', title: 'Rescue at Sleeping Whale Rock', topic: 'Deep-sea mission', emoji: '🤿',
+    start: 'start',
+    nodes: {
+      'start': {
+        paras: [
+          '*Blip… blip…… blip.* Then the screen went dark.',
+          'Aunt Maya stared at her computer. “Oh no. We just lost Pip.”',
+          'It was Sunday, and Elan had brought Jack, Ben, and Sammy to visit his aunt’s ocean lab on a big white boat. Pip was her underwater robot, with a camera for an eye.',
+          '“Pip sent one last message,” said Aunt Maya. “*STUCK. NEXT TO THE ROCK THAT LOOKS LIKE A SLEEPING WHALE. LOOK FOR MY GREEN LIGHT.*”',
+          'She pointed at a tiny yellow submarine bobbing beside the boat. “Who wants to go on a rescue mission?”'
+        ],
+        check: { q: 'Who is Pip?',
+          a: ['Aunt Maya’s underwater robot', 'Elan’s pet fish', 'The captain of the boat'],
+          why: 'Pip is Aunt Maya’s robot. It has a camera for an eye.',
+          look: ['Pip was her underwater robot'] },
+        choices: [ { text: 'Climb into the yellow submarine!', to: 'dive' } ]
+      },
+      'dive': {
+        paras: [
+          'The submarine was called the Guppy. Inside, it was snug, with a big round window like a fishbowl.',
+          '*Glug, glug, glug.* Bubbles raced past the glass as they sank.',
+          '“Mission rules,” she said. “This lever works the robot claw. This button works the little snippers. If anything is ever tangled, snip first, then pull. Pulling a tangle just makes it tighter.”',
+          'Soon the water turned *murky*, so cloudy and dark that Sammy could barely see a fish swim by.',
+          'Ahead, the path split in two. On the left waved a thick forest of tall seaweed. On the right stretched a flat, sandy plain.',
+          '“The seaweed is a shortcut,” said Aunt Maya. “But it’s twisty.”'
+        ],
+        check: { q: 'What does *murky* mean?',
+          a: ['Cloudy and dark', 'Bright and sunny', 'Warm and bubbly'],
+          why: 'The sentence explains it: the water was so cloudy and dark that Sammy could barely see a fish.',
+          look: ['so cloudy and dark that Sammy could barely see a fish swim by'] },
+        choices: [
+          { text: 'Zoom through the seaweed shortcut', to: 'seaweed' },
+          { text: 'Cruise over the sandy plain', to: 'sand' }
+        ]
+      },
+      'seaweed': {
+        paras: [
+          '“Shortcut!” cheered Ben.',
+          'The Guppy slid into the seaweed. Long green ribbons slapped the window like the brushes in a car wash. *Swish. Swish. SWISH.*',
+          'Then the submarine stopped with a jerk. *Grrrrrr.* The motor whined.',
+          '“We’re stuck!” said Sammy.',
+          '“Seaweed is wrapped around the *propeller*,” said Aunt Maya. “That’s the spinning blade in the back that pushes us forward.”',
+          'Elan had an idea. “Go backward, slowly. Like unwinding spaghetti from a fork.”',
+          'It worked! The Guppy wiggled free and popped out the other side.'
+        ],
+        check: { q: 'What is a propeller?',
+          a: ['The spinning blade that pushes the submarine', 'The big round window', 'A kind of seaweed'],
+          why: 'Aunt Maya explains it: the propeller is the spinning blade in the back that pushes them forward.',
+          look: ['That’s the spinning blade in the back that pushes us forward.'] },
+        choices: [ { text: 'Keep going!', to: 'rocks' } ]
+      },
+      'sand': {
+        paras: [
+          '“Let’s take the safe way,” said Sammy.',
+          'The Guppy glided over the sand. A flounder, a flat fish with both eyes on one side of its head, flapped away. Ben laughed. “It looks like a pancake with googly eyes!”',
+          'Then two eyes poked up out of the sand. A stingray rose and sailed past the window like a giant flying blanket.',
+          '“The long way takes more time,” said Aunt Maya, checking her watch. “Pip’s battery is getting low. Let’s hurry.”'
+        ],
+        check: { q: 'What did Ben say the flounder looked like?',
+          a: ['A pancake with googly eyes', 'A giant flying blanket', 'A yellow submarine'],
+          why: 'Ben laughed because the flat fish looked like a pancake with googly eyes!',
+          look: ['It looks like a pancake with googly eyes!'] },
+        choices: [ { text: 'Keep going!', to: 'rocks' } ]
+      },
+      'rocks': {
+        paras: [
+          'At last they reached a field of giant rocks. Aunt Maya slowed the Guppy down.',
+          'Jack pressed his nose to the glass. Two of the rocks looked just like whales!',
+          'The first whale rock was leaping up out of the sand, with its tail curled high in the air. Near its tail, a light was blinking. *Red. Red. Red.*',
+          'The second whale rock lay flat and still, as if it were taking a nap. It was dark all around it. Nothing blinked.',
+          '“THERE!” Ben shouted, pointing at the blinking light. “That’s got to be Pip!”'
+        ],
+        check: { q: 'Who pressed his nose to the glass?',
+          a: ['Jack', 'Ben', 'Aunt Maya'],
+          why: 'Jack pressed his nose to the window and spotted the two whale rocks.',
+          look: ['Jack pressed his nose to the glass.'] },
+        choices: [
+          { text: 'Zoom to the blinking light!', to: 'puffer' },
+          { text: 'Check the whale rock that’s lying still', to: 'whale' }
+        ]
+      },
+      'puffer': {
+        paras: [
+          'The light wasn’t Pip at all. It was an old bicycle light stuck in the sand, still blinking away.',
+          'Right next to it sat a small spotted fish. It took one look at the submarine and puffed up into a prickly ball, as round as a soccer ball. *Pop!*',
+          '“A pufferfish!” said Elan. “They puff up when they get scared.”',
+          'Jack thought back to Pip’s message. “Wait. Pip said a *sleeping* whale. And a *green* light!”'
+        ],
+        check: { q: 'What was the blinking light really?',
+          a: ['An old bicycle light', 'Pip the robot', 'A glowing pufferfish'],
+          why: 'Surprise! It was just an old bicycle light stuck in the sand.',
+          look: ['It was an old bicycle light stuck in the sand, still blinking away.'] },
+        choices: [ { text: 'Turn around and try the other whale rock', to: 'whale' } ]
+      },
+      'whale': {
+        paras: [
+          'The Guppy crept up to the sleeping whale rock. Under its chin was a little cave.',
+          'Aunt Maya shined the lights inside. *Blink… blink…* There was a tiny green light, as weak as a firefly.',
+          '“PIP!” the boys cheered.',
+          'The robot was wedged in the cave. An old fishing line was wrapped around it again and again, like string around a yo-yo. In its claw, Pip held a rusty metal box!',
+          '“Pip’s battery is almost gone,” said Aunt Maya. “Elan, you’re on the claw. Jack, you’re on the snippers. What’s the plan?”',
+          '“Grab it and yank!” said Ben. “Fast!”'
+        ],
+        check: { q: 'What was Pip holding in its claw?',
+          a: ['A rusty metal box', 'A pufferfish', 'A bicycle light'],
+          why: 'The boys spotted a rusty metal box in Pip’s claw. What could be inside?',
+          look: ['In its claw, Pip held a rusty metal box!'] },
+        choices: [
+          { text: 'Grab Pip with the claw and pull', to: 'oops' },
+          { text: 'Use the snippers on the fishing line', to: 'super' },
+          { text: 'Ask Aunt Maya what to do', to: 'help' }
+        ]
+      },
+      'super': {
+        paras: [
+          'Jack remembered Aunt Maya’s rule. “Snip first, then pull!”',
+          '*Snip. Snip. Snip.* The fishing line floated away. Elan reached out with the claw and lifted Pip gently out of the cave, rusty box and all.',
+          'Back on the boat, Aunt Maya wiped off the box and gasped. Scratched on the lid were faded letters: *MAYA, AGE 9.*',
+          '“My lunchbox!” she cried. “I dropped it into the ocean when I was nine years old! I thought it was gone forever!”',
+          'She opened it. Inside was a note in a plastic bag: *If you find this, you are a real ocean explorer.*',
+          'Pip’s green light blinked twice, like a wink.'
+        ],
+        ending: { kind: 'super', title: 'The Real Ocean Explorers Ending', tip: 'You remembered Pip’s clues and Aunt Maya’s rule all by yourself. That’s deep-sea reading power!' }
+      },
+      'help': {
+        paras: [
+          '“Aunt Maya, what should we do?” asked Jack.',
+          'She smiled. “Remember my mission rules? What did I say about tangles?”',
+          'Jack thought hard. Then he snapped his fingers. “Snip first, then pull!”',
+          '*Snip. Snip.* Elan lifted Pip out with the claw just as its green light blinked off. Phew!',
+          'Back on the boat, Aunt Maya wiped off the rusty box. Scratched on the lid were the words *MAYA, AGE 9.*',
+          '“My old lunchbox!” she laughed. “I lost it when I was nine! Thanks for the rescue, team.”'
+        ],
+        ending: { kind: 'good', title: 'The Just-in-Time Ending', tip: 'You saved Pip with a little help. Next time, remember the mission rules from the start of the dive!' }
+      },
+      'oops': {
+        paras: [
+          '“Pull!” yelled Ben. Elan grabbed Pip with the claw and yanked.',
+          'The fishing line got tighter… and TIGHTER… *TWANG!* Pip bounced back like a rubber ball and bonked the window. *BONK!*',
+          'A giant cloud of mud puffed up. Now nobody could see a thing.',
+          '“Up we go,” sighed Aunt Maya. “We’ll come back with divers.”',
+          'At the top, Jack popped open the hatch just as a big wave rolled by. *SPLOOSH!* All four boys were soaked from their heads to their sneakers.',
+          'Sammy spit out some salty water. “Next time,” he said, “let’s read the rules.”'
+        ],
+        ending: { kind: 'oops', title: 'The Soggy Sneakers Ending', tip: 'Pulling a tangle makes it tighter! Look back at Aunt Maya’s mission rules.' }
+      }
+    }
+  },
+  {
     id: 'operation-runaway-racer', title: 'Operation Runaway Racer', topic: 'Rescue mission', emoji: '🏎️',
     paras: [
       '“STOP! STOP!” Ben jammed the brake button, but his brand-new remote-control car zoomed the other way.',
