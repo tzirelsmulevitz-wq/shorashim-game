@@ -72,6 +72,12 @@ Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/math/
 
 `math/digits-model.json` is a small neural network that reads handwritten digits on the iPad itself (`math/recognizer.js`). It was trained with `tools/train_digits.py` on the MNIST handwritten digit sample included in the `mnist` npm package (MNIST by Yann LeCun, Corinna Cortes and Christopher Burges, CC BY-SA 3.0). It reads about 96% of single digits correctly, so the game shows what it read before the answer is checked.
 
+## Sending results
+
+Every game logs Jack's answers on the iPad (`jacklog` in the browser's storage) and, at the end of each round, sends the whole log to the private `jack-progress` repo through `results-sync.js`, using the access token saved on the Progress page. The Progress page and the evening brief read it from there.
+
+`results-sync.js` (included by the games, the menu and the Progress page) keeps trying until a send goes through: 15 s, 30 s, 1 min, 2 min, then every 5 minutes while a page is open, and again whenever a page opens, comes back on screen or the iPad goes online. While results are waiting, a small notice shows in the bottom corner ("Results not sent yet · trying again", with Try now). If the token is missing or not accepted it says so and links to the Progress page, where a parent can paste a new one. Only a device that finished a round tries to send (`jackunsent`), so opening the Progress page on a parent's phone never replaces the iPad's results. New games should log with the same `jacklog` format, call `JackSync.send()` when a round ends, and include `<script src="../results-sync.js?v=1">` before `</body>`.
+
 ## Auto-update
 
 Safari can keep an old copy of a page for up to 10 minutes after a change. Every page includes the snippet in `tools/auto-update.html` (just before `</body>`): on load it compares the page with the live copy and switches to the new version if they differ, and if an update lands while a page is open it shows a "New update! Tap to get it" button. New pages should include the same snippet.

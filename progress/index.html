@@ -223,9 +223,10 @@ document.getElementById('send').onclick = async () => {
     const g = await fetch(API, { headers: h, cache: 'no-store' });
     if (g.status === 200) sha = (await g.json()).sha;
     else if (g.status !== 404) return say(g.status === 401 || g.status === 403 ? 'The token was not accepted. Paste a new one.' : 'GitHub said ' + g.status + '. Try again.');
-    const now = new Date().toISOString();
-    const body = { message: 'Results ' + now, content: b64(JSON.stringify({ updated: now, entries: load() }, null, 1)), ...(sha ? { sha } : {}) };
+    const now = new Date().toISOString(), entries = load();
+    const body = { message: 'Results ' + now, content: b64(JSON.stringify({ updated: now, entries }, null, 1)), ...(sha ? { sha } : {}) };
     const p = await fetch(API, { method: 'PUT', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (p.ok && window.JackSync) JackSync.sent(entries.reduce((m, e) => Math.max(m, +(e && e.t) || 0), 0));   /* clears the "not sent yet" notice */
     say(p.ok ? 'Sent. Claude can now read Jack\'s results.' : 'Not sent (' + p.status + '). Try again.');
   } catch (e) { say('No internet connection. Try again when you are online.'); }
 };
@@ -268,5 +269,6 @@ fetchRemote();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
 })();
 </script>
+<script src="../results-sync.js?v=1" charset="utf-8"></script>
 </body>
 </html>
