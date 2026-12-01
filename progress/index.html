@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Progress">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Jack's Progress</title>
 <style>
 :root {
@@ -66,26 +67,76 @@ h2 { font-size: 20px; margin: 26px 0 10px; }
 .legend .chip { font-family: inherit; font-size: 13px; }
 h3 { font-size: 17px; margin: 16px 0 6px; }
 #status { min-height: 24px; color: var(--good); font-weight: 700; margin-top: 12px; }
+.srcrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 4px; }
+.srcrow .sub { margin: 0; flex: 1; min-width: 200px; }
+.small { min-height: 44px; padding: 0 14px; font-size: 16px; }
+.dayhead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.dayhead h3 { flex: 1; text-align: center; margin: 0; font-size: 19px; }
+.navbtn { min-width: 52px; min-height: 48px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); color: var(--ink); font-weight: 800; font-size: 24px; line-height: 1; cursor: pointer; }
+.navbtn:disabled { opacity: .3; cursor: default; }
+.note { color: var(--muted); font-size: 15px; text-align: center; margin: 0 0 6px; }
+.gcard { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.gcard:last-child { border-bottom: 0; padding-bottom: 2px; }
+.gtop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.gtop .name { font-weight: 800; font-size: 19px; }
+.score { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score.good { color: var(--good); } .score.bad { color: var(--bad); }
+.line { color: var(--muted); font-size: 15px; margin-top: 5px; }
+.line b { color: var(--ink); font-weight: 700; }
+.chip.ui { font-family: var(--f-ui); font-size: 14px; }
+.hrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 11px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; border-radius: 10px; }
+.hrow:last-child { border-bottom: 0; }
+.hrow.sel { background: var(--good-bg); }
+.hrow .d { font-weight: 700; }
+.hrow .gm { color: var(--muted); font-size: 15px; }
+.hrow .n { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.trend { position: relative; padding: 8px 0 4px; border-bottom: 1px solid var(--line); }
+.trend:last-child { border-bottom: 0; }
+.trend h3 { margin: 4px 0 2px; }
+.trend .cap { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+.trend svg { display: block; width: 100%; overflow: visible; }
+.trend svg text { fill: var(--muted); font-family: var(--f-ui); font-size: 11px; }
+.trend svg .val { fill: var(--ink); font-weight: 700; }
+.trend svg .grid { stroke: var(--line); stroke-width: 1; }
+.trend svg .bar { fill: var(--block); }
+.trend svg .hit { fill: transparent; cursor: pointer; }
+.trend svg .hl.on { opacity: 1; }
+.trend svg .bar, .trend svg text { pointer-events: none; }
+.trend svg .hl { fill: var(--line); opacity: 0; pointer-events: none; }
+.tip { position: absolute; pointer-events: none; transform: translate(-50%, -100%); background: var(--ink); color: var(--sky); font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 10px; white-space: nowrap; z-index: 5; box-shadow: var(--shadow); }
+.seg { display: inline-flex; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; vertical-align: middle; margin-left: 8px; }
+.seg button { border: 0; background: var(--btn); color: var(--ink); padding: 6px 12px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 36px; }
+.seg button.on { background: var(--block); color: var(--block-ink); }
+h2 .seg { font-size: 15px; }
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1>Jack's Progress</h1></div>
-  <p class="sub">Every answer from Jack's games. Tap <b>Copy report</b> and paste it into a message to Claude.</p>
+  <div class="srcrow"><p class="sub" id="src"></p><button class="ghost small" id="refresh" type="button" hidden>↻ Refresh</button></div>
 
-  <h2 style="margin-top:6px">Chumash test readiness</h2>
-  <div class="card" id="ready"></div>
-  <p class="sub" id="src" style="margin:8px 0 0"></p>
+  <h2 style="margin-top:14px">Latest</h2>
+  <div class="card" id="day"></div>
 
-  <h2>All games</h2>
+  <section id="readyWrap" hidden>
+    <h2>Chumash test readiness</h2>
+    <div class="card" id="ready"></div>
+  </section>
 
-  <div class="card"><div class="games" id="totals"></div></div>
+  <h2>History</h2>
+  <div class="card" id="hist"></div>
 
-  <h2>Needs more practice</h2>
+  <h2>Trends</h2>
+  <div class="card" id="trends"></div>
+
+  <h2>Needs more practice <span class="seg" id="scope"><button type="button" data-s="recent">Last 2 weeks</button><button type="button" data-s="all">All time</button></span></h2>
   <div class="card" id="weak"></div>
 
   <h2>Doing well</h2>
   <div class="card" id="strong"></div>
+
+  <h2>Totals</h2>
+  <div class="card"><div class="games" id="totals"></div></div>
 
   <h2>Send to Claude</h2>
   <div class="card">
@@ -106,14 +157,195 @@ h3 { font-size: 17px; margin: 16px 0 6px; }
 <script src="../chumash/ready.js?v=2" charset="utf-8"></script>
 <script>
 const NAMES = { times: 'Times Tables', shorashim: 'Shorashim', vocab: 'Vocabulary', chumash: 'Chumash' };
-const jackOnly = a => a.filter(e => !e.who || e.who === 'Jack');   /* others in the family can play the Chumash game too */
+const GAME_ORDER = ['shorashim', 'vocab', 'times', 'chumash'];
+const MODES = {
+  times: { clock: 'Beat the Clock', quiz: 'Star Quiz' },
+  shorashim: { quiz: 'Quiz', match: 'Match' },
+  vocab: { quiz: 'Quiz', same: 'Same or Opposite', mini: 'Mini-Stories' },
+  chumash: { story: 'The Story', words: 'Word Match', cross: 'Cross It Out', match: 'Malach Match', build: 'Build the Answer', quiz: 'Word Quiz',
+    'sp-bank': 'Spelling: Letter Bank', 'sp-keys': 'Spelling: Aleph-Bet Keys', 'sp-write': 'Spelling: Look, Cover, Write',
+    ptest: 'Practice Test', today: 'Today’s Practice', 'd-hipuch': 'Vav Hahipuch', 'd-sofiyot': 'Endings', 'd-tchiliyot': 'Prefixes',
+    'd-mimi': 'Who Am I?', 'd-said': 'Who Said It?', 'd-tf': 'True or False' }
+};
+const gameName = g => NAMES[g] || g;
+const modeName = (g, m) => (MODES[g] && MODES[g][m]) || m || '';
+const jackOnly = a => a.filter(e => e && (!e.who || e.who === 'Jack'));   /* others in the family can play the Chumash game too */
+/* An answer: not a round summary. Chumash skill entries repeat an answer already logged, except in the practice test and
+   Today's Practice, where they are the only record. */
+const isAnswer = e => !e.round && e.item != null && (!e.skill || e.mode === 'ptest' || e.mode === 'today');
 function load() { try { return JSON.parse(localStorage.getItem('jacklog') || '[]'); } catch (e) { return []; } }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = id => document.getElementById(id);
+const pctOf = (r, n) => n ? Math.round(100 * r / n) : 0;
+const cls = p => p < 75 ? 'bad' : p >= 90 ? 'good' : '';
 
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const keyDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const plainDate = k => keyDate(k).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+function dayLabel(k, long) {
+  const today = dayKey(Date.now()), yest = dayKey(Date.now() - 86400000);
+  const d = keyDate(k), plain = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  if (k === today) return long ? 'Today · ' + plain : 'Today';
+  if (k === yest) return long ? 'Yesterday · ' + plain : 'Yesterday';
+  return long ? d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : plain;
+}
+const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function timeRange(a, b) {
+  if (b - a < 60000) return 'at ' + clock(a);
+  const A = clock(a), B = clock(b), ap = s => (s.match(/\s?[AP]M$/i) || [''])[0];
+  return (ap(A) && ap(A) === ap(B) ? A.slice(0, -ap(A).length) : A) + ' – ' + B;
+}
+const whenStr = t => t ? new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not yet';
+
+/* ---------- the day index ---------- */
+function buildIndex(entries) {
+  const days = {};
+  for (const e of entries) {
+    if (!e || !e.t || !e.game) continue;
+    const k = dayKey(e.t), D = days[k] = days[k] || {}, G = D[e.game] = D[e.game] || { ans: [], rounds: [], skills: [] };
+    if (e.round) G.rounds.push(e); else if (isAnswer(e)) G.ans.push(e); else if (e.skill) G.skills.push(e);
+  }
+  for (const k in days) for (const g in days[k]) if (!days[k][g].ans.length && !days[k][g].rounds.length) delete days[k][g];
+  const keys = Object.keys(days).filter(k => Object.keys(days[k]).length).sort();
+  return { days, keys };
+}
+const gamesOf = D => GAME_ORDER.filter(g => D[g]).concat(Object.keys(D).filter(g => !GAME_ORDER.includes(g)));
+function stat(list) { let r = 0; for (const a of list) if (a.ok) r++; return { right: r, n: list.length, pct: pctOf(r, list.length) }; }
+
+function itemLabel(a) {
+  let s = String(a.item);
+  if (a.kind === 'antonym') s = 'opposite of “' + s + '”';
+  else if (a.kind === 'synonym') s = 'same as “' + s + '”';
+  return s.length > 70 ? s.slice(0, 67) + '…' : s;
+}
+function chips(list, kind, max) {
+  const shown = list.slice(0, max || 12);
+  return `<div class="todo">${shown.map(c => `<span class="chip ui ${kind}">${c}</span>`).join('')}${list.length > shown.length ? `<span class="chip ui new">+${list.length - shown.length} more</span>` : ''}</div>`;
+}
+function ptestMiss(r) {
+  if (!r.secs || typeof CHUMASH_TEST === 'undefined') return '';
+  const miss = Object.keys(r.secs).filter(k => r.secs[k][0] < r.secs[k][1]).map(id => (CHUMASH_TEST.sections.find(s => s.id === id) || {}).name || id);
+  return miss.length ? ' (missed some in ' + esc(miss.join(', ')) + ')' : ' (all sections right)';
+}
+
+function gameHTML(g, G, prev) {
+  const s = stat(G.ans), all = G.ans.concat(G.rounds).sort((a, b) => a.t - b.t);
+  const modes = []; for (const e of all) if (!modes.includes(e.mode)) modes.push(e.mode);
+  const modeLines = modes.map(m => {
+    const rs = G.rounds.filter(r => r.mode === m), an = G.ans.filter(a => a.mode === m);
+    if (rs.length) return `<b>${esc(modeName(g, m))}</b>: ${rs.map(r => esc(r.label || (r.score + ' / ' + r.total)) + ptestMiss(r)).join(', ')}`;
+    const st = stat(an);
+    return `<b>${esc(modeName(g, m))}</b>: ${st.right} of ${st.n} right, round not finished`;
+  });
+  /* what he missed, with what he answered */
+  const miss = new Map();
+  for (const a of G.ans) if (!a.ok) {
+    const k = itemLabel(a), m = miss.get(k) || { n: 0, typed: [] };
+    m.n++; if (a.typed != null && a.typed !== '' && !m.typed.includes(String(a.typed))) m.typed.push(String(a.typed));
+    miss.set(k, m);
+  }
+  const missChips = [...miss].map(([k, m]) => esc(k) + (m.typed.length ? ' (answered ' + esc(m.typed.join(', ')) + ')' : '') + (m.n > 1 ? ' ×' + m.n : ''));
+  /* right only with English help on (Chumash) */
+  const helpRight = new Set(), plainRight = new Set();
+  for (const e of G.skills.concat(G.ans)) if (e.ok && e.skill) (e.help ? helpRight : plainRight).add(itemLabel(e));
+  const helpChips = [...helpRight].filter(x => !plainRight.has(x)).map(esc);
+  let cmp = '';
+  if (prev && s.n) {
+    const d = s.pct - prev.pct, arrow = d > 0 ? '▲ Up from' : d < 0 ? '▼ Down from' : 'Same as';
+    cmp = `<div class="line">${arrow} ${prev.pct}% (${prev.right} of ${prev.n}) on ${esc(plainDate(prev.k))}</div>`;
+  }
+  return `<div class="gcard"><div class="gtop"><span class="name">${esc(gameName(g))}</span>${s.n ? `<span class="score ${cls(s.pct)}">${s.right} of ${s.n} right</span>` : ''}</div>
+    <div class="line">${esc(timeRange(all[0].t, all[all.length - 1].t))}</div>
+    ${modeLines.map(l => `<div class="line">${l}</div>`).join('')}
+    ${missChips.length ? `<div class="line">Missed:</div>${chips(missChips, 'missed')}` : s.n ? '<div class="line">No misses.</div>' : ''}
+    ${helpChips.length ? `<div class="line">Right only with English help:</div>${chips(helpChips, 'help', 8)}` : ''}
+    ${cmp}</div>`;
+}
+
+let SEL = null;   /* the day shown in Latest; null = his newest day */
+function prevFor(ix, i, g) {
+  for (let j = i - 1; j >= 0; j--) { const G = ix.days[ix.keys[j]][g]; if (G && G.ans.length) return Object.assign({ k: ix.keys[j] }, stat(G.ans)); }
+  return null;
+}
+function renderDay(ix) {
+  const el = $('day'), keys = ix.keys;
+  if (!keys.length) { el.innerHTML = '<div class="empty">No results yet.</div>'; return; }
+  let i = SEL ? keys.indexOf(SEL) : -1; if (i < 0) { i = keys.length - 1; SEL = null; }
+  const k = keys[i], D = ix.days[k], newest = i === keys.length - 1;
+  const note = newest && k !== dayKey(Date.now()) ? '<p class="note">Nothing from today yet. This is his most recent day.</p>' : '';
+  el.innerHTML = `<div class="dayhead"><button class="navbtn" id="older" type="button" aria-label="Earlier day" ${i === 0 ? 'disabled' : ''}>‹</button><h3>${esc(dayLabel(k, true))}</h3><button class="navbtn" id="newer" type="button" aria-label="Later day" ${newest ? 'disabled' : ''}>›</button></div>${note}
+    ${gamesOf(D).map(g => gameHTML(g, D[g], prevFor(ix, i, g))).join('')}`;
+  $('older').onclick = () => { if (i > 0) { SEL = keys[i - 1]; renderAll(); } };
+  $('newer').onclick = () => { SEL = i + 1 >= keys.length - 1 ? null : keys[i + 1]; renderAll(); };
+}
+
+function renderHistory(ix) {
+  const el = $('hist'), shownKey = SEL || ix.keys[ix.keys.length - 1];
+  if (!ix.keys.length) { el.innerHTML = '<div class="empty">No results yet.</div>'; return; }
+  el.innerHTML = ix.keys.slice().reverse().map(k => {
+    const D = ix.days[k], gs = gamesOf(D), n = gs.reduce((t, g) => t + D[g].ans.length, 0);
+    const parts = gs.map(g => { const s = stat(D[g].ans); return s.n ? `${esc(gameName(g))} ${s.right}/${s.n}` : esc(gameName(g)); });
+    return `<button type="button" class="hrow${k === shownKey ? ' sel' : ''}" data-k="${k}"><div><div class="d">${esc(dayLabel(k) === plainDate(k) ? plainDate(k) : dayLabel(k) + ' · ' + plainDate(k))}</div><div class="gm">${parts.join(' · ')}</div></div><div class="n">${n} answer${n === 1 ? '' : 's'} ›</div></button>`;
+  }).join('');
+  el.querySelectorAll('.hrow').forEach(b => b.onclick = () => showDay(b.dataset.k, ix));
+}
+function showDay(k, ix) {
+  SEL = k === ix.keys[ix.keys.length - 1] ? null : k;
+  renderAll();
+  $('day').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- trends: % right each day he played, one small chart per game ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function barPath(x, y, w, h) { const r = Math.min(4, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function renderTrends(ix) {
+  const el = $('trends');
+  const games = GAME_ORDER.filter(g => ix.keys.some(k => ix.days[k][g] && ix.days[k][g].ans.length));
+  if (!games.length) { el.innerHTML = '<div class="empty">No results yet.</div>'; return; }
+  el.innerHTML = games.map(g => `<div class="trend" data-g="${g}"><h3>${esc(gameName(g))}</h3><div class="cap">% right each day he played · tap a bar to open that day</div><svg role="img"></svg></div>`).join('');
+  const W = Math.max(260, el.clientWidth - 32 || 560), H = 132, L = 36, R = 6, T = 18, B = 22, PW = W - L - R, PH = H - T - B;
+  el.querySelectorAll('.trend').forEach(box => {
+    const g = box.dataset.g, pts = ix.keys.filter(k => ix.days[k][g] && ix.days[k][g].ans.length).slice(-20).map(k => Object.assign({ k }, stat(ix.days[k][g].ans)));
+    const svg = box.querySelector('svg'), slot = PW / pts.length, bw = Math.min(24, Math.max(6, slot * 0.6)), step = Math.max(1, Math.ceil(40 / slot));
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+    svg.setAttribute('aria-label', `${gameName(g)}, % right each day: ` + pts.map(p => `${plainDate(p.k)} ${p.pct}%`).join(', '));
+    let s = '', hits = '';
+    pts.forEach((p, i) => { s += `<rect class="hl" data-i="${i}" x="${L + slot * i + 1}" y="${T - 4}" width="${slot - 2}" height="${PH + 8}" rx="6"/>`; });
+    for (const v of [0, 50, 100]) { const y = T + PH - PH * v / 100; s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${v}%</text>`; }
+    pts.forEach((p, i) => {
+      const cx = L + slot * (i + .5), h = PH * p.pct / 100, x = cx - bw / 2;
+      hits += `<rect class="hit" x="${L + slot * i}" y="${T - 4}" width="${slot}" height="${PH + 8 + B - 4}" data-i="${i}" aria-label="${esc(plainDate(p.k))}: ${p.right} of ${p.n} right"/>`;
+      if (h > 0) s += `<path class="bar" d="${barPath(x, T + PH - h, bw, h)}"/>`;
+      if ((pts.length - 1 - i) % step === 0) s += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${keyDate(p.k).getMonth() + 1}/${keyDate(p.k).getDate()}</text>`;
+      if (i === pts.length - 1) s += `<text class="val" x="${cx}" y="${T + PH - h - 5}" text-anchor="middle">${p.pct}%</text>`;
+    });
+    svg.innerHTML = s + hits;   /* tap targets on top, so a tap on a bar or its date lands on them */
+    let tip = null;
+    const hideTip = () => { if (tip) { tip.remove(); tip = null; } svg.querySelectorAll('.hl.on').forEach(r => r.classList.remove('on')); };
+    svg.querySelectorAll('.hit').forEach(r => {
+      const p = pts[+r.dataset.i];
+      r.addEventListener('pointerenter', () => {
+        hideTip(); svg.querySelector(`.hl[data-i="${r.dataset.i}"]`).classList.add('on');
+        tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = `${plainDate(p.k)} · ${p.right} of ${p.n} right (${p.pct}%)`;
+        box.appendChild(tip);
+        const sb = svg.getBoundingClientRect(), bb = box.getBoundingClientRect(), scale = sb.width / W, half = tip.offsetWidth / 2 + 2;
+        tip.style.left = Math.min(Math.max(sb.left - bb.left + (L + slot * (+r.dataset.i + .5)) * scale, half), bb.width - half) + 'px';
+        tip.style.top = (sb.top - bb.top + (T + PH - PH * p.pct / 100) * scale - 8) + 'px';
+      });
+      r.addEventListener('pointerleave', hideTip);
+      r.addEventListener('click', () => showDay(p.k, ix));
+    });
+  });
+}
+
+/* ---------- needs practice / doing well / totals ---------- */
+let SCOPE = (() => { try { return localStorage.getItem('jackprog:scope') || 'recent'; } catch (e) { return 'recent'; } })();
 function summarize(entries) {
   const byGame = {}, byItem = {};
   for (const e of entries) {
-    if (e.round || e.skill) continue;
+    if (!isAnswer(e)) continue;
     const g = byGame[e.game] = byGame[e.game] || { n: 0, right: 0 };
     g.n++; if (e.ok) g.right++;
     const key = e.game + '|' + e.item;
@@ -123,59 +355,83 @@ function summarize(entries) {
   const items = Object.values(byItem).map(i => ({ ...i, pct: Math.round(100 * i.right / i.n) }));
   return { byGame, items };
 }
+function renderLists(entries) {
+  const since = Date.now() - 14 * 86400000;
+  const { items } = summarize(SCOPE === 'all' ? entries : entries.filter(e => e.t >= since));
+  const row = i => `<div class="row"><div><div class="name">${esc(i.item)}</div><div class="gm">${esc(gameName(i.game))} · ${i.right} of ${i.n} right</div></div><div class="pct ${cls(i.pct)}">${i.pct}%</div></div>`;
+  const weak = items.filter(i => i.n >= 2 && i.pct < 75).sort((a, b) => a.pct - b.pct || b.n - a.n).slice(0, 25);
+  const strong = items.filter(i => i.n >= 3 && i.pct >= 90).sort((a, b) => b.pct - a.pct || b.n - a.n).slice(0, 25);
+  const when = SCOPE === 'all' ? '' : ' in the last 2 weeks';
+  $('weak').innerHTML = weak.length ? weak.map(row).join('') : `<div class="empty">Nothing${when}. Items show up here after at least 2 tries with under 75% right.</div>`;
+  $('strong').innerHTML = strong.length ? strong.map(row).join('') : `<div class="empty">Nothing${when}. Items show up here after at least 3 tries with 90% or more right.</div>`;
+  $('scope').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === SCOPE));
+}
+$('scope').querySelectorAll('button').forEach(b => b.onclick = () => { SCOPE = b.dataset.s; try { localStorage.setItem('jackprog:scope', SCOPE); } catch (e) {} renderAll(); });
 
-let REMOTE = null;
-function current() { const loc = load(); return REMOTE && Array.isArray(REMOTE.entries) && REMOTE.entries.length > loc.length ? REMOTE.entries : loc; }
-const whenStr = t => t ? new Date(t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not yet';
+function renderTotals(entries) {
+  const { byGame } = summarize(entries);
+  $('totals').innerHTML = Object.keys(NAMES).map(k => {
+    const g = byGame[k];
+    return `<div class="g"><b>${g ? Math.round(100 * g.right / g.n) + '%' : '–'}</b><span>${NAMES[k]}<br>${g ? g.n + ' answers' : 'no answers yet'}</span></div>`;
+  }).join('');
+}
+
+/* ---------- Chumash test readiness (only while a test is coming) ---------- */
 function renderReady(entries) {
-  const el = document.getElementById('ready');
-  if (!el || typeof chumashReadiness !== 'function') return;
+  const wrap = $('readyWrap'), el = $('ready');
+  if (typeof chumashReadiness !== 'function' || typeof chumashDaysLeft !== 'function' || chumashDaysLeft() < 0) { wrap.hidden = true; return; }
+  wrap.hidden = false;
   const R = chumashReadiness(entries), days = chumashDaysLeft(), pct = Math.round(100 * R.ready / R.total);
   const tests = entries.filter(e => e.round && e.game === 'chumash' && e.mode === 'ptest').slice(-5).reverse();
   const helpN = R.sections.reduce((n, x) => n + x.helpOnly, 0);
-  const secName = id => (CHUMASH_TEST.sections.find(s => s.id === id) || {}).name || id;
-  el.innerHTML = `<div class="rtop"><div><b>${R.ready} of ${R.total}</b> questions ready</div><div class="gm">${days > 1 ? 'Test in ' + days + ' days' : days === 1 ? 'Test tomorrow' : days === 0 ? 'Test today' : 'Test was'} · ${CHUMASH_TEST.label}</div></div>
+  el.innerHTML = `<div class="rtop"><div><b>${R.ready} of ${R.total}</b> questions ready</div><div class="gm">${days > 1 ? 'Test in ' + days + ' days' : days === 1 ? 'Test tomorrow' : 'Test today'} · ${CHUMASH_TEST.label}</div></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="gm">Ready = his latest try with no English help was right the first time.${helpN ? ` ${helpN} more ${helpN === 1 ? 'question was' : 'questions were'} only answered with English help on.` : ''} Last practiced: ${whenStr(R.last)}.</div>
     ${R.sections.map(s => `<div class="row"><div><div class="name">${esc(s.name)}${s.he ? ` <span class="he" dir="rtl">${s.he}</span>` : ''}</div><div class="gm">${s.ready} of ${s.total} ready · last practiced ${whenStr(s.t)}</div>${s.state !== 'ready' ? `<div class="todo">${s.items.filter(i => i.status !== 'ready').map(i => `<span class="chip ${i.status}" dir="rtl">${esc(i.label)}</span>`).join('')}</div>` : ''}</div><div class="pct ${s.state === 'ready' ? 'good' : s.ready === 0 ? 'bad' : ''}">${Math.round(100 * s.ready / s.total)}%</div></div>`).join('')}
     <div class="legend">Not ready yet: <span class="chip missed">missed</span> <span class="chip help">only with English help</span> <span class="chip new">not tried yet</span></div>
     <h3>Practice tests</h3>
-    ${tests.length ? tests.map(t => `<div class="gm">${whenStr(t.t)} · <b>${esc(t.label)}</b>${t.secs ? (Object.keys(t.secs).some(k => t.secs[k][0] < t.secs[k][1]) ? ' · missed some in: ' + Object.keys(t.secs).filter(k => t.secs[k][0] < t.secs[k][1]).map(secName).join(', ') : ' · all right') : ''}</div>`).join('') : '<div class="empty">No practice test yet. It’s on the Chumash page, under “Ready for the test?”.</div>'}`;
+    ${tests.length ? tests.map(t => `<div class="gm">${whenStr(t.t)} · <b>${esc(t.label)}</b>${ptestMiss(t)}</div>`).join('') : '<div class="empty">No practice test yet. It’s on the Chumash page, under “Ready for the test?”.</div>'}`;
 }
-function setSrc() {
-  const el = document.getElementById('src'); if (!el) return;
-  if (REMOTE && current() === REMOTE.entries) el.textContent = 'Showing Jack’s results sent from the iPad (last sent ' + whenStr(Date.parse(REMOTE.updated)) + ').';
-  else el.textContent = savedToken() ? 'Showing the results saved on this device.' : 'Showing the results saved on this device. To see Jack’s results from the iPad on your own phone, paste the access token at the bottom of this page once.';
+
+/* ---------- where the results come from ---------- */
+let REMOTE = null, CHECKING = false;
+function current() { const loc = load(); return REMOTE && Array.isArray(REMOTE.entries) && REMOTE.entries.length > loc.length ? REMOTE.entries : loc; }
+function setSrc(msg) {
+  const el = $('src'); if (!el) return;
+  $('refresh').hidden = !savedToken();
+  if (msg) { el.textContent = msg; return; }
+  if (REMOTE && current() === REMOTE.entries) el.textContent = 'Jack’s results from the iPad, last sent ' + whenStr(Date.parse(REMOTE.updated)) + '.';
+  else el.textContent = savedToken() ? 'Jack’s results saved on this device.' : 'Showing the results saved on this device. To see Jack’s results from the iPad on your own phone, paste the access token at the bottom of this page once.';
 }
-async function fetchRemote() {
+async function fetchRemote(manual) {
   const t = savedToken();
-  if (!t) return setSrc();
+  if (!t || CHECKING) return setSrc();
+  CHECKING = true; if (manual) setSrc('Checking for new results…');
+  let ok = false;
   try {
     const r = await fetch(API, { headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store' });
-    if (r.ok) { REMOTE = await r.json(); render(); }
-  } catch (e) {}
-  setSrc();
+    if (r.ok) { REMOTE = await r.json(); ok = true; renderAll(); }
+    else if (manual) { CHECKING = false; return setSrc(r.status === 401 || r.status === 403 ? 'The access token wasn’t accepted. Paste a new one at the bottom of this page.' : 'Couldn’t check (GitHub said ' + r.status + '). Try again.'); }
+  } catch (e) { if (manual) { CHECKING = false; return setSrc('Couldn’t check: no internet connection.'); } }
+  CHECKING = false; setSrc();
+  if (manual && ok) say('Up to date.');
 }
-function render() {
-  const entries = jackOnly(current()), { byGame, items } = summarize(entries);
-  renderReady(entries);
-  const totals = Object.keys(NAMES).map(k => {
-    const g = byGame[k];
-    return `<div class="g"><b>${g ? Math.round(100 * g.right / g.n) + '%' : '–'}</b><span>${NAMES[k]}<br>${g ? g.n + ' answers' : 'no answers yet'}</span></div>`;
-  }).join('');
-  document.getElementById('totals').innerHTML = totals;
+$('refresh').onclick = () => fetchRemote(true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fetchRemote(false); });
+setInterval(() => { if (document.visibilityState === 'visible') fetchRemote(false); }, 120000);
 
-  const row = i => `<div class="row"><div><div class="name">${esc(i.item)}</div><div class="gm">${NAMES[i.game] || i.game} · ${i.right} of ${i.n} right</div></div><div class="pct ${i.pct < 75 ? 'bad' : i.pct >= 90 ? 'good' : ''}">${i.pct}%</div></div>`;
-  const weak = items.filter(i => i.n >= 2 && i.pct < 75).sort((a, b) => a.pct - b.pct || b.n - a.n).slice(0, 25);
-  const strong = items.filter(i => i.n >= 3 && i.pct >= 90).sort((a, b) => b.pct - a.pct || b.n - a.n).slice(0, 25);
-  document.getElementById('weak').innerHTML = weak.length ? weak.map(row).join('') : '<div class="empty">Nothing yet. Items show up here after at least 2 tries with under 75% right.</div>';
-  document.getElementById('strong').innerHTML = strong.length ? strong.map(row).join('') : '<div class="empty">Nothing yet. Items show up here after at least 3 tries with 90% or more right.</div>';
+function renderAll() {
+  const entries = jackOnly(current()), ix = buildIndex(entries);
+  renderDay(ix); renderReady(entries); renderHistory(ix); renderTrends(ix); renderLists(entries); renderTotals(entries);
+  window.__IX = ix;
 }
+let rsz = null;
+window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => window.__IX && renderTrends(window.__IX), 150); });
 
 function report() {
   const entries = jackOnly(current()), { byGame, items } = summarize(entries);
   const lines = ['Jack\'s game results (from the Progress page, ' + new Date().toLocaleString() + ')', ''];
-  if (typeof chumashReadiness === 'function') {
+  if (typeof chumashReadiness === 'function' && typeof chumashDaysLeft === 'function' && chumashDaysLeft() >= 0) {
     const R = chumashReadiness(entries);
     lines.push('Chumash test (' + CHUMASH_TEST.label + ') readiness: ' + R.ready + ' of ' + R.total + ' questions ready (latest try without English help right the first time).');
     R.sections.forEach(s => lines.push(`- ${s.name}: ${s.ready} of ${s.total} ready${s.state === 'ready' ? '' : '; not ready: ' + s.items.filter(i => i.status !== 'ready').map(i => i.label + ' (' + i.status + ')').join(', ')}`));
@@ -194,8 +450,8 @@ function report() {
   return lines.join('\n');
 }
 
-function say(msg) { document.getElementById('status').textContent = msg; setTimeout(() => { document.getElementById('status').textContent = ''; }, 3000); }
-document.getElementById('copy').onclick = async () => {
+function say(msg) { $('status').textContent = msg; setTimeout(() => { $('status').textContent = ''; }, 3000); }
+$('copy').onclick = async () => {
   const text = report();
   try { await navigator.clipboard.writeText(text); say('Copied. Paste it into a message to Claude.'); }
   catch (e) {
@@ -204,36 +460,41 @@ document.getElementById('copy').onclick = async () => {
     t.remove();
   }
 };
-document.getElementById('clear').onclick = () => {
+$('clear').onclick = () => {
   if (!confirm('Erase all the logged answers on this iPad? Copy the report first if you want to keep it.')) return;
   try { localStorage.removeItem('jacklog'); } catch (e) {}
-  render(); say('Log cleared.');
+  renderAll(); say('Log cleared.');
 };
 const REPO = 'tzirelsmulevitz-wq/jack-progress', FILE = 'results.json', API = 'https://api.github.com/repos/' + REPO + '/contents/' + FILE;
 function savedToken() { try { return localStorage.getItem('jackgh') || ''; } catch (e) { return ''; } }
 function b64(text) { const bytes = new TextEncoder().encode(text); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
-document.getElementById('tok').placeholder = savedToken() ? 'Token saved on this device' : 'Paste the access token';
-document.getElementById('send').onclick = async () => {
-  const typed = document.getElementById('tok').value.trim(), t = typed || savedToken();
+$('tok').placeholder = savedToken() ? 'Token saved on this device' : 'Paste the access token';
+$('send').onclick = async () => {
+  const typed = $('tok').value.trim(), t = typed || savedToken();
   if (!t) return say('Paste the access token first.');
-  if (typed) { try { localStorage.setItem('jackgh', typed); } catch (e) {} document.getElementById('tok').value = ''; document.getElementById('tok').placeholder = 'Token saved on this device'; }
+  if (typed) { try { localStorage.setItem('jackgh', typed); } catch (e) {} $('tok').value = ''; $('tok').placeholder = 'Token saved on this device'; setSrc(); }
   const h = { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  const entries = load();
+  /* A device with no results of its own (a parent's phone) only saves the token and shows the iPad's results:
+     sending its empty log would wipe them. */
+  if (!entries.length) { say('Token saved. Showing Jack’s results from the iPad.'); return fetchRemote(true); }
   try {
     let sha = null;
     const g = await fetch(API, { headers: h, cache: 'no-store' });
     if (g.status === 200) sha = (await g.json()).sha;
     else if (g.status !== 404) return say(g.status === 401 || g.status === 403 ? 'The token was not accepted. Paste a new one.' : 'GitHub said ' + g.status + '. Try again.');
-    const now = new Date().toISOString(), entries = load();
+    const now = new Date().toISOString();
     const body = { message: 'Results ' + now, content: b64(JSON.stringify({ updated: now, entries }, null, 1)), ...(sha ? { sha } : {}) };
     const p = await fetch(API, { method: 'PUT', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (p.ok && window.JackSync) JackSync.sent(entries.reduce((m, e) => Math.max(m, +(e && e.t) || 0), 0));   /* clears the "not sent yet" notice */
     say(p.ok ? 'Sent. Claude can now read Jack\'s results.' : 'Not sent (' + p.status + '). Try again.');
+    if (p.ok) fetchRemote(false);
   } catch (e) { say('No internet connection. Try again when you are online.'); }
 };
-document.getElementById('forget').onclick = () => { try { localStorage.removeItem('jackgh'); } catch (e) {} document.getElementById('tok').placeholder = 'Paste the access token'; say('Token removed from this device.'); };
-render();
+$('forget').onclick = () => { try { localStorage.removeItem('jackgh'); } catch (e) {} $('tok').placeholder = 'Paste the access token'; setSrc(); say('Token removed from this device.'); };
+renderAll();
 setSrc();
-fetchRemote();
+fetchRemote(false);
 </script>
 <!-- auto-update -->
 <script>
