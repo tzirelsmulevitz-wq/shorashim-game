@@ -1172,6 +1172,67 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('reading:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('reading:' + k, JSON.stringify(v)); } catch (e) {} }
 };
+
+/* ---------- reading log: what he read, how long, and his answers ----------
+   Each time Jack opens a story is one session. Time counts only while the page is on screen and he
+   has tapped or scrolled in the last 2 minutes, so leaving the iPad on a story doesn't add up.
+   readSecs = on the story (or adventure pages), qSecs = on the questions (looking back included).
+   When the session ends (questions done, an ending reached, back to the list, or the page closed)
+   it goes in the shared results log as a round entry, and results-sync.js sends it. Each question
+   he answers is logged too. A session left open when Safari closed is saved on the next visit. */
+const IDLE_MS = 120000;
+let S = null, lastAct = Date.now();
+['pointerdown', 'touchstart', 'scroll', 'wheel', 'keydown'].forEach(ev => window.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+function logEntry(rec) { try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t: Date.now() }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} }
+function sendLog() { if (window.JackSync) JackSync.send(); else { try { localStorage.setItem('jackunsent', '1'); } catch (e) {} } }
+function sessSave() { try { if (S) localStorage.setItem('reading:open', JSON.stringify(S)); else localStorage.removeItem('reading:open'); } catch (e) {} }
+function sessStart(s, phase = 'read') {
+  sessEnd();
+  const now = Date.now();
+  S = { sid: s.id, story: s.title, mode: s.type === 'adventure' ? 'adventure' : 'story', start: now, last: now, readSecs: 0, qSecs: 0, phase,
+        n: s.type === 'adventure' ? 0 : s.qs.length, answered: 0, right: 0, pages: 0, toQs: phase === 'qs', finished: false, ending: null };
+  lastAct = now; sessSave();
+}
+function sessLabel(x) {
+  if (x.mode === 'adventure') return x.ending ? x.ending.label + ': ' + x.ending.title : 'stopped on page ' + Math.max(1, x.pages);
+  if (x.finished) return x.right + ' / ' + x.n;
+  if (x.answered) return x.answered + ' of ' + x.n + ' questions answered';
+  return x.toQs ? 'read it, questions not started' : 'left before the questions';
+}
+function sessEnd() {
+  if (!S) return;
+  const x = S; S = null; sessSave();
+  if (x.readSecs + x.qSecs < 10 && !x.answered) return;   /* opened and closed right away: not a reading session */
+  logEntry({ t: x.last || x.start, game: 'reading', mode: x.mode, round: true, sid: x.sid, story: x.story, start: x.start,
+             readSecs: x.readSecs, qSecs: x.qSecs, finished: x.finished, label: sessLabel(x),
+             score: x.right, total: x.mode === 'story' ? x.n : x.answered, ...(x.ending ? { ending: x.ending.kind } : {}), ...(x.pages ? { pages: x.pages } : {}) });
+  sendLog();
+}
+function logRead(q, ok) {
+  if (!S) return;
+  S.answered++; if (ok) S.right++;
+  logEntry({ game: 'reading', mode: S.mode, item: q, ok, sid: S.sid, story: S.story });
+  sessSave();
+}
+setInterval(() => {
+  if (!S || document.visibilityState !== 'visible' || Date.now() - lastAct > IDLE_MS) return;
+  if (S.phase === 'qs') S.qSecs++; else S.readSecs++;
+  S.last = Date.now();
+  if ((S.readSecs + S.qSecs) % 10 === 0) sessSave();
+}, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (!S) return;
+  if (document.visibilityState === 'hidden') return sessSave();
+  if (Date.now() - S.last > 30 * 60000) {   /* back after a long break: close the old session, start a new one on the same screen */
+    const st = STORIES.find(x => x.id === S.sid), ph = S.phase;
+    sessEnd(); if (st) sessStart(st, ph);
+  } else lastAct = Date.now();
+});
+let paused = null;   /* Safari can keep the page in memory when he leaves and show it again as it was */
+window.addEventListener('pagehide', () => { paused = S ? { sid: S.sid, phase: S.phase } : null; sessEnd(); });
+window.addEventListener('pageshow', e => { if (e.persisted && paused && !S) { const st = STORIES.find(x => x.id === paused.sid); if (st) sessStart(st, paused.phase); } paused = null; });
+/* a session left open when Safari closed the page last time */
+try { const old = JSON.parse(localStorage.getItem('reading:open') || 'null'); if (old && old.sid) { S = old; sessEnd(); } } catch (e) {}
 function prose(s, marks = []) {
   return s.paras.map(p => {
     const head = p.startsWith('## ');
@@ -1218,7 +1279,7 @@ const top0 = () => window.scrollTo(0, 0);
 
 /* ---------- HOME: list of stories ---------- */
 function home() {
-  closeSheet();
+  closeSheet(); sessEnd();
   const seen = store.get('seen', []);
   $app.innerHTML = `
     <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a></div>
@@ -1241,6 +1302,7 @@ function home() {
 function read(s) {
   const seen = store.get('seen', []);
   if (!seen.includes(s.id)) { seen.push(s.id); store.set('seen', seen); }
+  sessStart(s, 'read');
   $app.innerHTML = topbar('Stories', '') + `
     <article class="story">
       <span class="tag">${s.emoji} ${esc(s.topic)}</span>
@@ -1261,11 +1323,13 @@ function adventure(s) {
   const seen = store.get('seen', []);
   if (!seen.includes(s.id)) { seen.push(s.id); store.set('seen', seen); }
   A = { s, path: [], right: 0, asked: 0 };
+  sessStart(s, 'read');
   page(s.start);
 }
 function page(id) {
   const { s } = A, n = s.nodes[id], pg = { title: s.title, emoji: s.emoji, paras: n.paras };
   A.path.push(id);
+  if (S) { S.pages = A.path.length; sessSave(); }
   $app.innerHTML = topbar('Stories', '') + `
     <article class="story">
       <div class="tags"><span class="tag path">🧭 Choose your path</span><span class="tag">${s.emoji} ${esc(s.topic)}</span></div>
@@ -1286,6 +1350,7 @@ function checkFor(n, pg) {
     const ok = b.dataset.ok === '1';
     adv.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('right'); });
     A.asked++;
+    logRead(c.q, ok);
     if (ok) { A.right++; yay(); } else { b.classList.add('wrong'); nope(); }
     document.getElementById('pgText').innerHTML = prose(pg, c.look);
     document.getElementById('cfb').innerHTML = `<div class="fb ${ok ? 'yes' : 'no'} popin">
@@ -1309,6 +1374,7 @@ function endPage(id) {
   const { s } = A, n = s.nodes[id], e = ENDING[n.ending.kind], all = endingIds(s);
   const found = store.get('endings:' + s.id, []), fresh = !found.includes(id);
   if (fresh) { found.push(id); store.set('endings:' + s.id, found); }
+  if (S) { S.finished = true; S.ending = { kind: n.ending.kind, label: e.label.replace(/!$/, ''), title: n.ending.title }; sessEnd(); }
   document.getElementById('adv').innerHTML = `
     <div class="ending popin">
       <div class="medal">${e.medal}</div>
@@ -1341,7 +1407,10 @@ function closeSheet() { $sheet.hidden = true; $sheet.innerHTML = ''; document.bo
 
 /* ---------- QUESTIONS ---------- */
 let R = null;
-function startQs(s) { R = { s, i: 0, score: 0, res: [], missed: [] }; ask(); }
+function startQs(s) {
+  if (S && S.sid === s.id && !S.finished) { S.phase = 'qs'; S.toQs = true; sessSave(); } else sessStart(s, 'qs');
+  R = { s, i: 0, score: 0, res: [], missed: [] }; ask();
+}
 function ask() {
   const { s, i } = R, q = s.qs[i];
   const opts = shuffle(q.a.map((t, k) => ({ t, ok: k === 0 })));
@@ -1360,6 +1429,7 @@ function answer(btn) {
   const { s, i } = R, q = s.qs[i], ok = btn.dataset.ok === '1';
   document.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.ok === '1') b.classList.add('right'); });
   R.res[i] = ok;
+  logRead(q.q, ok);
   if (ok) { R.score++; yay(); document.querySelector('.pill').textContent = '⭐ ' + R.score; }
   else { btn.classList.add('wrong'); nope(); R.missed.push(q); }
   const last = i === s.qs.length - 1;
@@ -1380,6 +1450,7 @@ function done() {
   const { s, score } = R, n = s.qs.length, k = starsFor(score, n);
   const best = store.get('best:' + s.id, null), isBest = best == null || score > best;
   if (isBest) store.set('best:' + s.id, score);
+  if (S && S.sid === s.id) { S.finished = true; sessEnd(); }
   $app.innerHTML = topbar('Stories', '') + `
     <div class="result popin">
       ${starRow(k)}
@@ -1436,5 +1507,6 @@ home();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
 })();
 </script>
+<script src="../results-sync.js?v=1" charset="utf-8"></script>
 </body>
 </html>

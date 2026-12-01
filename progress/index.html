@@ -84,6 +84,10 @@ h3 { font-size: 17px; margin: 16px 0 6px; }
 .line { color: var(--muted); font-size: 15px; margin-top: 5px; }
 .line b { color: var(--ink); font-weight: 700; }
 .chip.ui { font-family: var(--f-ui); font-size: 14px; }
+.rsess { margin-top: 10px; }
+.rsess .tm { color: var(--muted); white-space: nowrap; }
+.rmiss { margin: 4px 0 0; padding-left: 0; list-style: none; color: var(--bad); font-size: 15px; }
+.rmiss li { margin-top: 2px; }
 .hrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 11px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; border-radius: 10px; }
 .hrow:last-child { border-bottom: 0; }
 .hrow.sel { background: var(--good-bg); }
@@ -156,9 +160,10 @@ h2 .seg { font-size: 15px; }
 </main>
 <script src="../chumash/ready.js?v=2" charset="utf-8"></script>
 <script>
-const NAMES = { times: 'Times Tables', shorashim: 'Shorashim', vocab: 'Vocabulary', chumash: 'Chumash' };
-const GAME_ORDER = ['shorashim', 'vocab', 'times', 'chumash'];
+const NAMES = { reading: 'Reading', shorashim: 'Shorashim', vocab: 'Vocabulary', times: 'Times Tables', chumash: 'Chumash' };
+const GAME_ORDER = ['reading', 'shorashim', 'vocab', 'times', 'chumash'];
 const MODES = {
+  reading: { story: 'Story', adventure: 'Choose your path' },
   times: { clock: 'Beat the Clock', quiz: 'Star Quiz' },
   shorashim: { quiz: 'Quiz', match: 'Match' },
   vocab: { quiz: 'Quiz', same: 'Same or Opposite', mini: 'Mini-Stories' },
@@ -230,7 +235,32 @@ function ptestMiss(r) {
   return miss.length ? ' (missed some in ' + esc(miss.join(', ')) + ')' : ' (all sections right)';
 }
 
+/* Reading: one round entry per story he opened (readSecs, qSecs, label, finished), plus his answers */
+const mins = secs => secs < 60 ? (secs > 0 ? secs + ' sec' : '0 min') : Math.round(secs / 60) + ' min';
+const readSecsOf = list => list.reduce((n, r) => n + (r.readSecs || 0) + (r.qSecs || 0), 0);
+function readingHTML(G) {
+  const ss = G.rounds.slice().sort((a, b) => (a.start || a.t) - (b.start || b.t)), total = readSecsOf(ss);
+  const ts = ss.map(r => r.start || r.t).concat(G.ans.map(a => a.t), ss.map(r => r.t));
+  const fin = ss.filter(r => r.finished).length, st = stat(G.ans), used = new Set();
+  const q = a => esc(String(a.item).replace(/\*/g, '')).slice(0, 120);
+  const rows = ss.map(r => {
+    const mine = G.ans.filter(a => !used.has(a) && a.sid === r.sid && a.t >= (r.start || r.t) - 1000 && a.t <= r.t + 1000);
+    mine.forEach(a => used.add(a));
+    const missed = mine.filter(a => !a.ok);
+    const res = r.mode === 'story' && r.finished ? `${r.score} of ${r.total} questions right` : esc(r.label || '');
+    return `<div class="rsess"><div><span aria-hidden="true">${r.mode === 'adventure' ? '🧭' : '📖'}</span> <b>${esc(r.story || 'A story')}</b> <span class="tm">· ${esc(clock(r.start || r.t))}</span></div>
+      <div class="line">${res}${r.mode === 'adventure' && r.total ? ` · quick checks ${r.score} of ${r.total} right` : ''} · ${mins(r.readSecs || 0)} reading${r.qSecs ? ', ' + mins(r.qSecs) + ' on questions' : ''}</div>
+      ${missed.length ? `<ul class="rmiss">${missed.map(a => `<li>✗ ${q(a)}</li>`).join('')}</ul>` : ''}</div>`;
+  });
+  const open = G.ans.filter(a => !used.has(a));
+  if (open.length) { const o = stat(open); rows.push(`<div class="rsess"><div class="line">A story is still open: ${o.right} of ${o.n} questions right so far.</div></div>`); }
+  return `<div class="gcard"><div class="gtop"><span class="name">Reading</span><span class="score">${mins(total)}</span></div>
+    <div class="line">${esc(timeRange(Math.min(...ts), Math.max(...ts)))}${ss.length ? ` · ${fin} of ${ss.length} ${ss.length === 1 ? 'story' : 'stories'} finished` : ''}${st.n ? ` · ${st.right} of ${st.n} questions right` : ''}</div>
+    ${rows.join('')}</div>`;
+}
+
 function gameHTML(g, G, prev) {
+  if (g === 'reading') return readingHTML(G);
   const s = stat(G.ans), all = G.ans.concat(G.rounds).sort((a, b) => a.t - b.t);
   const modes = []; for (const e of all) if (!modes.includes(e.mode)) modes.push(e.mode);
   const modeLines = modes.map(m => {
@@ -286,7 +316,10 @@ function renderHistory(ix) {
   if (!ix.keys.length) { el.innerHTML = '<div class="empty">No results yet.</div>'; return; }
   el.innerHTML = ix.keys.slice().reverse().map(k => {
     const D = ix.days[k], gs = gamesOf(D), n = gs.reduce((t, g) => t + D[g].ans.length, 0);
-    const parts = gs.map(g => { const s = stat(D[g].ans); return s.n ? `${esc(gameName(g))} ${s.right}/${s.n}` : esc(gameName(g)); });
+    const parts = gs.map(g => {
+      if (g === 'reading') { const r = D[g].rounds; return r.length ? `Reading ${r.length} ${r.length === 1 ? 'story' : 'stories'}, ${mins(readSecsOf(r))}` : 'Reading'; }
+      const s = stat(D[g].ans); return s.n ? `${esc(gameName(g))} ${s.right}/${s.n}` : esc(gameName(g));
+    });
     return `<button type="button" class="hrow${k === shownKey ? ' sel' : ''}" data-k="${k}"><div><div class="d">${esc(dayLabel(k) === plainDate(k) ? plainDate(k) : dayLabel(k) + ' · ' + plainDate(k))}</div><div class="gm">${parts.join(' · ')}</div></div><div class="n">${n} answer${n === 1 ? '' : 's'} ›</div></button>`;
   }).join('');
   el.querySelectorAll('.hrow').forEach(b => b.onclick = () => showDay(b.dataset.k, ix));
@@ -302,24 +335,32 @@ const NS = 'http://www.w3.org/2000/svg';
 function barPath(x, y, w, h) { const r = Math.min(4, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
 function renderTrends(ix) {
   const el = $('trends');
-  const games = GAME_ORDER.filter(g => ix.keys.some(k => ix.days[k][g] && ix.days[k][g].ans.length));
+  const has = (k, g) => { const G = ix.days[k][g]; return G && (g === 'reading' ? G.rounds.length : G.ans.length); };
+  const games = GAME_ORDER.filter(g => ix.keys.some(k => has(k, g)));
   if (!games.length) { el.innerHTML = '<div class="empty">No results yet.</div>'; return; }
-  el.innerHTML = games.map(g => `<div class="trend" data-g="${g}"><h3>${esc(gameName(g))}</h3><div class="cap">% right each day he played · tap a bar to open that day</div><svg role="img"></svg></div>`).join('');
+  el.innerHTML = games.map(g => `<div class="trend" data-g="${g}"><h3>${esc(gameName(g))}</h3><div class="cap">${g === 'reading' ? 'Minutes reading each day' : '% right each day he played'} · tap a bar to open that day</div><svg role="img"></svg></div>`).join('');
   const W = Math.max(260, el.clientWidth - 32 || 560), H = 132, L = 36, R = 6, T = 18, B = 22, PW = W - L - R, PH = H - T - B;
   el.querySelectorAll('.trend').forEach(box => {
-    const g = box.dataset.g, pts = ix.keys.filter(k => ix.days[k][g] && ix.days[k][g].ans.length).slice(-20).map(k => Object.assign({ k }, stat(ix.days[k][g].ans)));
+    const g = box.dataset.g, rd = g === 'reading';
+    const pts = ix.keys.filter(k => has(k, g)).slice(-20).map(k => {
+      const G = ix.days[k][g];
+      if (!rd) { const st = stat(G.ans); return Object.assign({ k, v: st.pct, val: st.pct + '%', tip: `${st.right} of ${st.n} right (${st.pct}%)` }, st); }
+      const secs = readSecsOf(G.rounds), n = G.rounds.length;
+      return { k, v: secs / 60, val: mins(secs), tip: `${n} ${n === 1 ? 'story' : 'stories'}, ${mins(secs)}` };
+    });
+    const top = rd ? Math.max(10, Math.ceil(Math.max(...pts.map(p => p.v)) / 10) * 10) : 100;
     const svg = box.querySelector('svg'), slot = PW / pts.length, bw = Math.min(24, Math.max(6, slot * 0.6)), step = Math.max(1, Math.ceil(40 / slot));
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
-    svg.setAttribute('aria-label', `${gameName(g)}, % right each day: ` + pts.map(p => `${plainDate(p.k)} ${p.pct}%`).join(', '));
+    svg.setAttribute('aria-label', `${gameName(g)}, ${rd ? 'minutes reading' : '% right'} each day: ` + pts.map(p => `${plainDate(p.k)} ${p.val}`).join(', '));
     let s = '', hits = '';
     pts.forEach((p, i) => { s += `<rect class="hl" data-i="${i}" x="${L + slot * i + 1}" y="${T - 4}" width="${slot - 2}" height="${PH + 8}" rx="6"/>`; });
-    for (const v of [0, 50, 100]) { const y = T + PH - PH * v / 100; s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${v}%</text>`; }
+    for (const v of [0, top / 2, top]) { const y = T + PH - PH * v / top; s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${v}${rd ? '' : '%'}</text>`; }
     pts.forEach((p, i) => {
-      const cx = L + slot * (i + .5), h = PH * p.pct / 100, x = cx - bw / 2;
-      hits += `<rect class="hit" x="${L + slot * i}" y="${T - 4}" width="${slot}" height="${PH + 8 + B - 4}" data-i="${i}" aria-label="${esc(plainDate(p.k))}: ${p.right} of ${p.n} right"/>`;
+      const cx = L + slot * (i + .5), h = PH * Math.min(p.v, top) / top, x = cx - bw / 2;
+      hits += `<rect class="hit" x="${L + slot * i}" y="${T - 4}" width="${slot}" height="${PH + 8 + B - 4}" data-i="${i}" aria-label="${esc(plainDate(p.k))}: ${esc(p.tip)}"/>`;
       if (h > 0) s += `<path class="bar" d="${barPath(x, T + PH - h, bw, h)}"/>`;
       if ((pts.length - 1 - i) % step === 0) s += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${keyDate(p.k).getMonth() + 1}/${keyDate(p.k).getDate()}</text>`;
-      if (i === pts.length - 1) s += `<text class="val" x="${cx}" y="${T + PH - h - 5}" text-anchor="middle">${p.pct}%</text>`;
+      if (i === pts.length - 1) s += `<text class="val" x="${cx}" y="${T + PH - h - 5}" text-anchor="middle">${p.val}</text>`;
     });
     svg.innerHTML = s + hits;   /* tap targets on top, so a tap on a bar or its date lands on them */
     let tip = null;
@@ -328,11 +369,11 @@ function renderTrends(ix) {
       const p = pts[+r.dataset.i];
       r.addEventListener('pointerenter', () => {
         hideTip(); svg.querySelector(`.hl[data-i="${r.dataset.i}"]`).classList.add('on');
-        tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = `${plainDate(p.k)} · ${p.right} of ${p.n} right (${p.pct}%)`;
+        tip = document.createElement('div'); tip.className = 'tip'; tip.textContent = `${plainDate(p.k)} · ${p.tip}`;
         box.appendChild(tip);
         const sb = svg.getBoundingClientRect(), bb = box.getBoundingClientRect(), scale = sb.width / W, half = tip.offsetWidth / 2 + 2;
         tip.style.left = Math.min(Math.max(sb.left - bb.left + (L + slot * (+r.dataset.i + .5)) * scale, half), bb.width - half) + 'px';
-        tip.style.top = (sb.top - bb.top + (T + PH - PH * p.pct / 100) * scale - 8) + 'px';
+        tip.style.top = (sb.top - bb.top + (T + PH - PH * Math.min(p.v, top) / top) * scale - 8) + 'px';
       });
       r.addEventListener('pointerleave', hideTip);
       r.addEventListener('click', () => showDay(p.k, ix));
