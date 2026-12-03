@@ -4,7 +4,7 @@ The main page (https://tzirelsmulevitz-wq.github.io/shorashim-game/) is Jack's m
 
 ## Shorashim
 
-A flash card game for 36 shorashim (Hebrew roots) from Parshas Vayera: flip cards, a 10-question quiz, and a match game.
+A flash card game for 42 shorashim (Hebrew roots) from Parshas Vayera: flip cards, a 10-question quiz, and a match game.
 
 Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/shorashim/
 
@@ -54,7 +54,7 @@ Short stories at reading levels O–P with tap-to-answer comprehension questions
 
 **Reading log.** Each time Jack opens a story is one session. Time counts only while the page is on screen and he has tapped or scrolled in the last 2 minutes, so leaving the iPad on a story doesn't add up: `readSecs` is time on the story or adventure pages, `qSecs` time on the questions (looking back included). When a session ends (questions finished, an ending reached, back to the list, or the page closed) it goes in `jacklog` as a round entry: `game: 'reading'`, `mode: 'story' | 'adventure'`, `sid`, `story` (title), `start`, `readSecs`, `qSecs`, `finished`, `label` (e.g. "6 / 7", "left before the questions", "Super ending: …"), `score`, `total`, and for adventures `ending` and `pages`. Each question and quick check he answers is logged as an answer with `sid` and `story`. A session still open when Safari closed the page is saved on the next visit (`reading:open`). Sessions under 10 seconds with no answers aren't logged.
 
-A scheduled task posts a new story on random days (about 2–3 a week), rotating through many kinds: sports, magic tricks, true stories about real people, fun facts, how-tos, science experiments, cards, building, Lego, places near home, Shabbos and the Jewish holidays. Its commits start with `Reading: add`.
+A scheduled task posts a new story on random days (about 4–5 a week), rotating through many kinds: sports, magic tricks, true stories about real people, fun facts, how-tos, science experiments, cards, building, Lego, places near home, Shabbos and the Jewish holidays. Its commits start with `Reading: add`.
 
 Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/reading/
 
