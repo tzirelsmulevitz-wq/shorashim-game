@@ -1,6 +1,6 @@
 # Jack's Games
 
-The main page (https://tzirelsmulevitz-wq.github.io/shorashim-game/) is Jack's menu: Shorashim, Times Tables and Reading.
+The main page (https://tzirelsmulevitz-wq.github.io/shorashim-game/) is Jack's menu: Shorashim, Times Tables, Reading, Chumash, Vocabulary and Telling Time.
 
 ## Shorashim
 
@@ -64,6 +64,25 @@ A 7th grade review game (colonies to the Declaration of Independence): study car
 
 Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/road-to-1776/
 
+## Telling Time
+
+Learning to read a clock from the very beginning, with a real watch as the prize. Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/clock/
+
+**The map is a watch.** Its 12 numbers are the 12 levels, and each one lights up gold when Jack passes it. The hour hand points at the level he's on. When all 12 are lit and a grown-up confirms he read a real clock, the watch turns gold and shows his prize (a photo of the real watch, if one was added in Grown-ups).
+
+1. O'clock · 2. Half past · 3. ⚡ Boss: o'clock and half past (8 right in 60 s) · 4. Quarter past · 5. Quarter to · 6. ⚡ Boss: all the quarters (8 in 75 s) · 7. Count by 5s · 8. To the minute · 9. ⚡ Boss: any time (8 in 90 s, no helper numbers) · 10. AM or PM? · 11. How long? · 12. ⌚ The Watch Test (15 questions, no hints, 13 to pass).
+
+- Each level opens with a few **Learn** cards (animated clocks), shown before the first round and again with 📘 Learn.
+- Normal levels are 10 questions mixing: **set the clock** (drag the hands; they turn together like a real clock, and snap to the level's step; ± buttons too), **pick the time**, **type the time** (tap the hour, then type 2-digit minutes), **find the clock** for a time or words like "quarter to 6", **AM or PM** (things from Jack's day, with his friends), and **how long** / **when does it end**. 8 of 10 (⭐⭐) lights the number. 💡 Help shows the minute numbers, colors how far the long hand went and gives a clue, but answers with help don't count for stars.
+- Wrong answers show the right one: the hands move there and it explains what the long and short hands are doing.
+- Wrong answers in the choices come from real mix-ups (the hour hand almost at the next number, the hands swapped, quarter past vs quarter to, reading the number the long hand points to as minutes).
+- Avatars: one for each number lit up, plus specials (⭐⭐⭐ on a level, on 6 levels, 3 and 7 days in a row, beating a boss high score 3 times). Tap the avatar at the top.
+- 🧪 Clock Lab: drag the hands and see the time in numbers and words, or show the time right now.
+
+**Screen time bank.** Lighting up a number: +5 min (boss +10, Watch Test +15), once per level. Replaying a lit level: +1 for ⭐⭐, +2 for ⭐⭐⭐ (boss: +3 for a new high score, +1 otherwise; Watch Test again: +2), up to a daily practice limit (20 by default). Playing 3 days in a row: +5 (every 3rd day). Only a grown-up can cash minutes in, in 🔒 Grown-ups, which asks for a 4-digit PIN (the first time: the year you were born, then make the PIN). There you can also give a bonus or fix the bank, change the daily limit, add a photo and name for the watch, open all levels (numbers still light only when passed) and change the PIN. The game can't change the iPad's own Screen Time settings: the bank is a record of minutes earned and given.
+
+**Saved on the iPad** under `jackclock:` (levels `lv`, `bank`, `days`, `seen`, avatars `av`/`avGot`, `pin`, `cap`, `photo`, `wname`, `openAll`, `watch`). **Logged** in `jacklog` with `game: 'clock'`: answers (`mode` lv1…lv11, boss3/6/9 or test, `item`, `ok`, `typed`, `help`), rounds (`round: true`, `score`, `total`, `label`, `stars`), bank entries (`bank`: + or − minutes, `why`, `kind`: level, practice, streak, cash or adjust) and the watch (`watch: true`). Rounds and bank entries carry `snap` (numbers lit, bank balance, earned, cashed, watch won), so the Progress page shows the watch and the bank from the newest entry. The boss levels and the Watch Test have high-score lists.
+
 ## Times Tables
 
 Multiplication facts 0-10. Write each answer with a finger or stylus (or switch to a number pad), like a timed test. Beat the Clock (60 seconds) or Star Quiz (10 problems), with practice for missed facts.
@@ -82,7 +101,7 @@ Every game logs Jack's answers on the iPad (`jacklog` in the browser's storage) 
 
 ## Progress page
 
-`progress/` is the parents' view of Jack's results (Jack's entries only). **Latest** opens on his most recent day: Reading first (minutes read, each story he opened with how far he got, his score or ending, reading and question time, and the questions he missed), then for each game, when he played, every round's result by mode, what he missed (with his typed answer), anything he got right only with English help, and how the day's % right compares with the last day he played that game; ‹ › step through earlier days. **History** lists every day he played (tap a day to open it), **Trends** has one small chart per game of % right each day (minutes read each day for Reading) (tap a bar to open that day), and **Needs more practice / Doing well** can look at the last 2 weeks or all time. The Chumash readiness card shows only while a test is coming (`CHUMASH_TEST` in `chumash/ready.js`). On a parent's phone with the access token saved, the page loads the iPad's results when it opens, when it comes back on screen, every 2 minutes while open and with ↻ Refresh; Send results on a device with no results of its own only saves the token, so it never replaces the iPad's results. Add it to the Home Screen from Safari's Share menu to use it like an app (`progress/icon-180.png`).
+`progress/` is the parents' view of Jack's results (Jack's entries only). A **Telling Time** card shows which of the 12 numbers are lit, whether the watch is won, and the screen time bank with its latest entries (earned and cashed in). **Latest** opens on his most recent day: Reading first (minutes read, each story he opened with how far he got, his score or ending, reading and question time, and the questions he missed), then for each game, when he played, every round's result by mode, what he missed (with his typed answer), anything he got right only with English help, and how the day's % right compares with the last day he played that game; ‹ › step through earlier days. **History** lists every day he played (tap a day to open it), **Trends** has one small chart per game of % right each day (minutes read each day for Reading) (tap a bar to open that day), and **Needs more practice / Doing well** can look at the last 2 weeks or all time. The Chumash readiness card shows only while a test is coming (`CHUMASH_TEST` in `chumash/ready.js`). On a parent's phone with the access token saved, the page loads the iPad's results when it opens, when it comes back on screen, every 2 minutes while open and with ↻ Refresh; Send results on a device with no results of its own only saves the token, so it never replaces the iPad's results. Add it to the Home Screen from Safari's Share menu to use it like an app (`progress/icon-180.png`).
 
 ## Auto-update
 

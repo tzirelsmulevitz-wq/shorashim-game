@@ -127,6 +127,11 @@ h2 .seg { font-size: 15px; }
     <div class="card" id="ready"></div>
   </section>
 
+  <section id="clockWrap" hidden>
+    <h2>Telling Time: watch and screen time</h2>
+    <div class="card" id="clockCard"></div>
+  </section>
+
   <h2>History</h2>
   <div class="card" id="hist"></div>
 
@@ -160,11 +165,13 @@ h2 .seg { font-size: 15px; }
 </main>
 <script src="../chumash/ready.js?v=2" charset="utf-8"></script>
 <script>
-const NAMES = { reading: 'Reading', shorashim: 'Shorashim', vocab: 'Vocabulary', times: 'Times Tables', chumash: 'Chumash' };
-const GAME_ORDER = ['reading', 'shorashim', 'vocab', 'times', 'chumash'];
+const NAMES = { reading: 'Reading', shorashim: 'Shorashim', vocab: 'Vocabulary', times: 'Times Tables', chumash: 'Chumash', clock: 'Telling Time' };
+const GAME_ORDER = ['reading', 'clock', 'shorashim', 'vocab', 'times', 'chumash'];
 const MODES = {
   reading: { story: 'Story', adventure: 'Choose your path' },
   times: { clock: 'Beat the Clock', quiz: 'Star Quiz' },
+  clock: { lv1: '1. O’clock', lv2: '2. Half past', boss3: '3. Boss: o’clock and half past', lv4: '4. Quarter past', lv5: '5. Quarter to', boss6: '6. Boss: all the quarters',
+    lv7: '7. Count by 5s', lv8: '8. To the minute', boss9: '9. Boss: any time', lv10: '10. AM or PM?', lv11: '11. How long?', test: '12. The Watch Test' },
   shorashim: { quiz: 'Quiz', match: 'Match' },
   vocab: { quiz: 'Quiz', same: 'Same or Opposite', mini: 'Mini-Stories' },
   chumash: { story: 'The Story', words: 'Word Match', cross: 'Cross It Out', match: 'Malach Match', build: 'Build the Answer', quiz: 'Word Quiz',
@@ -434,6 +441,27 @@ function renderReady(entries) {
     ${tests.length ? tests.map(t => `<div class="gm">${whenStr(t.t)} · <b>${esc(t.label)}</b>${ptestMiss(t)}</div>`).join('') : '<div class="empty">No practice test yet. It’s on the Chumash page, under “Ready for the test?”.</div>'}`;
 }
 
+/* ---------- Telling Time: the watch (12 numbers to light up) and the screen time bank ----------
+   Every clock round and bank entry carries a snapshot (snap) of the numbers lit up and the bank, so the
+   newest one is the current state even after old entries roll off the log. */
+function renderClock(entries) {
+  const wrap = $('clockWrap'), el = $('clockCard');
+  const ce = entries.filter(e => e.game === 'clock'), last = ce.filter(e => e.snap).slice(-1)[0];
+  if (!last) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  const S = last.snap, lit = new Set(S.lit || []);
+  const names = MODES.clock, nextN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].find(n => !lit.has(n));
+  const modeKey = n => n === 12 ? 'test' : (n % 3 === 0 ? 'boss' : 'lv') + n;
+  const bank = ce.filter(e => e.bank != null).slice(-12).reverse();
+  const weekAgo = Date.now() - 7 * 86400000, earnedWeek = ce.filter(e => e.bank > 0 && e.t >= weekAgo).reduce((n, e) => n + e.bank, 0);
+  el.innerHTML = `<div class="rtop"><div><b>${lit.size} of 12</b> numbers lit up</div><div class="gm">${S.watch ? 'Watch won 🎉' : nextN ? 'Working on ' + esc(names[modeKey(nextN)]) : 'Waiting for a grown-up to confirm the real clock'}</div></div>
+    <div class="bar"><i style="width:${Math.round(lit.size / 12 * 100)}%"></i></div>
+    <div class="todo">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<span class="chip ui${lit.has(n) ? '' : ' new'}" title="${esc(names[modeKey(n)])}">${lit.has(n) ? '⭐' : ''}${n}</span>`).join('')}</div>
+    <h3>Screen time bank: ${S.bal} min</h3>
+    <div class="gm">Earned ${S.earned} min so far (${earnedWeek} in the last 7 days) · cashed in ${S.cashed} min. Cash in on the iPad, in the game’s 🔒 Grown-ups area.</div>
+    ${bank.length ? bank.map(e => `<div class="row"><div><div class="name" style="font-weight:600">${esc(e.why || '')}</div><div class="gm">${whenStr(e.t)}</div></div><div class="pct ${e.bank > 0 ? 'good' : ''}">${e.bank > 0 ? '+' : '−'}${Math.abs(e.bank)}</div></div>`).join('') : ''}`;
+}
+
 /* ---------- where the results come from ---------- */
 let REMOTE = null, CHECKING = false;
 function current() { const loc = load(); return REMOTE && Array.isArray(REMOTE.entries) && REMOTE.entries.length > loc.length ? REMOTE.entries : loc; }
@@ -463,7 +491,7 @@ setInterval(() => { if (document.visibilityState === 'visible') fetchRemote(fals
 
 function renderAll() {
   const entries = jackOnly(current()), ix = buildIndex(entries);
-  renderDay(ix); renderReady(entries); renderHistory(ix); renderTrends(ix); renderLists(entries); renderTotals(entries);
+  renderDay(ix); renderReady(entries); renderClock(entries); renderHistory(ix); renderTrends(ix); renderLists(entries); renderTotals(entries);
   window.__IX = ix;
 }
 let rsz = null;
@@ -478,13 +506,15 @@ function report() {
     R.sections.forEach(s => lines.push(`- ${s.name}: ${s.ready} of ${s.total} ready${s.state === 'ready' ? '' : '; not ready: ' + s.items.filter(i => i.status !== 'ready').map(i => i.label + ' (' + i.status + ')').join(', ')}`));
     lines.push('');
   }
+  const cs = entries.filter(e => e.game === 'clock' && e.snap).slice(-1)[0];
+  if (cs) lines.push(`Telling Time: ${cs.snap.lit.length} of 12 numbers lit up${cs.snap.watch ? ' (watch won)' : ''}; screen time bank ${cs.snap.bal} min (earned ${cs.snap.earned}, cashed in ${cs.snap.cashed}).`, '');
   if (!entries.length) return lines.concat('No answers logged yet.').join('\n');
   lines.push('Totals:');
   for (const k of Object.keys(byGame)) lines.push(`- ${NAMES[k] || k}: ${byGame[k].right} of ${byGame[k].n} right (${Math.round(100 * byGame[k].right / byGame[k].n)}%)`);
   lines.push('', 'By item (game | item | right of tries):');
   items.slice().sort((a, b) => a.pct - b.pct || b.n - a.n).forEach(i => lines.push(`- ${NAMES[i.game] || i.game} | ${i.item} | ${i.right} of ${i.n}`));
   lines.push('', 'Last 150 answers, oldest first:');
-  entries.filter(e => !e.round).slice(-150).forEach(e => {
+  entries.filter(e => !e.round && e.item != null).slice(-150).forEach(e => {
     const d = new Date(e.t).toLocaleString();
     lines.push(`${d} | ${NAMES[e.game] || e.game}${e.mode ? ' ' + e.mode : ''}${e.kind ? ' (' + e.kind + ')' : ''} | ${e.item} | ${e.ok ? 'right' : 'wrong'}${e.typed ? ' typed ' + e.typed : ''}`);
   });

@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Telling Time">
+<title>Jack's Telling Time</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one centered column (max 720px). The map is a big watch with the 12 levels as its numbers.
+   On a wide landscape screen a question puts the clock on the left and the answer on the right.
+   Clock faces keep their light colors in dark mode, like a real clock. Same palette as Jack's other games. */
+:root {
+  --sky: #eaf4f6; --sand: #fffaf0; --ink: #1d2b45; --muted: #5d6b82; --line: #cfdce3;
+  --block: #2f63c9; --block-edge: #1d4596; --block-ink: #ffffff; --sun: #f2b544; --sun-bg: #fdf0d2;
+  --stripe-a: #2f63c9; --stripe-b: #dbe6fb;
+  --good: #2b9a68; --good-bg: #dff3e8; --bad: #d9534f; --bad-bg: #fbe3e2; --btn: #ffffff;
+  --shadow: 0 2px 0 rgba(29,43,69,.12), 0 8px 24px rgba(29,43,69,.08);
+  --f-ui: ui-rounded, "SF Pro Rounded", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+    --block: #4d7fe0; --block-edge: #2c58b0; --sun: #f5c35f; --sun-bg: #3d3220; --stripe-a: #4d7fe0; --stripe-b: #1d2a48;
+    --good: #4cc48d; --good-bg: #173a2c; --bad: #ef7a76; --bad-bg: #44201f; --btn: #22304d;
+    --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+  --block: #4d7fe0; --block-edge: #2c58b0; --sun: #f5c35f; --sun-bg: #3d3220; --stripe-a: #4d7fe0; --stripe-b: #1d2a48;
+  --good: #4cc48d; --good-bg: #173a2c; --bad: #ef7a76; --bad-bg: #44201f; --btn: #22304d;
+  --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--sky); color: var(--ink); }
+body { margin: 0; font-family: var(--f-ui); font-size: 18px; line-height: 1.4; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+button, a, input, select { font: inherit; color: inherit; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.band { height: 14px; background: repeating-linear-gradient(90deg, var(--stripe-a) 0 28px, var(--stripe-b) 28px 56px); }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 16px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.topbar { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 12px; }
+.topbar h1 { font-size: 22px; font-weight: 700; margin: 0; flex: 1; min-width: 0; }
+.iconbtn { min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+.avbtn { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--sun); background: var(--btn); font-size: 30px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.pill { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.say { color: var(--muted); margin: 0 0 12px; }
+h3 { font-size: 18px; margin: 14px 0 8px; }
+.card { background: var(--sand); border: 2px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 14px 16px; margin-top: 14px; }
+.actions { display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.btnbig { min-height: 56px; padding: 0 24px; border-radius: 16px; border: none; background: var(--block); color: var(--block-ink); font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: inset 0 -4px 0 var(--block-edge); }
+.btnbig:disabled { opacity: .45; cursor: default; }
+.ghost { min-height: 56px; padding: 0 20px; border-radius: 16px; border: 2px solid var(--line); background: var(--btn); font-size: 19px; font-weight: 700; cursor: pointer; }
+.ghost:disabled { opacity: .4; cursor: default; }
+.wide { width: 100%; }
+
+/* ---------- the map (a watch) ---------- */
+.goal { text-align: center; font-size: 20px; margin: 0 0 6px; text-wrap: balance; }
+.goal .pill { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: var(--sun-bg); color: var(--ink); }
+.watchwrap { width: min(100%, 460px, 66vh); margin: 0 auto; }
+.wsvg { display: block; width: 100%; height: auto; }
+.wsvg .brand { font: 800 15px var(--f-ui); letter-spacing: 4px; fill: #9aa8b8; text-anchor: middle; }
+.wsvg .wt { stroke: #c3ccd6; stroke-linecap: round; }
+.lvbtn { cursor: pointer; outline: none; }
+.lvbtn .b { fill: #e3eaef; stroke: #c6d1da; stroke-width: 3; }
+.lvbtn text { text-anchor: middle; pointer-events: none; }
+.lvbtn .n { font: 800 30px var(--f-ui); fill: #98a6b6; }
+.lvbtn .s { font: 700 12px var(--f-ui); fill: #5a3d00; letter-spacing: 1px; }
+.lvbtn .lk { font-size: 17px; }
+.lvbtn.open .b { fill: #ffffff; stroke: #2f63c9; stroke-width: 4; }
+.lvbtn.open .n { fill: #1d2b45; }
+.lvbtn.open .s { fill: #5d6b82; }
+.lvbtn.cur .b { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { stroke-width: 10px; stroke: #79a2f2; } }
+.lvbtn.lit .b { fill: url(#gold); stroke: #c98a14; }
+.lvbtn.lit .n { fill: #5a3d00; }
+.lvbtn:focus-visible .b { stroke: #e07a2e; stroke-width: 7; }
+.laststep { background: var(--sun-bg); border-color: var(--sun); text-align: center; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+@media (max-width: 540px) { .cards { grid-template-columns: 1fr; } }
+.cards .card { margin-top: 10px; }
+.lbl { font-weight: 800; }
+.bankcard { text-align: left; cursor: pointer; width: 100%; font: inherit; color: inherit; }
+.bankbig { font-size: 44px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--good); }
+.prize { display: flex; gap: 14px; align-items: center; }
+.prize img, .prizeart { width: 86px; height: 86px; border-radius: 16px; object-fit: cover; flex: none; background: var(--btn); border: 2px solid var(--line); }
+.prizeart { display: grid; place-items: center; font-size: 54px; }
+.prize > div:last-child { flex: 1; min-width: 0; }
+.bar { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+.bar i { display: block; height: 100%; background: var(--sun); border-radius: 999px; }
+.tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+@media (max-width: 540px) { .tools { grid-template-columns: 1fr 1fr; } }
+.tool { min-height: 56px; border-radius: 16px; border: 2px solid var(--line); background: var(--btn); font-weight: 700; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; padding: 0 8px; text-align: center; }
+.how ul { margin: 0; padding-left: 20px; }
+.how li { margin: 4px 0; }
+
+/* the level sheet */
+.sheetbg { position: fixed; inset: 0; z-index: 100; background: rgba(15,24,40,.45); display: flex; align-items: flex-end; justify-content: center; }
+.lsheet { width: min(100%, 560px); background: var(--sand); border-radius: 26px 26px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(0,0,0,.2); animation: up .22s ease-out; }
+@keyframes up { from { transform: translateY(40px); opacity: .4; } }
+.lshead { display: flex; gap: 14px; align-items: center; }
+.lshead h2 { margin: 0; font-size: 24px; }
+.lsnum { flex: none; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; font-weight: 800; background: var(--btn); border: 4px solid var(--block); }
+.lsnum.lit { background: radial-gradient(circle at 40% 35%, #ffe9a8, #f2b544 60%, #d99a1f); border-color: #c98a14; color: #5a3d00; }
+.lsheet p { margin: 12px 0 0; }
+
+/* ---------- a question ---------- */
+.status { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 44px; }
+.clocktxt { font-size: 26px; }
+.clocktxt.low { color: var(--bad); }
+.timebar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin: -4px 0 12px; }
+.timebar i { display: block; height: 100%; background: var(--stripe-a); }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.dot.g { background: var(--good); } .dot.b { background: var(--bad); } .dot.h { background: var(--sun); } .dot.c { box-shadow: 0 0 0 3px var(--block); }
+.hintbtn { min-height: 44px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--sun); background: var(--sun-bg); color: var(--ink); font-weight: 700; cursor: pointer; }
+.hintbtn:disabled { opacity: .5; }
+.playgrid { display: grid; gap: 14px; }
+@media (min-width: 760px) and (orientation: landscape) { .playgrid.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.prompt { font-size: 22px; font-weight: 700; text-align: center; margin: 0 0 6px; text-wrap: balance; }
+.prompt .big { display: inline-block; font-size: 34px; color: var(--block); white-space: nowrap; }
+.scene { font-size: 40px; vertical-align: middle; }
+.clockbox { width: min(100%, 420px, 50vh); margin: 0 auto; }
+@media (orientation: landscape) { .clockbox { width: min(100%, 420px, 60vh); } }
+/* typing a time needs room for the hour buttons and keypad, so its clock is smaller unless they sit side by side */
+.q-read .clockbox { width: min(100%, 330px, 34vh); }
+@media (min-width: 760px) and (orientation: landscape) { .q-read .clockbox { width: min(100%, 420px, 60vh); } }
+.hleg { display: flex; justify-content: center; gap: 18px; color: var(--muted); font-size: 15px; font-weight: 700; margin-top: 2px; flex-wrap: wrap; }
+.hleg i { display: inline-block; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+.hleg .lh { background: #2f63c9; width: 20px; height: 11px; } .hleg .lm { background: #e07a2e; width: 34px; height: 6px; }
+.step { text-align: center; font-weight: 700; color: var(--muted); font-size: 16px; margin: 4px 0 10px; }
+.nudges { display: flex; gap: 10px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+.nudges button { min-height: 52px; min-width: 76px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); font-weight: 800; font-size: 17px; cursor: pointer; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice { min-height: 74px; border-radius: 18px; border: 2px solid var(--line); background: var(--btn); font-size: 28px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--line); padding: 6px 10px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.choice small { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.choice.wordy { font-size: 21px; }
+.choice:active { transform: translateY(3px); box-shadow: none; }
+.choice.ok { background: var(--good-bg); border-color: var(--good); }
+.choice.no { background: var(--bad-bg); border-color: var(--bad); }
+.cclocks { grid-template-columns: repeat(3, 1fr); max-width: 640px; margin: 0 auto; width: 100%; }
+.cclocks .choice { padding: 8px 4px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 0 auto; }
+.pair figure { margin: 0; text-align: center; }
+.pair figcaption { font-weight: 800; font-size: 19px; }
+.done .choice, .done .key, .done .nudges button, .done .btnbig { pointer-events: none; }
+.done .key, .done .nudges button, .done #go { opacity: .5; }
+
+/* typing a time */
+.dig { display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+.dbox { min-width: 1.5em; height: 1.3em; border-radius: 14px; border: 3px solid var(--line); background: var(--btn); color: var(--block); padding: 0 6px; display: inline-grid; place-items: center; line-height: 1; }
+.dbox.m { min-width: 2.1em; }
+.dbox.on { border-color: var(--block); box-shadow: 0 0 0 4px rgba(47,99,201,.2); }
+.dhint { text-align: center; color: var(--muted); font-size: 15px; min-height: 22px; margin-bottom: 6px; font-weight: 600; }
+.dhint.warn { color: var(--bad); }
+.hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
+.hr { min-height: 50px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); font-size: 22px; font-weight: 800; cursor: pointer; color: #2f63c9; font-variant-numeric: tabular-nums; }
+.hr.on { background: #2f63c9; border-color: #1d4596; color: #fff; }
+.done .hr { pointer-events: none; opacity: .5; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.key { height: 60px; border-radius: 18px; border: 2px solid var(--line); background: var(--btn); font-size: 32px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--line); }
+.key:active { transform: translateY(3px); box-shadow: none; }
+.key.go { background: var(--good); color: #fff; border-color: var(--good); box-shadow: 0 3px 0 rgba(0,0,0,.25); font-size: 28px; }
+.key.del { font-size: 26px; }
+
+/* feedback */
+.fb { border-radius: 20px; padding: 12px 16px; border: 2px solid var(--line); background: var(--sand); margin-bottom: 12px; }
+.fb.ok { background: var(--good-bg); border-color: var(--good); }
+.fb.no { background: var(--bad-bg); border-color: var(--bad); }
+.fb.help { background: var(--sun-bg); border-color: var(--sun); }
+.fb .t { display: block; font-size: 23px; }
+.fb p { margin: 6px 0 0; }
+.fb .actions { margin-top: 10px; }
+
+/* the clock face */
+.clk { display: block; width: 100%; height: auto; overflow: visible; }
+.clk.set { touch-action: none; cursor: grab; }
+.clk .rim { fill: #1d2b45; }
+.clk .face { fill: #fffdf7; }
+.clk .ticks line { stroke: #1d2b45; stroke-linecap: round; }
+.clk .nums text { font: 800 34px var(--f-ui); fill: #1d2b45; text-anchor: middle; }
+.clk .shade { fill: rgba(224,122,46,.22); display: none; }
+.clk.shaded .shade { display: inline; }
+.clk .helpers { display: none; }
+.clk.helped .helpers { display: inline; }
+.clk .hp circle { fill: #fde3c8; stroke: #e07a2e; stroke-width: 2; }
+.clk .hp text { font: 800 15px var(--f-ui); fill: #8a3d0a; text-anchor: middle; }
+.clk .hh { stroke: #2f63c9; stroke-width: 13; stroke-linecap: round; }
+.clk .mh { stroke: #e07a2e; stroke-width: 7; stroke-linecap: round; }
+.clk .cap { fill: #1d2b45; }
+.clk.grab-hour .hh { stroke-width: 18; }
+.clk.grab-min .mh { stroke-width: 11; }
+
+/* results */
+.result { text-align: center; }
+.big { font-size: 60px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.stars { font-size: 52px; letter-spacing: 6px; line-height: 1; }
+.stars .on { color: var(--sun); } .stars .off { color: var(--line); }
+.cheer { font-size: 24px; font-weight: 800; margin-top: 8px; text-wrap: balance; }
+.gains { display: grid; gap: 8px; margin-top: 14px; }
+.gain { padding: 10px 14px; border-radius: 14px; background: var(--good-bg); border: 2px solid var(--good); font-weight: 800; font-size: 20px; }
+.gain span { display: block; font-size: 15px; font-weight: 600; color: var(--muted); }
+.note { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+.missed h3 { text-align: center; color: var(--muted); }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.mitem { background: var(--btn); border: 2px solid var(--line); border-radius: 16px; padding: 8px; font-weight: 800; font-size: 16px; text-align: center; }
+.mitem .clk { width: 90px; margin: 0 auto 4px; }
+.rank { margin-top: 16px; text-align: left; }
+.rank h3 { text-align: center; color: var(--muted); margin: 0 0 8px; }
+.hsrow { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; padding: 8px 10px; border-radius: 12px; font-variant-numeric: tabular-nums; }
+.hsrow:nth-child(odd) { background: rgba(127,127,127,.08); }
+.hsrow.me { background: var(--good-bg); font-weight: 800; }
+.avnew { display: flex; gap: 12px; align-items: center; text-align: left; margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--sun-bg); border: 2px solid var(--sun); }
+.avnew .ae { font-size: 46px; line-height: 1; }
+.avnew div { flex: 1; }
+.avnew span { display: block; color: var(--muted); font-size: 15px; }
+.sm { min-height: 46px; padding: 0 16px; font-size: 17px; }
+
+/* learn */
+.learn { display: grid; gap: 14px; }
+@media (min-width: 760px) and (orientation: landscape) { .learn { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+.ltext p { font-size: 22px; margin: 0; text-wrap: pretty; }
+.ltext b { color: var(--block); }
+.ltext .dig2 { font-variant-numeric: tabular-nums; background: var(--btn); border: 2px solid var(--line); border-radius: 10px; padding: 0 8px; color: var(--ink); }
+.ltext .th { color: #2f63c9; } .ltext .tmn { color: #e07a2e; }
+.lemo { text-align: center; font-size: 56px; line-height: 1; }
+.sdots { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.sdots i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+.sdots i.on { background: var(--block); }
+
+/* bank, grown-ups, avatars, lab */
+.hrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.hrow:last-child { border-bottom: 0; }
+.hrow .amt { font-weight: 800; font-variant-numeric: tabular-nums; }
+.hrow .amt.plus { color: var(--good); } .hrow .amt.minus { color: var(--bad); }
+.hrow .when { color: var(--muted); font-size: 14px; }
+.cash { display: flex; gap: 10px; flex-wrap: wrap; }
+.cash .ghost, .cash .btnbig { min-height: 52px; font-size: 18px; }
+.cash .ghost.on { border-color: var(--block); background: var(--block); color: var(--block-ink); }
+.pinrow { display: flex; gap: 14px; justify-content: center; margin: 10px 0 6px; }
+.pd { width: 48px; height: 58px; border-radius: 14px; border: 3px solid var(--line); background: var(--btn); display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+.pd.on { border-color: var(--block); }
+.pd.dot::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+.err { text-align: center; color: var(--bad); font-weight: 700; min-height: 26px; }
+.pinpad { max-width: 360px; margin: 0 auto; }
+.linkbtn { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 16px; }
+.field { width: 100%; min-height: 50px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--btn); color: var(--ink); -webkit-user-select: text; user-select: text; }
+.tog { display: flex; gap: 10px; align-items: center; font-weight: 700; min-height: 44px; }
+.tog input { width: 26px; height: 26px; }
+.photo { width: 120px; height: 120px; border-radius: 18px; object-fit: cover; border: 2px solid var(--line); display: block; margin-bottom: 10px; }
+.avgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.avc { display: grid; justify-items: center; gap: 2px; padding: 12px 6px; border-radius: 18px; border: 2px solid var(--line); background: var(--btn); text-align: center; font: inherit; color: inherit; cursor: pointer; }
+.avc .ae { font-size: 44px; line-height: 1.1; }
+.avc b { font-size: 16px; }
+.avc.on { border-color: var(--sun); background: var(--sun-bg); }
+.avc .wearing { font-size: 13px; font-weight: 800; color: var(--good); }
+.avc.locked { cursor: default; }
+.avc.locked .ae { filter: grayscale(1); opacity: .35; }
+.avneed { font-size: 13px; color: var(--muted); line-height: 1.25; }
+.labgrid { display: grid; gap: 14px; }
+@media (min-width: 760px) and (orientation: landscape) { .labgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+.labread { text-align: center; font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; color: var(--block); }
+.labwords { text-align: center; font-size: 24px; font-weight: 700; min-height: 1.4em; }
+.toggles { display: grid; gap: 6px; margin: 12px 0; }
+.wonimg { width: min(70vw, 280px); height: min(70vw, 280px); border-radius: 30px; object-fit: cover; border: 4px solid var(--sun); display: block; margin: 10px auto; }
+.wonart { font-size: 140px; line-height: 1; text-align: center; margin: 10px 0; }
+
+/* toast and confetti */
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 90; background: var(--ink); color: var(--sky); padding: 12px 20px; border-radius: 999px; font-weight: 700; box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .lvbtn.cur .b { animation: none; } .lsheet { animation: none; } }
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), app = $('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = n => Math.floor(Math.random() * n), pickOne = a => a[rnd(a.length)];
+const store = { get(k, d) { try { const v = localStorage.getItem('jackclock:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('jackclock:' + k, JSON.stringify(v)); } catch (e) {} } };
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ---------- sound (started by a tap) ---------- */
+let actx = null;
+function tone(fs, d = .1) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); let t = actx.currentTime;
+  fs.forEach(f => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02); t += d * .9; }); } catch (e) {} }
+const ding = () => tone([660, 880], .08), buzz = () => tone([220, 196], .14), fanfare = () => tone([523, 659, 784, 1047], .13), click = () => tone([900], .02);
+function confetti() {
+  if (REDUCE) return;
+  const box = document.createElement('div'), cols = ['#f2b544', '#2f63c9', '#e07a2e', '#2b9a68', '#d9534f', '#7a4fc2'];
+  box.className = 'confetti';
+  for (let i = 0; i < 80; i++) { const s = document.createElement('i'); s.style.left = Math.random() * 100 + 'vw'; s.style.background = cols[i % cols.length];
+    s.style.animationDelay = Math.random() * .7 + 's'; s.style.animationDuration = 2 + Math.random() * 1.6 + 's'; box.appendChild(s); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 5000);
+}
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+/* ---------- results log, shared by all of Jack's games (see results-sync.js) ----------
+   Answers:   { game:'clock', mode, item, ok, typed, help?, lvl }
+   Rounds:    { game:'clock', round:true, mode, score, total, label, lvl, stars, snap }
+   Bank:      { game:'clock', bank: +5 or -15, why, kind:'level'|'practice'|'streak'|'cash'|'adjust', snap }
+   Watch won: { game:'clock', watch:true, snap }
+   snap = { lit:[levels lit up], bal, earned, cashed, watch } so the Progress page can show the bank from the last entry. */
+function pushLog(rec) { const t = Date.now(); try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} return t; }
+const logAnswer = rec => pushLog(Object.assign({ game: 'clock' }, rec));
+const logRound = rec => pushLog(Object.assign({ game: 'clock', round: true }, rec));
+function sendLog() { if (window.JackSync) JackSync.send(); }
+function rankHTML(mode, t, low) {
+  let a = []; try { a = JSON.parse(localStorage.getItem('jacklog') || '[]'); } catch (e) {}
+  const rows = a.filter(e => e.round && e.game === 'clock' && e.mode === mode).sort((x, y) => (low ? x.score - y.score : y.score - x.score) || x.t - y.t);
+  const pos = rows.findIndex(r => r.t === t) + 1;
+  return `<div class="rank"><h3>High scores${pos ? ' · your rank #' + pos : ''}</h3>${rows.slice(0, 10).map((r, i) => `<div class="hsrow${r.t === t ? ' me' : ''}"><span>${i === 0 ? '👑' : '#' + (i + 1)}</span><span>${esc(r.label)}</span><span>${new Date(r.t).toLocaleDateString()}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- time ----------
+   A time on a clock face is "tm": minutes after 12:00, 0-719. */
+const TM = (h, m) => (h % 12) * 60 + m;
+const norm = tm => ((Math.round(tm) % 720) + 720) % 720;
+const H = tm => Math.floor(norm(tm) / 60) || 12;
+const Mi = tm => norm(tm) % 60;
+const fmt = (h, m) => h + ':' + pad2(m);
+const fmtTM = tm => fmt(H(tm), Mi(tm));
+const nextH = h => h % 12 + 1, prevH = h => (h + 10) % 12 + 1;
+function words(h, m) {
+  if (m === 0) return `${h} o’clock`;
+  if (m === 30) return `half past ${h}`;
+  if (m === 15) return `quarter past ${h}`;
+  if (m === 45) return `quarter to ${nextH(h)}`;
+  if (m < 30) return `${m} ${m === 1 ? 'minute' : 'minutes'} past ${h}`;
+  return `${60 - m} ${60 - m === 1 ? 'minute' : 'minutes'} to ${nextH(h)}`;
+}
+const wordsTM = tm => words(H(tm), Mi(tm));
+const wordable = m => m % 15 === 0;
+function durText(d) { const h = Math.floor(d / 60), m = d % 60; return [h ? h + (h === 1 ? ' hour' : ' hours') : '', m ? m + ' minutes' : ''].filter(Boolean).join(' '); }
+function turns(d) {
+  const h = Math.floor(d / 60), m = d % 60, parts = [];
+  if (h) parts.push(h === 1 ? '1 full turn (1 hour)' : `${h} full turns (${h} hours)`);
+  if (m === 15) parts.push('a quarter turn (15 minutes)'); else if (m === 30) parts.push('a half turn (30 minutes)'); else if (m === 45) parts.push('three quarters of a turn (45 minutes)'); else if (m) parts.push(m + ' minutes');
+  return parts.join(' and ');
+}
+function minClue(m) {
+  if (m === 0) return 'points straight up to 12, so it’s <b>o’clock</b>';
+  if (m === 30) return 'points down to 6: <b>half past</b>, 30 minutes';
+  if (m === 15) return 'points to 3: <b>quarter past</b>, 15 minutes';
+  if (m === 45) return 'points to 9: <b>quarter to</b>, 45 minutes';
+  if (m % 5 === 0) return `points to ${m / 5}. Count by 5s: <b>${m} minutes</b>`;
+  const n = Math.floor(m / 5);
+  return `is ${m % 5} little ${m % 5 === 1 ? 'line' : 'lines'} past the ${n || 12}: ${n * 5} + ${m % 5} = <b>${m} minutes</b>`;
+}
+function hourClue(h, m) {
+  if (m === 0) return `points right at <b>${h}</b>`;
+  if (m <= 20) return `just passed <b>${h}</b>`;
+  if (m < 40) return `is between ${h} and ${nextH(h)}. It passed ${h}, so the hour is <b>${h}</b>`;
+  return `is almost at ${nextH(h)}, but it didn’t get there yet, so the hour is still <b>${h}</b>`;
+}
+const explainTM = tm => `The long hand ${minClue(Mi(tm))}. The short hand ${hourClue(H(tm), Mi(tm))}.`;
+
+/* ---------- the clock face (SVG, viewBox -40..340 so the little minute numbers fit outside) ---------- */
+const CX = 150;
+function sector(a) {
+  if (a <= .2) return '';
+  const r = 136;
+  if (a >= 359.8) return `M${CX} ${CX - r} A${r} ${r} 0 1 1 ${CX - .01} ${CX - r} Z`;
+  const rad = a * Math.PI / 180, x = CX + r * Math.sin(rad), y = CX - r * Math.cos(rad);
+  return `M${CX} ${CX} L${CX} ${CX - r} A${r} ${r} 0 ${a > 180 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z`;
+}
+let FACE = null;   /* the parts that never change, built once */
+function faceParts() {
+  if (FACE) return FACE;
+  let ticks = '', nums = '', helpers = '';
+  for (let i = 0; i < 60; i++) { const big = i % 5 === 0, a = i * 6 * Math.PI / 180, r1 = 136, r2 = big ? 121 : 128;
+    ticks += `<line x1="${(CX + r1 * Math.sin(a)).toFixed(1)}" y1="${(CX - r1 * Math.cos(a)).toFixed(1)}" x2="${(CX + r2 * Math.sin(a)).toFixed(1)}" y2="${(CX - r2 * Math.cos(a)).toFixed(1)}" stroke-width="${big ? 4 : 2}"/>`; }
+  for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180; nums += `<text x="${(CX + 101 * Math.sin(a)).toFixed(1)}" y="${(CX - 101 * Math.cos(a) + 12).toFixed(1)}">${i}</text>`; }
+  for (let i = 0; i < 12; i++) { const a = i * 30 * Math.PI / 180, x = CX + 165 * Math.sin(a), y = CX - 165 * Math.cos(a);
+    helpers += `<g class="hp"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17"/><text x="${x.toFixed(1)}" y="${(y + 5.5).toFixed(1)}">${i === 0 ? '00' : i * 5}</text></g>`; }
+  return FACE = { ticks, nums, helpers };
+}
+function clockSVG(o = {}) {
+  const f = faceParts(), tm = o.tm || 0, m = ((tm % 60) + 60) % 60, ha = ((((tm % 720) + 720) % 720) * .5);
+  return `<svg class="clk ${o.cls || ''}" viewBox="-40 -40 380 380" ${o.id ? `id="${o.id}"` : ''} role="img" aria-label="${esc(o.label || 'A clock')}">
+    <circle class="rim" cx="150" cy="150" r="146"/><circle class="face" cx="150" cy="150" r="140"/>
+    <path class="shade" d="${sector(m * 6)}"/>
+    <g class="ticks">${f.ticks}</g><g class="nums">${f.nums}</g><g class="helpers">${f.helpers}</g>
+    <g data-hand="hour" transform="rotate(${ha.toFixed(2)} 150 150)"><line class="hh" x1="150" y1="164" x2="150" y2="80"/></g>
+    <g data-hand="min" transform="rotate(${(m * 6).toFixed(2)} 150 150)"><line class="mh" x1="150" y1="172" x2="150" y2="28"/></g>
+    <circle class="cap" cx="150" cy="150" r="9"/></svg>`;
+}
+const LEGEND = '<div class="hleg"><span><i class="lh"></i>short hand = hour</span><span><i class="lm"></i>long hand = minutes</span></div>';
+function setHands(svg, tm) {
+  if (!svg) return;
+  const m = ((tm % 60) + 60) % 60, ha = (((tm % 720) + 720) % 720) * .5;
+  const hh = svg.querySelector('[data-hand=hour]'), mh = svg.querySelector('[data-hand=min]'), sh = svg.querySelector('.shade');
+  if (hh) hh.setAttribute('transform', `rotate(${ha.toFixed(2)} 150 150)`);
+  if (mh) mh.setAttribute('transform', `rotate(${(m * 6).toFixed(2)} 150 150)`);
+  if (sh) sh.setAttribute('d', sector(m * 6));
+}
+function animateHands(svg, from, to, ms, done) {
+  if (REDUCE) ms = 1;
+  const t0 = performance.now();
+  (function f(now) {
+    const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    setHands(svg, from + (to - from) * e);
+    if (p < 1) requestAnimationFrame(f); else if (done) done();
+  })(t0);
+}
+const nearest = (from, target) => from + ((((target - from) % 720) + 1080) % 720 - 360);   /* the shortest way round to 'target' */
+
+/* Dragging the hands. Both hands turn together like a real clock: turning the long hand all the way
+   round moves the short hand to the next number. A tap jumps the hand there; on release it snaps to 'step' minutes. */
+function makeSetter(svg, start, step, onMove) {
+  const S = { tm: start, step, locked: false };
+  let drag = null;
+  setHands(svg, S.tm);
+  const pt = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 380 - 190, y = (e.clientY - r.top) / r.height * 380 - 190;
+    return { a: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, d: Math.hypot(x, y) }; };
+  const sd = (a, b) => ((a - b + 540) % 360) - 180;
+  function move(a) { const d = sd(a, drag.last); drag.last = a; S.tm += drag.which === 'min' ? d / 6 : d * 2; setHands(svg, S.tm); if (onMove) onMove(S.tm); }
+  svg.addEventListener('pointerdown', e => {
+    if (S.locked) return;
+    const p = pt(e); if (p.d > 195) return;
+    e.preventDefault();
+    const ma = (((S.tm % 60) + 60) % 60) * 6, ha = (((S.tm % 720) + 720) % 720) * .5;
+    const dm = Math.abs(sd(p.a, ma)), dh = Math.abs(sd(p.a, ha));
+    const which = (p.d < 90 && dh < 40) || (dh + 10 < dm && p.d < 118) ? 'hour' : 'min';
+    drag = { which, last: which === 'min' ? ma : ha, id: e.pointerId };
+    svg.classList.add('grab-' + which);
+    try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+    move(p.a);
+  });
+  svg.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; e.preventDefault(); move(pt(e).a); });
+  const end = () => {
+    if (!drag) return;
+    svg.classList.remove('grab-hour', 'grab-min'); drag = null;
+    const from = S.tm; S.tm = Math.round(S.tm / S.step) * S.step;
+    animateHands(svg, from, S.tm, 150); click(); if (onMove) onMove(S.tm);
+  };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); svg.addEventListener('lostpointercapture', end);
+  S.nudge = k => { if (S.locked) return; const from = S.tm; S.tm = Math.round(S.tm / S.step) * S.step + k; animateHands(svg, from, S.tm, 220); click(); if (onMove) onMove(S.tm); };
+  S.go = (to, ms) => { const from = S.tm; S.tm = nearest(from, to); animateHands(svg, from, S.tm, ms || 900); if (onMove) onMove(S.tm); };
+  S.value = () => norm(S.tm);
+  return S;
+}
+
+/* ---------- the 12 levels (the numbers on the watch) ---------- */
+const QUART = [0, 15, 30, 45], FIVES = [...Array(12)].map((_, i) => i * 5), ALLM = [...Array(60)].map((_, i) => i), EXACT = ALLM.filter(m => m % 5);
+const LV = {
+  1: { name: 'O’clock', desc: 'Read and set times like 3:00.', kind: 'normal', reward: 5, step: 60, mins: [0], focus: [0], words: true, mix: { set: 3, pick: 4, match: 3 } },
+  2: { name: 'Half past', desc: 'Long hand on 6: half past, like 4:30.', kind: 'normal', reward: 5, step: 30, mins: [0, 30], focus: [30], words: true, mix: { set: 3, pick: 3, read: 2, match: 2 } },
+  3: { name: 'Boss: o’clock and half past', desc: '⚡ Speed round! Answer as many as you can in 60 seconds.', kind: 'boss', reward: 10, secs: 60, target: 8, step: 30, mins: [0, 30], focus: [0, 30], words: true, types: ['pick', 'pick', 'read', 'match', 'set'] },
+  4: { name: 'Quarter past', desc: 'Long hand on 3: quarter past, like 5:15.', kind: 'normal', reward: 5, step: 15, mins: QUART, focus: [15], words: true, mix: { set: 3, pick: 2, read: 3, match: 2 } },
+  5: { name: 'Quarter to', desc: 'Long hand on 9: quarter to, like 5:45.', kind: 'normal', reward: 5, step: 15, mins: QUART, focus: [45], words: true, mix: { set: 3, pick: 2, read: 2, match: 3 } },
+  6: { name: 'Boss: all the quarters', desc: '⚡ Speed round with o’clock, quarter past, half past and quarter to.', kind: 'boss', reward: 10, secs: 75, target: 8, step: 15, mins: QUART, focus: QUART, words: true, types: ['pick', 'read', 'match', 'match', 'set'] },
+  7: { name: 'Count by 5s', desc: 'Each number is 5 minutes: 2:25, 9:40 and more.', kind: 'normal', reward: 5, step: 5, mins: FIVES, focus: FIVES.filter(m => m % 15), helpers: true, mix: { set: 3, pick: 2, read: 4, match: 1 } },
+  8: { name: 'To the minute', desc: 'Count the little lines: 7:37.', kind: 'normal', reward: 5, step: 1, mins: ALLM, focus: EXACT, helpers: true, mix: { set: 3, pick: 2, read: 5 } },
+  9: { name: 'Boss: any time', desc: '⚡ Speed round with any time, and no little numbers to help!', kind: 'boss', reward: 10, secs: 90, target: 8, step: 5, mins: ALLM, focus: FIVES.concat(EXACT.filter((_, i) => i % 4 === 0)), types: ['pick', 'read', 'read', 'match', 'set'] },
+  10: { name: 'AM or PM?', desc: 'Morning or night? AM and PM.', kind: 'normal', reward: 5, step: 5, mins: FIVES, focus: FIVES, mix: { ampm: 7, read: 3 } },
+  11: { name: 'How long?', desc: 'Move time forward: when will it end?', kind: 'normal', reward: 5, step: 15, mins: QUART, focus: QUART, mix: { eset: 5, ehow: 5 } },
+  12: { name: 'The Watch Test', desc: '⌚ Everything you learned, with no hints. 13 of 15 wins the watch!', kind: 'test', reward: 15, step: 5, mins: ALLM, focus: ALLM }
+};
+const modeOf = n => LV[n].kind === 'boss' ? 'boss' + n : n === 12 ? 'test' : 'lv' + n;
+/* The Watch Test: which level each of its 15 questions comes from */
+const TEST_PLAN = [[1, 'set'], [2, 'pick'], [2, 'match'], [4, 'read'], [4, 'pick'], [5, 'match'], [5, 'set'], [7, 'read'], [7, 'set'], [8, 'read'], [8, 'pick'], [10, 'ampm'], [10, 'ampm'], [11, 'eset'], [11, 'ehow']];
+
+/* Things that happen at a time of day, for AM or PM */
+const SCENES = [
+  { e: '⏰', txt: 'Jack’s alarm clock rings', h: 7, m: 0, ap: 'AM', part: 'morning' },
+  { e: '🥣', txt: 'Jack eats breakfast', h: 7, m: 30, ap: 'AM', part: 'morning' },
+  { e: '🚌', txt: 'The school bus comes', h: 7, m: 45, ap: 'AM', part: 'morning' },
+  { e: '🕍', txt: 'Abba goes to shul for Shacharis', h: 6, m: 45, ap: 'AM', part: 'morning' },
+  { e: '🏫', txt: 'The first class starts', h: 8, m: 30, ap: 'AM', part: 'morning' },
+  { e: '🌅', txt: 'The sun comes up', h: 7, m: 15, ap: 'AM', part: 'morning' },
+  { e: '🧱', txt: 'Sammy and Jack build Lego on Sunday morning', h: 10, m: 0, ap: 'AM', part: 'morning' },
+  { e: '⚾', txt: 'Yonatan’s Sunday morning baseball game starts', h: 9, m: 30, ap: 'AM', part: 'morning' },
+  { e: '🥪', txt: 'Jack eats lunch at school', h: 12, m: 30, ap: 'PM', part: 'afternoon' },
+  { e: '🍎', txt: 'Jack has a snack after school', h: 3, m: 15, ap: 'PM', part: 'afternoon' },
+  { e: '🎮', txt: 'Eitan comes over to play after school', h: 4, m: 0, ap: 'PM', part: 'afternoon' },
+  { e: '🏀', txt: 'Jack and Barry shoot hoops in the driveway', h: 4, m: 30, ap: 'PM', part: 'afternoon' },
+  { e: '🕯️', txt: 'Ima lights the Shabbos candles', h: 4, m: 15, ap: 'PM', part: 'afternoon' },
+  { e: '🕎', txt: 'The family lights the menorah', h: 5, m: 0, ap: 'PM', part: 'evening' },
+  { e: '🍝', txt: 'The family eats dinner', h: 6, m: 0, ap: 'PM', part: 'evening' },
+  { e: '🍩', txt: 'Elan’s Chanukah party starts', h: 6, m: 30, ap: 'PM', part: 'evening' },
+  { e: '🛁', txt: 'Jack takes a bath', h: 7, m: 15, ap: 'PM', part: 'evening' },
+  { e: '📖', txt: 'Jack reads in bed', h: 8, m: 0, ap: 'PM', part: 'night' },
+  { e: '😴', txt: 'Jack falls asleep', h: 8, m: 45, ap: 'PM', part: 'night' },
+  { e: '🌙', txt: 'Everyone in the house is fast asleep', h: 11, m: 0, ap: 'PM', part: 'night' }
+];
+/* Things that take a while, for "How long?" */
+const ACTS = ['Jack and Sammy’s Lego build', 'Jack’s baseball game', 'Jack’s reading time', 'A playdate at Elan’s house', 'Baking cookies with Ima',
+  'The Chanukah party', 'A bike ride with Ben', 'Basketball with Eitan and Yonatan', 'The car ride to the zoo', 'Jack’s homework', 'A movie with Barry'];
+
+/* ---------- making questions ---------- */
+function timeFor(L, used) {
+  for (let k = 0; k < 50; k++) {
+    const m = Math.random() < .7 ? pickOne(L.focus) : pickOne(L.mins), tm = TM(1 + rnd(12), m);
+    if (!used.has(tm)) { used.add(tm); return tm; }
+  }
+  return TM(1 + rnd(12), pickOne(L.mins));
+}
+/* wrong answers that come from real mix-ups: the hour hand almost at the next number, the hands swapped,
+   the number the long hand points to read as minutes, quarter past and quarter to, a line or two off */
+function readWrongs(tm, L) {
+  const h = H(tm), m = Mi(tm), out = [], seen = new Set([tm]);
+  const add = (hh, mm) => { if (!(hh >= 1 && hh <= 12 && mm >= 0 && mm <= 59 && L.mins.includes(mm))) return; const t = TM(hh, mm); if (!seen.has(t)) { seen.add(t); out.push(t); } };
+  const pool = [[m >= 30 ? nextH(h) : prevH(h), m], [h, (m + 30) % 60], [nextH(h), m]];
+  if (m % 5 === 0) pool.push([m === 0 ? 12 : m / 5, (h % 12) * 5]);
+  if (m % 15 === 0) pool.push([h, (60 - m) % 60]);
+  if (m % 5) pool.push([h, m < 55 ? m + 5 : m - 5], [h, (Math.floor(m / 5) + 1) * 5 % 60]);
+  if (m % 5 === 0 && m) pool.push([h, m / 5]);
+  shuffle(pool).forEach(p => add(p[0], p[1]));
+  let k = 0; while (out.length < 3 && k++ < 300) add(1 + rnd(12), pickOne(L.mins));
+  return out;
+}
+function durWrongs(d) {
+  const all = [15, 30, 45, 60, 90, 120, 150, 180, 210], c = [];
+  [d + 30, d - 30, d % 60 || 60, d + 60, d - 60, d + 15].concat(shuffle(all)).forEach(x => { if (x > 0 && x !== d && all.includes(x) && !c.includes(x)) c.push(x); });
+  return c.slice(0, 3);
+}
+function makeQ(type, L, used) {
+  if (type === 'ampm') {
+    const left = SCENES.filter(s => !used.has('sc' + s.txt)), sc = pickOne(left.length ? left : SCENES);
+    used.add('sc' + sc.txt);
+    return { type, sc, tm: TM(sc.h, sc.m), ap: sc.ap };
+  }
+  if (type === 'eset' || type === 'ehow') {
+    let start, dur, k = 0;
+    do { start = TM(1 + rnd(12), pickOne([0, 0, 30])); dur = pickOne([30, 60, 90, 120, 15, 45, type === 'eset' ? 180 : 150]); } while (used.has('e' + start + '+' + dur) && ++k < 40);
+    used.add('e' + start + '+' + dur);
+    const q = { type, start, dur, tm: norm(start + dur), act: pickOne(ACTS), step: dur % 30 ? 15 : 30 };
+    if (type === 'ehow') q.choices = shuffle([dur].concat(durWrongs(dur)));
+    return q;
+  }
+  const tm = timeFor(L, used), m = Mi(tm);
+  const q = { type, tm, words: !!L.words && wordable(m) && Math.random() < .5, step: m % 5 ? 1 : L.step };
+  if (type === 'set') q.from = tm === 0 ? TM(6, 0) : 0;
+  if (type === 'pick') q.choices = shuffle([tm].concat(readWrongs(tm, L).slice(0, 3)));
+  if (type === 'match') q.choices = shuffle([tm].concat(readWrongs(tm, L).slice(0, 2)));
+  return q;
+}
+function buildQs(n) {
+  const used = new Set();
+  if (n === 12) return shuffle(TEST_PLAN).map(([src, type]) => makeQ(type, LV[src], used));
+  const L = LV[n], types = [];
+  for (const t in L.mix) for (let i = 0; i < L.mix[t]; i++) types.push(t);
+  return shuffle(types).map(t => makeQ(t, L, used));
+}
+function nextBossQ() { if (G.used.size > 40) G.used = new Set(); return makeQ(pickOne(G.L.types), G.L, G.used); }
+function itemOf(q) {
+  const lab = q.words ? wordsTM(q.tm) : fmtTM(q.tm);
+  switch (q.type) {
+    case 'set': return 'Set ' + lab;
+    case 'match': return 'Find ' + lab;
+    case 'ampm': return `${q.sc.txt}: ${fmtTM(q.tm)} ${q.ap}`;
+    case 'eset': return `${fmtTM(q.start)} + ${durText(q.dur)}`;
+    case 'ehow': return `${fmtTM(q.start)} to ${fmtTM(q.tm)}`;
+    default: return 'Read ' + fmtTM(q.tm);
+  }
+}
+
+/* ---------- learning cards, shown before the first round of each level (📘 Learn shows them again) ---------- */
+const LEARN = {
+  1: [
+    { tm: TM(3, 0), legend: 1, txt: 'A clock has two hands. The <b class="th">short hand</b> shows the <b>hour</b>. The <b class="tmn">long hand</b> shows the <b>minutes</b>.' },
+    { tm: TM(3, 0), legend: 1, txt: 'When the long hand points <b>straight up to 12</b>, it’s something <b>o’clock</b>.' },
+    { anim: [TM(12, 0), TM(3, 0)], legend: 1, txt: 'Now look at the short hand. It points to <b>3</b>, so it’s <b>3 o’clock</b>. We write it <span class="dig2">3:00</span>.' },
+    { anim: [TM(3, 0), TM(8, 0)], legend: 1, txt: 'Watch the hands move. Now the short hand points to 8 and the long hand is back on 12. It’s <b>8 o’clock</b>: <span class="dig2">8:00</span>.' }
+  ],
+  2: [
+    { anim: [TM(3, 0), TM(4, 0)], shade: 1, txt: 'In one hour, the long hand goes <b>all the way around</b> the clock, from 12 back to 12.' },
+    { anim: [TM(3, 0), TM(3, 30)], shade: 1, txt: 'When the long hand points <b>down to 6</b>, it went <b>half</b> of the way around. That’s <b>half past</b>: 30 minutes.' },
+    { tm: TM(3, 30), shade: 1, txt: 'Look at the short hand. It’s <b>halfway between 3 and 4</b>. It passed 3, so it’s still 3-something. <b>Half past 3</b> = <span class="dig2">3:30</span>.' }
+  ],
+  3: [{ tm: TM(12, 0), txt: '⚡ <b>Boss level!</b> Answer as many as you can in <b>60 seconds</b>. Get <b>8 right</b> to light up the 3 and win <b>10 minutes</b> of screen time!' }],
+  4: [
+    { anim: [TM(5, 0), TM(5, 15)], shade: 1, txt: 'When the long hand points to <b>3</b>, it went a <b>quarter</b> (¼) of the way around. That’s <b>quarter past</b>: 15 minutes.' },
+    { tm: TM(5, 15), shade: 1, txt: 'The short hand <b>just passed 5</b>. So it’s <b>quarter past 5</b> = <span class="dig2">5:15</span>.' }
+  ],
+  5: [
+    { anim: [TM(5, 0), TM(5, 45)], shade: 1, txt: 'When the long hand points to <b>9</b>, it went three quarters of the way around: <b>45 minutes</b>. Only a quarter is left until the next hour.' },
+    { tm: TM(5, 45), shade: 1, txt: 'So we say <b>quarter to 6</b>. We write it <span class="dig2">5:45</span>.' },
+    { tm: TM(5, 45), txt: '⚠️ Careful! The short hand is <b>almost at 6</b>, but it didn’t get there yet. It’s still 5-something: <span class="dig2">5:45</span>, not 6:45.' }
+  ],
+  6: [{ tm: TM(12, 0), txt: '⚡ <b>Boss level!</b> O’clock, quarter past, half past and quarter to, all mixed up. Get <b>8 right</b> in <b>75 seconds</b> to light up the 6!' }],
+  7: [
+    { tm: TM(2, 0), helpers: 1, txt: 'For the long hand, each number means <b>5 minutes</b>. The little orange numbers show it: 1 is 5, 2 is 10, 3 is 15…' },
+    { anim: [TM(2, 0), TM(2, 25)], helpers: 1, shade: 1, txt: 'Count by 5s as the long hand moves: 5, 10, 15, 20, <b>25</b>. It points to 5, so it’s <b>25 minutes</b>.' },
+    { tm: TM(2, 25), helpers: 1, txt: 'The short hand just passed 2. So it’s <span class="dig2">2:25</span>.' }
+  ],
+  8: [
+    { tm: TM(7, 35), helpers: 1, txt: 'Between the numbers are <b>little lines</b>. Each little line is <b>1 minute</b>.' },
+    { anim: [TM(7, 35), TM(7, 37)], helpers: 1, txt: 'Count by 5s to the last number the long hand passed: 7 is <b>35</b>. Then count the little lines by 1s: 36, <b>37</b>.' },
+    { tm: TM(7, 37), helpers: 1, txt: 'The short hand passed 7, so it’s <span class="dig2">7:37</span>.' }
+  ],
+  9: [{ tm: TM(12, 0), txt: '⚡ <b>Boss level!</b> Any time at all, and <b>no little numbers</b> to help. Get <b>8 right</b> in <b>90 seconds</b> to light up the 9!' }],
+  10: [
+    { anim: [TM(12, 0), TM(12, 0) + 1440], ms: 5000, txt: 'The short hand goes around the clock <b>2 times</b> every day. So 7:00 comes twice: once in the morning and once at night!' },
+    { tm: TM(7, 0), e: '☀️', txt: '<b>AM</b> is from midnight until noon: night and morning. Jack’s alarm rings at <span class="dig2">7:00 AM</span>.' },
+    { tm: TM(7, 0), e: '🌙', txt: '<b>PM</b> is from noon until midnight: afternoon, evening and night. Bath time is at <span class="dig2">7:00 PM</span>.' }
+  ],
+  11: [
+    { anim: [TM(2, 0), TM(3, 0)], shade: 1, txt: 'Each <b>full turn</b> of the long hand is <b>1 hour</b>. From 2:00 to 3:00 is 1 hour.' },
+    { anim: [TM(3, 0), TM(3, 30)], shade: 1, txt: 'A <b>half turn</b> is <b>30 minutes</b>, and a <b>quarter turn</b> is <b>15 minutes</b>.' },
+    { anim: [TM(2, 0), TM(3, 30)], txt: 'From 2:00 to 3:30: one full turn (1 hour) and a half turn (30 minutes) = <b>1 hour 30 minutes</b>.' }
+  ],
+  12: [{ tm: TM(10, 10), txt: '⌚ <b>The Watch Test!</b> 15 questions about everything you learned, and no hints. Get <b>13 right</b> to light up the 12. Then read a real clock for Abba or Ima to win your watch!' }]
+};
+
+/* ---------- saved progress (this iPad) ---------- */
+const lvAll = () => store.get('lv', {});
+const lvState = n => Object.assign({ stars: 0, best: null, plays: 0, lit: false }, lvAll()[n] || {});
+function lvSave(n, s) { const a = lvAll(); a[n] = s; store.set('lv', a); }
+const isLit = n => !!(lvAll()[n] || {}).lit;
+const litList = () => { const a = lvAll(); return Object.keys(a).filter(k => a[k].lit).map(Number).sort((x, y) => x - y); };
+const isOpen = n => n === 1 || isLit(n) || isLit(n - 1) || store.get('openAll', false);
+const curLevel = () => { for (let n = 1; n <= 12; n++) if (!isLit(n)) return n; return 12; };
+const watchWon = () => !!(store.get('watch', null) || {}).won;
+
+/* ---------- the screen time bank ----------
+   One-time rewards (a number lit up) always count. Practice minutes (replaying a lit level) stop at the
+   daily limit a grown-up sets (20 by default). Cashing in takes minutes out; only a grown-up can do it. */
+const bankGet = () => Object.assign({ bal: 0, earned: 0, cashed: 0, hist: [] }, store.get('bank', {}));
+const capGet = () => store.get('cap', 20);
+const practiceToday = () => { const k = dayKey(Date.now()); return bankGet().hist.filter(h => h.kind === 'practice' && dayKey(h.t) === k).reduce((s, h) => s + h.amt, 0); };
+function snap() { const b = bankGet(); return { lit: litList(), bal: b.bal, earned: b.earned, cashed: b.cashed, watch: watchWon() }; }
+function bankAdd(amt, why, kind) {
+  const b = bankGet(), real = Math.max(-b.bal, amt);
+  if (!real) return 0;
+  b.bal += real;
+  if (kind === 'cash') b.cashed += -real; else b.earned += real;
+  b.hist.unshift({ t: Date.now(), amt: real, why, kind }); if (b.hist.length > 300) b.hist.length = 300;
+  store.set('bank', b);
+  pushLog({ game: 'clock', bank: real, why, kind, snap: snap() });
+  return real;
+}
+function earnPractice(amt, why) { const room = Math.max(0, capGet() - practiceToday()), a = Math.min(amt, room); if (a > 0) bankAdd(a, why, 'practice'); return { got: a, capped: a < amt }; }
+
+/* days played in a row */
+function markPlayed() { const d = store.get('days', []), k = dayKey(Date.now()); if (d.includes(k)) return false; d.push(k); if (d.length > 400) d.splice(0, d.length - 400); store.set('days', d); return true; }
+function streakNow() { const d = new Set(store.get('days', [])), t = new Date(); t.setHours(12, 0, 0, 0); let n = 0; while (d.has(dayKey(t.getTime()))) { n++; t.setDate(t.getDate() - 1); } return n; }
+
+/* ---------- avatars: one for each number lit up, plus special ones. Once earned, never taken away. ---------- */
+const AVS = [
+  { e: '🦁', n: 'Lion' }, { e: '🐶', n: 'Puppy' }, { e: '🐱', n: 'Kitten' }, { e: '🐻', n: 'Bear' },
+  { e: '🐓', n: 'Rooster', lv: 1 }, { e: '🐝', n: 'Busy Bee', lv: 2 }, { e: '🐆', n: 'Cheetah', lv: 3 }, { e: '🦊', n: 'Fox', lv: 4 },
+  { e: '🦉', n: 'Night Owl', lv: 5 }, { e: '🦅', n: 'Eagle', lv: 6 }, { e: '🐼', n: 'Panda', lv: 7 }, { e: '🦝', n: 'Raccoon', lv: 8 },
+  { e: '🦖', n: 'T-Rex', lv: 9 }, { e: '🐺', n: 'Wolf', lv: 10 }, { e: '🐢', n: 'Turtle', lv: 11 }, { e: '🧙', n: 'Time Wizard', lv: 12 },
+  { e: '🐧', n: 'Penguin', perfect: 1 }, { e: '🐿️', n: 'Chipmunk', streak: 3 }, { e: '🚀', n: 'Rocket', records: 3 },
+  { e: '🦄', n: 'Unicorn', perfect: 6 }, { e: '🐲', n: 'Dragon', streak: 7 }
+];
+function avStats() { const a = lvAll(); return { lit: new Set(litList()), perfect: Object.values(a).filter(s => s.stars >= 3).length, streak: store.get('bestStreak', 0), records: store.get('records', 0) }; }
+function avNeed(v, S) {
+  if (v.lv) return { txt: `Light up the ${v.lv}`, ok: S.lit.has(v.lv) };
+  if (v.perfect) return { txt: v.perfect === 1 ? 'Get ⭐⭐⭐ on a level' : `Get ⭐⭐⭐ on ${v.perfect} levels`, ok: S.perfect >= v.perfect, have: S.perfect, need: v.perfect };
+  if (v.streak) return { txt: `Play ${v.streak} days in a row`, ok: S.streak >= v.streak, have: S.streak, need: v.streak };
+  if (v.records) return { txt: `Beat your own boss high score ${v.records} times`, ok: S.records >= v.records, have: S.records, need: v.records };
+  return null;
+}
+const avEarned = S => AVS.filter(v => { const nd = avNeed(v, S); return !nd || nd.ok; }).map(v => v.e);
+function avFresh() { const S = avStats(), seen = new Set(store.get('avGot', [])); return AVS.filter(v => avNeed(v, S) && avEarned(S).includes(v.e) && !seen.has(v.e)); }
+const avMark = () => store.set('avGot', avEarned(avStats()));
+const wearing = () => store.get('av', '🦁');
+const avForLevel = n => AVS.find(v => v.lv === n);
+
+/* ============================================================ THE MAP: a watch with the 12 levels as its numbers */
+let G = null;   /* the round being played */
+let PRESS = null;   /* what the number keys do on this screen (typing a time, or a PIN) */
+function stopRound() { if (G) { clearInterval(G.timer); clearTimeout(G.nextT); } G = null; PRESS = null; }
+function watchSVG(cur, won) {
+  const cx = 200, cy = 270; let btns = '', ticks = '';
+  for (let i = 0; i < 60; i++) { if (i % 5 === 0) continue; const a = i * 6 * Math.PI / 180;
+    ticks += `<line class="wt" x1="${(cx + 172 * Math.sin(a)).toFixed(1)}" y1="${(cy - 172 * Math.cos(a)).toFixed(1)}" x2="${(cx + 166 * Math.sin(a)).toFixed(1)}" y2="${(cy - 166 * Math.cos(a)).toFixed(1)}" stroke-width="2"/>`; }
+  for (let n = 1; n <= 12; n++) {
+    const a = n * 30 * Math.PI / 180, x = (cx + 128 * Math.sin(a)).toFixed(1), y = cy - 128 * Math.cos(a), st = lvState(n), L = LV[n];
+    const open = isOpen(n), cls = st.lit ? 'lit' : open ? 'open' + (n === cur ? ' cur' : '') : 'locked';
+    const badge = !open ? '🔒' : L.kind === 'boss' ? '⚡' : n === 12 ? '👑' : '';
+    btns += `<g class="lvbtn ${cls}" data-lv="${n}" role="button" tabindex="0" aria-label="Level ${n}: ${esc(L.name)}${st.lit ? ', lit up' : open ? '' : ', locked'}">
+      <circle class="b" cx="${x}" cy="${y.toFixed(1)}" r="${L.kind === 'normal' ? 30 : 34}"/>
+      <text class="n" x="${x}" y="${(y + (st.plays ? 5 : 11)).toFixed(1)}">${n}</text>
+      ${st.plays ? `<text class="s" x="${x}" y="${(y + 22).toFixed(1)}">${'★'.repeat(st.stars)}${'☆'.repeat(3 - st.stars)}</text>` : ''}
+      ${badge ? `<text class="lk" x="${(+x + 24).toFixed(1)}" y="${(y - 20).toFixed(1)}">${badge}</text>` : ''}</g>`;
+  }
+  const ha = won ? 305 : cur * 30, ma = won ? 60 : 0;   /* the hour hand points at the level he's on; a won watch shows 10:10 */
+  return `<svg class="wsvg" viewBox="0 0 410 545" role="group" aria-label="Jack's watch map: ${litList().length} of 12 numbers lit up">
+    <defs>
+      <radialGradient id="gold" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#f2b544"/><stop offset="1" stop-color="#d99a1f"/></radialGradient>
+      <linearGradient id="strap" x1="0" x2="1"><stop offset="0" stop-color="#22325a"/><stop offset=".5" stop-color="#34497a"/><stop offset="1" stop-color="#22325a"/></linearGradient>
+      <linearGradient id="case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${won ? '#ffe9a8' : '#eef2f6'}"/><stop offset="1" stop-color="${won ? '#c98a14' : '#a4b1bf'}"/></linearGradient>
+    </defs>
+    <rect x="128" y="0" width="144" height="120" rx="20" fill="url(#strap)"/>
+    <rect x="128" y="420" width="144" height="125" rx="20" fill="url(#strap)"/>
+    ${[468, 495, 522].map(y => `<ellipse cx="200" cy="${y}" rx="7" ry="5" fill="#141f38"/>`).join('')}
+    <rect x="384" y="250" width="22" height="40" rx="6" fill="url(#case)"/>
+    <circle cx="${cx}" cy="${cy}" r="192" fill="url(#case)"/>
+    <circle cx="${cx}" cy="${cy}" r="178" fill="#fffdf7"/>
+    ${ticks}
+    <text class="brand" x="${cx}" y="${cy + 62}">JACK</text>
+    ${btns}
+    <g transform="rotate(${ha} ${cx} ${cy})" pointer-events="none"><line x1="${cx}" y1="${cy + 12}" x2="${cx}" y2="${cy - 64}" stroke="#2f63c9" stroke-width="12" stroke-linecap="round"/></g>
+    <g transform="rotate(${ma} ${cx} ${cy})" pointer-events="none"><line x1="${cx}" y1="${cy + 18}" x2="${cx}" y2="${cy - 88}" stroke="#e07a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <circle cx="${cx}" cy="${cy}" r="9" fill="#1d2b45"/></svg>`;
+}
+function home() {
+  stopRound(); closeSheet();
+  const lit = litList(), cur = curLevel(), b = bankGet(), won = watchWon(), photo = store.get('photo', ''), wname = store.get('wname', '');
+  const played = Object.values(lvAll()).some(s => s.plays);
+  const left = 12 - lit.length;
+  app.innerHTML = `
+    <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1>Telling Time</h1><button class="avbtn" id="avb" type="button" aria-label="My avatars">${wearing()}</button></div>
+    <p class="goal">${won ? '🎉 <b>You earned your watch!</b> You can tell time!' : played ? '⌚ Light up all 12 numbers to win a <b>real watch</b>!' : '⌚ Light up all 12 numbers to win a <b>real watch</b>! Tap the glowing <b>1</b> to start.'}<span class="pill">${lit.length} of 12</span></p>
+    <div class="watchwrap">${watchSVG(cur, won)}</div>
+    ${isLit(12) && !won ? `<div class="card laststep"><b>⌚ Last step!</b> Read a real clock for Abba or Ima. Grown-up, tap below when he does.<div class="actions"><button class="btnbig" id="confirmWatch">He read a real clock ✓</button></div></div>` : ''}
+    <div class="cards">
+      <button class="card bankcard" id="bank" type="button"><div class="lbl">🏦 My screen time</div><div class="bankbig">${b.bal} min</div><div class="muted small">Practice minutes today: ${practiceToday()} of ${capGet()}</div></button>
+      <div class="card prize" id="prize"${won ? ' role="button" tabindex="0" style="cursor:pointer"' : ''}>${photo ? `<img src="${photo}" alt="Jack's watch prize">` : '<div class="prizeart" aria-hidden="true">⌚</div>'}<div><div class="lbl">My watch prize${wname ? ': ' + esc(wname) : ''}</div><div class="bar"><i style="width:${Math.round(lit.length / 12 * 100)}%"></i></div><div class="muted small">${won ? 'Earned! 🎉' : left === 0 ? 'One last step!' : `${left} more ${left === 1 ? 'number' : 'numbers'} to go`}</div></div></div>
+    </div>
+    <div class="tools"><button class="tool" id="labb" type="button">🧪 Clock Lab</button><button class="tool" id="avb2" type="button">🎭 Avatars</button><a class="tool" href="../highscores/">🏆 High scores</a><button class="tool" id="grown" type="button">🔒 Grown-ups</button></div>
+    <div class="card how"><h3 style="margin-top:0">How to earn screen time</h3><ul>
+      <li>Light up a number: <b>+5 min</b> (⚡ boss: <b>+10</b>, ⌚ Watch Test: <b>+15</b>)</li>
+      <li>Play a lit-up level again: <b>+1 min</b> for ⭐⭐, <b>+2</b> for ⭐⭐⭐</li>
+      <li>Play 3 days in a row: <b>+5 min</b></li></ul></div>`;
+  document.querySelectorAll('.lvbtn').forEach(g => {
+    g.addEventListener('click', () => sheet(+g.dataset.lv));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sheet(+g.dataset.lv); } });
+  });
+  $('avb').onclick = $('avb2').onclick = avatars;
+  $('bank').onclick = bankScreen; $('labb').onclick = lab; $('grown').onclick = () => needParent(parent);
+  if ($('confirmWatch')) $('confirmWatch').onclick = () => needParent(winWatch);
+  if (won) $('prize').onclick = () => watchScreen();
+  window.scrollTo(0, 0);
+}
+function closeSheet() { const s = document.querySelector('.sheetbg'); if (s) s.remove(); }
+function sheet(n) {
+  closeSheet(); click();
+  const L = LV[n], st = lvState(n), open = isOpen(n), av = avForLevel(n);
+  const goal = L.kind === 'boss' ? `Get <b>${L.target} right</b> in ${L.secs} seconds to light up the ${n}.` : L.kind === 'test' ? 'Get <b>13 of 15</b> right to light up the 12. No hints!' : `Get <b>8 of 10</b> right (⭐⭐) to light up the ${n}.`;
+  const reward = st.lit ? 'Lit up! Play again to earn practice minutes and more stars.' : `Prize: <b>+${L.reward} min</b> screen time and the ${av.e} <b>${esc(av.n)}</b> avatar.`;
+  const bg = document.createElement('div'); bg.className = 'sheetbg';
+  bg.innerHTML = `<div class="lsheet" role="dialog" aria-modal="true" aria-labelledby="lsT">
+    <div class="lshead"><span class="lsnum${st.lit ? ' lit' : ''}">${n}</span><div><h2 id="lsT">${esc(L.name)}</h2><div class="muted">${esc(L.desc)}</div></div></div>
+    ${open ? `<p>${goal}</p><p>${reward}</p>${st.plays ? `<p class="muted">Best: ${st.best}${L.kind === 'boss' ? ' right' : ' / ' + (L.kind === 'test' ? 15 : 10)} · ${'★'.repeat(st.stars)}${'☆'.repeat(3 - st.stars)}</p>` : ''}
+      <div class="actions"><button class="ghost" id="lsLearn" type="button">📘 Learn</button><button class="btnbig" id="lsPlay" type="button">▶ ${st.plays ? 'Play' : 'Start'}</button></div>`
+      : `<p>🔒 Light up the ${n - 1} first.</p><div class="actions"><button class="btnbig" id="lsOK" type="button">OK</button></div>`}</div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e => { if (e.target === bg) closeSheet(); });
+  if (open) { $('lsLearn').onclick = () => { closeSheet(); learn(n, () => play(n)); }; $('lsPlay').onclick = () => { closeSheet(); play(n); }; $('lsPlay').focus(); }
+  else { $('lsOK').onclick = closeSheet; $('lsOK').focus(); }
+}
+
+/* ============================================================ LEARN */
+function learn(n, then) {
+  stopRound();
+  const slides = LEARN[n]; let i = 0;
+  function draw() {
+    const s = slides[i], last = i === slides.length - 1;
+    app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>📘 ${esc(LV[n].name)}</h1></div>
+      <div class="learn"><div>${s.e ? `<div class="lemo" aria-hidden="true">${s.e}</div>` : ''}<div class="clockbox">${clockSVG({ tm: s.anim ? s.anim[0] : s.tm, id: 'lc', cls: (s.helpers ? 'helped ' : '') + (s.shade ? 'shaded' : '') })}</div>${s.legend ? LEGEND : ''}</div>
+        <div class="ltext"><p>${s.txt}</p>${slides.length > 1 ? `<div class="sdots">${slides.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+          <div class="actions">${s.anim ? '<button class="ghost" id="again" type="button">▶ Show me again</button>' : ''}${i ? '<button class="ghost" id="back" type="button">‹ Back</button>' : ''}<button class="btnbig" id="nx" type="button">${last ? 'Let’s play! ▶' : 'Next ▶'}</button></div></div></div>`;
+    $('quit').onclick = home;
+    const run = () => { const c = $('lc'); setHands(c, s.anim[0]); setTimeout(() => animateHands(c, s.anim[0], s.anim[1], s.ms || 1800), 350); };
+    if (s.anim) { run(); $('again').onclick = run; }
+    if ($('back')) $('back').onclick = () => { i--; draw(); };
+    $('nx').onclick = () => { click(); if (!last) { i++; return draw(); } const seen = store.get('seen', {}); seen[n] = 1; store.set('seen', seen); then(); };
+    window.scrollTo(0, 0);
+  }
+  draw();
+}
+
+/* ============================================================ PLAY
+   Normal level: 10 questions, stars for answers right without help (8 = ⭐⭐ lights the number).
+   Boss: a speed round; the goal lights the number. Watch Test: 15 questions, no help, 13 to pass. */
+function play(n) {
+  if (!store.get('seen', {})[n]) return learn(n, () => play(n));
+  stopRound(); closeSheet();
+  const L = LV[n];
+  G = { n, L, mode: L.kind, i: 0, right: 0, helpRight: 0, answered: 0, marks: [], missed: [], used: new Set(), locked: false };
+  if (L.kind === 'boss') { G.end = Date.now() + L.secs * 1000; G.q = nextBossQ(); G.timer = setInterval(tickBoss, 200); }
+  else { G.qs = buildQs(n); G.q = G.qs[0]; }
+  showQ();
+}
+function setAns(q) {
+  const lab = k => q.step >= 60 ? (k > 0 ? '1 hour ▶' : '◀ 1 hour') : (k > 0 ? `+${k} min` : `−${-k} min`);
+  const ks = q.step === 1 ? [-5, -1, 1, 5] : [-q.step, q.step];
+  return `<div class="step">Drag the hands, then tap Check.</div>
+    <div class="nudges">${ks.map(k => `<button type="button" data-nudge="${k}">${lab(k)}</button>`).join('')}</div>
+    <button class="btnbig wide" id="go" type="button">✓ Check</button>`;
+}
+const keypad = () => `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" type="button" data-k="${n}">${n}</button>`).join('')}<button class="key del" type="button" data-k="del" aria-label="Erase">⌫</button><button class="key" type="button" data-k="0">0</button><button class="key go" type="button" data-k="ok" aria-label="Check">✓</button></div>`;
+function qView(q) {
+  const L = G.L, help = L.helpers ? ' helped' : '', lab = tm => q.words ? wordsTM(tm) : fmtTM(tm);
+  const leg = G.n <= 5 ? LEGEND : '', box = svg => `<div class="clockbox">${svg}</div>${leg}`;
+  switch (q.type) {
+    case 'set': return { prompt: `Set the clock to <span class="big">${esc(lab(q.tm))}</span>`, clock: box(clockSVG({ tm: q.from, id: 'qc', cls: 'set' + help })), ans: setAns(q) };
+    case 'eset': return { prompt: `${esc(q.act)} starts at <b>${fmtTM(q.start)}</b> and lasts <span class="big">${durText(q.dur)}</span>. Move the clock to when it ends.`, clock: box(clockSVG({ tm: q.start, id: 'qc', cls: 'set' })), ans: setAns(q) };
+    case 'pick': return { prompt: 'What time does the clock show?', clock: box(clockSVG({ tm: q.tm, id: 'qc', cls: help })),
+      ans: `<div class="choices">${q.choices.map((c, i) => `<button class="choice${q.words ? ' wordy' : ''}" type="button" data-c="${i}">${esc(lab(c))}</button>`).join('')}</div>` };
+    case 'read': return { prompt: 'What time does the clock show? Type it.', clock: box(clockSVG({ tm: q.tm, id: 'qc', cls: help })),
+      ans: `<div class="dig" id="dig"></div><div class="dhint" id="dhint">Tap the hour, then type the minutes.</div>
+        <div class="hours" role="group" aria-label="Hour">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => `<button class="hr" type="button" data-h="${h}">${h}</button>`).join('')}</div>${keypad()}` };
+    case 'match': return { one: true, prompt: `Which clock shows <span class="big">${esc(lab(q.tm))}</span>?`,
+      clock: `<div class="choices cclocks">${q.choices.map((c, i) => `<button class="choice cbtn" type="button" data-c="${i}" aria-label="Clock ${i + 1}">${clockSVG({ tm: c, cls: help })}</button>`).join('')}</div>${leg}`, ans: '' };
+    case 'ampm': return { prompt: `<span class="scene" aria-hidden="true">${q.sc.e}</span> ${esc(q.sc.txt)} at <b>${fmtTM(q.tm)}</b>. Is it AM or PM?`, clock: box(clockSVG({ tm: q.tm, id: 'qc' })),
+      ans: `<div class="choices">${['AM', 'PM'].map(a => `<button class="choice" type="button" data-c="${a}">${fmtTM(q.tm)} ${a}<small>${a === 'AM' ? 'midnight to noon' : 'noon to midnight'}</small></button>`).join('')}</div>` };
+    case 'ehow': return { prompt: `${esc(q.act)} starts at <b>${fmtTM(q.start)}</b> and ends at <b>${fmtTM(q.tm)}</b>. How long is it?`,
+      clock: `<div class="pair"><figure>${clockSVG({ tm: q.start, id: 'qc' })}<figcaption>Starts ${fmtTM(q.start)}</figcaption></figure><figure>${clockSVG({ tm: q.tm, id: 'qc2' })}<figcaption>Ends ${fmtTM(q.tm)}</figcaption></figure></div>`,
+      ans: `<div class="choices">${q.choices.map((d, i) => `<button class="choice wordy" type="button" data-c="${i}">${durText(d)}</button>`).join('')}</div>` };
+  }
+}
+function statusHTML() {
+  if (G.mode === 'boss') return `<div class="status"><span class="clocktxt" id="clk">${G.L.secs}</span><span class="pill" id="sc">${bossScore()}</span></div><div class="timebar"><i id="tb" style="width:100%"></i></div>`;
+  const n = G.qs.length, can = G.mode === 'normal';
+  return `<div class="status"><div class="dots" aria-label="Question ${G.i + 1} of ${n}">${Array.from({ length: n }, (_, i) => `<span class="dot ${G.marks[i] || (i === G.i ? 'c' : '')}"></span>`).join('')}</div>${can ? '<button class="hintbtn" id="hint" type="button">💡 Help</button>' : `<span class="pill">${G.i + 1} of ${n}</span>`}</div>`;
+}
+const bossScore = () => G.right >= G.L.target ? `🎯 ${G.right} right · goal reached!` : `${G.right} right · goal ${G.L.target}`;
+function showQ() {
+  const q = G.q, v = qView(q);
+  G.locked = false; G.S = null; PRESS = null;
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>${G.n}. ${esc(G.L.name)}</h1></div>${statusHTML()}
+    <div class="playgrid q-${q.type}${v.one ? '' : ' split'}"><div class="qside"><p class="prompt">${v.prompt}</p>${v.clock}</div><div class="aside"><div id="fb"></div><div id="ans">${v.ans}</div></div></div>`;
+  $('quit').onclick = home;
+  if (q.type === 'set' || q.type === 'eset') {
+    G.S = makeSetter($('qc'), q.type === 'eset' ? q.start : q.from, q.step);
+    document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => G.S.nudge(+b.dataset.nudge));
+    $('go').onclick = () => { const v2 = G.S.value(); answer(v2 === q.tm, fmtTM(v2)); };
+  } else if (q.type === 'read') wireRead(q);
+  else document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+    const c = b.dataset.c;
+    if (q.type === 'ampm') return answer(c === q.ap, fmtTM(q.tm) + ' ' + c, b);
+    const val = q.choices[+c];
+    if (q.type === 'ehow') return answer(val === q.dur, durText(val), b);
+    answer(val === q.tm, q.type === 'pick' && q.words ? wordsTM(val) : fmtTM(val), b);
+  });
+  if ($('hint')) $('hint').onclick = () => showHint(q);
+  if (G.mode === 'boss') tickBoss();
+}
+/* Typing a time: tap the hour (1-12), then type the minutes on the keypad, always 2 digits like a test sheet.
+   (Picking the hour avoids a mix-up between 1:05 and 10:5 when the digits are typed in a row.) */
+function wireRead(q) {
+  const E = { hh: '', mm: '' };
+  const msg = (t, warn) => { const d = $('dhint'); if (d) { d.textContent = t; d.classList.toggle('warn', !!warn); } };
+  const draw = () => {
+    $('dig').innerHTML = `<span class="dbox h${E.hh ? '' : ' on'}" aria-label="Hour">${E.hh || '&nbsp;'}</span><span>:</span><span class="dbox m${E.hh ? ' on' : ''}" aria-label="Minutes">${E.mm || '&nbsp;'}</span>`;
+    document.querySelectorAll('#ans .hr').forEach(b => b.classList.toggle('on', b.dataset.h === E.hh));
+  };
+  PRESS = k => {
+    if (!G || G.locked) return;
+    if (k === 'ok') {
+      if (!E.hh) return msg('Tap the hour first.', true);
+      if (E.mm.length < 2) return msg(E.mm ? `Minutes always have 2 digits. For ${E.mm} minutes, type 0${E.mm}.` : 'Now type the minutes. For o’clock, type 00.', true);
+      if (+E.mm > 59) return msg('Minutes only go up to 59.', true);
+      return answer(+E.hh === H(q.tm) && +E.mm === Mi(q.tm), E.hh + ':' + E.mm);
+    }
+    if (k === 'del') { if (E.mm) E.mm = E.mm.slice(0, -1); else E.hh = ''; }
+    else if (/^h\d+$/.test(k)) E.hh = k.slice(1);
+    else if (/^[0-9]$/.test(k)) {
+      if (!E.hh) { if (k === '0') return msg('Tap the hour first.', true); E.hh = k; }   /* a keyboard: the first digit picks the hour */
+      else { if (E.mm.length >= 2) E.mm = ''; E.mm += k; }
+    } else return;
+    msg(E.hh ? (E.mm.length === 2 ? 'Tap ✓ to check.' : 'Now type the minutes.') : 'Tap the hour, then type the minutes.');
+    click(); draw();
+  };
+  document.querySelectorAll('#ans [data-k]').forEach(b => b.onclick = () => PRESS(b.dataset.k));
+  document.querySelectorAll('#ans [data-h]').forEach(b => b.onclick = () => PRESS('h' + b.dataset.h));
+  draw();
+}
+function hintText(q) {
+  const L = G.L;
+  switch (q.type) {
+    case 'set': return explainTM(q.tm);
+    case 'match': return `Find the clock where ${explainTM(q.tm).replace('The long hand', 'the long hand')}`;
+    case 'ampm': return 'AM is from midnight until noon: night and morning. PM is from noon until midnight: afternoon, evening and night. When does this happen?';
+    case 'eset': return `Each full turn of the long hand is 1 hour. ${durText(q.dur)} is ${turns(q.dur)}.`;
+    case 'ehow': return 'Watch the long hand go from the start to the end. Each full turn is 1 hour, a half turn is 30 minutes, and a quarter turn is 15 minutes.';
+    default:
+      if (L.mins.length <= 2) return 'The short hand shows the hour. Then look at the long hand: on 12 it’s o’clock, on 6 it’s half past.';
+      if (L.mins.length <= 4) return 'The short hand shows the hour. If it’s between two numbers, use the one it already passed. The long hand: on 12 it’s o’clock, on 3 quarter past, on 6 half past, on 9 quarter to.';
+      return 'The short hand shows the hour it already passed. For the long hand, count by 5s (the little orange numbers help), then count the little lines by 1s.';
+  }
+}
+function showHint(q) {
+  if (!G || G.locked || q.help) return;
+  q.help = true; click();
+  document.querySelectorAll('.qside .clk').forEach(c => c.classList.add('helped', 'shaded'));
+  $('fb').innerHTML = `<div class="fb help"><b class="t">💡 Help</b><p>${hintText(q)}</p><p class="small muted">Answers with help don’t count for stars.</p></div>`;
+  $('hint').disabled = true;
+}
+function rightText(q) {
+  if (q.type === 'ampm') return `Yes! ${esc(q.sc.txt)} in the ${q.sc.part}: <b>${q.ap}</b>.`;
+  if (q.type === 'eset') return `Yes! It ends at <b>${fmtTM(q.tm)}</b>.`;
+  if (q.type === 'ehow') return `Yes! <b>${durText(q.dur)}</b>.`;
+  return `Yes! <b>${fmtTM(q.tm)}</b>${wordable(Mi(q.tm)) ? ` · ${wordsTM(q.tm)}` : ''}`;
+}
+function wrongText(q) {
+  if (q.type === 'ampm') return { t: `It’s ${fmtTM(q.tm)} ${q.ap}.`, p: `${esc(q.sc.txt)} in the ${q.sc.part}, so it’s <b>${q.ap}</b>. ${q.ap === 'AM' ? 'AM is from midnight until noon.' : 'PM is from noon until midnight.'}` };
+  if (q.type === 'eset') return { t: `It ends at ${fmtTM(q.tm)}.`, p: `From ${fmtTM(q.start)}, the long hand goes ${turns(q.dur)}.` };
+  if (q.type === 'ehow') return { t: `It’s ${durText(q.dur)}.`, p: `From ${fmtTM(q.start)} to ${fmtTM(q.tm)}, the long hand goes ${turns(q.dur)}.` };
+  return { t: `It’s ${fmtTM(q.tm)}${wordable(Mi(q.tm)) ? ', ' + wordsTM(q.tm) : ''}.`, p: explainTM(q.tm) };
+}
+function answer(ok, typed, btn) {
+  if (!G || G.locked) return;
+  const q = G.q; G.locked = true; G.answered++; PRESS = null;
+  if (G.S) G.S.locked = true;
+  logAnswer({ mode: modeOf(G.n), item: itemOf(q), ok, typed, help: q.help || undefined, lvl: G.n });
+  if (ok) { if (q.help) G.helpRight++; else G.right++; ding(); } else { G.missed.push(q); buzz(); }
+  if (G.mode !== 'boss') G.marks[G.i] = ok ? (q.help ? 'h' : 'g') : 'b';
+  $('ans').classList.add('done');
+  if (btn) btn.classList.add(ok ? 'ok' : 'no');
+  if (!ok) {   /* show the right answer */
+    document.querySelectorAll('[data-c]').forEach(b => { const c = b.dataset.c, v = q.type === 'ampm' ? c : q.choices[+c];
+      if (v === (q.type === 'ampm' ? q.ap : q.type === 'ehow' ? q.dur : q.tm)) b.classList.add('ok'); });
+    const qc = $('qc');
+    if (qc && (q.type === 'set' || q.type === 'eset')) { if (q.type === 'set') qc.classList.add('shaded'); G.S.go(q.tm, 1100); }
+    if (qc && (q.type === 'pick' || q.type === 'read')) qc.classList.add('helped', 'shaded');
+  }
+  if (G.mode === 'boss') {
+    if ($('sc')) $('sc').textContent = bossScore();
+    if (!ok) $('fb').innerHTML = `<div class="fb no"><b class="t">${wrongText(q).t}</b></div>`;
+    G.nextT = setTimeout(nextQ, ok ? 350 : 1500);
+    return;
+  }
+  const dot = document.querySelectorAll('.dot')[G.i]; if (dot) dot.className = 'dot ' + G.marks[G.i];
+  if (ok) {
+    $('fb').innerHTML = `<div class="fb ok" role="button" tabindex="0"><b class="t">✓ ${rightText(q)}</b></div>`;
+    $('fb').onclick = nextQ;
+    G.nextT = setTimeout(nextQ, 1500);
+  } else {
+    const w = wrongText(q);
+    $('fb').innerHTML = `<div class="fb no"><b class="t">Not quite. ${w.t}</b><p>${w.p}</p><div class="actions"><button class="btnbig" id="next" type="button">Next ▶</button></div></div>`;
+    $('next').onclick = nextQ; $('next').focus({ preventScroll: true });
+    $('fb').scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'nearest' });
+  }
+}
+function nextQ() {
+  if (!G) return;
+  clearTimeout(G.nextT);
+  if (G.mode === 'boss') { if (Date.now() >= G.end) return finish(); G.q = nextBossQ(); return showQ(); }
+  G.i++;
+  if (G.i >= G.qs.length) return finish();
+  G.q = G.qs[G.i]; showQ();
+}
+function tickBoss() {
+  if (!G || G.mode !== 'boss') return;
+  const left = Math.max(0, G.end - Date.now()), s = Math.ceil(left / 1000), c = $('clk'), tb = $('tb');
+  if (c) { c.textContent = Math.floor(s / 60) + ':' + pad2(s % 60); c.classList.toggle('low', s <= 10); }
+  if (tb) tb.style.width = (left / (G.L.secs * 1000) * 100) + '%';
+  if (left <= 0 && !G.locked) finish();
+}
+
+/* ============================================================ RESULTS */
+function finish() {
+  if (!G) return;
+  const g = G; clearInterval(g.timer); clearTimeout(g.nextT); G = null; PRESS = null;
+  const n = g.n, L = g.L, st = lvState(n), was = st.lit, prevBest = st.best, score = g.right;
+  let total, stars, lit, label;
+  if (L.kind === 'boss') { total = g.answered; stars = score >= L.target + 6 ? 3 : score >= L.target + 3 ? 2 : score >= L.target ? 1 : 0; lit = stars >= 1; label = `${score} right in ${L.secs} s`; }
+  else if (L.kind === 'test') { total = g.qs.length; stars = score >= 15 ? 3 : score >= 14 ? 2 : score >= 13 ? 1 : 0; lit = stars >= 1; label = `${score} / ${total}`; }
+  else { total = g.qs.length; stars = score >= 10 ? 3 : score >= 8 ? 2 : score >= 6 ? 1 : 0; lit = stars >= 2; label = `${score} / ${total}${g.helpRight ? ` (+${g.helpRight} with help)` : ''}`; }
+  const newly = lit && !was;
+  st.plays++; st.stars = Math.max(st.stars, stars); st.best = Math.max(st.best == null ? -1 : st.best, score);
+  if (newly) { st.lit = true; st.litT = Date.now(); }
+  lvSave(n, st);
+  const firstToday = markPlayed(), streak = streakNow();
+  if (streak > store.get('bestStreak', 0)) store.set('bestStreak', streak);
+  const record = L.kind === 'boss' && prevBest != null && score > prevBest;
+  if (record) store.set('records', store.get('records', 0) + 1);
+  /* screen time */
+  const gains = []; let capped = false;
+  if (newly) gains.push({ amt: bankAdd(L.reward, `Lit up the ${n}`, 'level'), why: `for lighting up the ${n}` });
+  else {
+    let p = 0, why = '';
+    if (L.kind === 'boss') { if (record && stars) { p = 3; why = 'New boss high score'; } else if (stars) { p = 1; why = 'Beat the boss again'; } }
+    else if (L.kind === 'test') { if (stars) { p = 2; why = 'Passed the Watch Test again'; } }
+    else if (stars >= 3) { p = 2; why = '⭐⭐⭐ practice'; } else if (stars >= 2) { p = 1; why = '⭐⭐ practice'; }
+    if (p) { const r = earnPractice(p, `${why} (level ${n})`); if (r.got) gains.push({ amt: r.got, why }); capped = r.capped; }
+  }
+  if (firstToday && streak >= 3 && streak % 3 === 0) gains.push({ amt: bankAdd(5, `${streak} days in a row`, 'streak'), why: `for playing ${streak} days in a row!` });
+  const rt = logRound({ mode: modeOf(n), score, total, label, lvl: n, stars, snap: snap() });
+  sendLog();
+  /* the screen */
+  const fresh = avFresh(); if (fresh.length) avMark();
+  const head = L.kind === 'boss' ? `<div class="big">${score} right</div><div class="muted">in ${L.secs} seconds · goal ${L.target}</div>`
+    : `<div class="big">${score} / ${total}</div>${g.helpRight ? `<div class="muted">+${g.helpRight} right with help</div>` : ''}`;
+  const cheer = newly ? (n === 12 ? '🎉 You passed the Watch Test!' : `🎉 You lit up the ${n}!`) : lit ? (stars === 3 ? 'Perfect! 🌟' : 'Great job!')
+    : L.kind === 'boss' ? `Get ${L.target} right to light up the ${n}. You can do it!` : L.kind === 'test' ? 'You need 13 right to pass. Practice a little more and try again!' : `Get 8 right to light up the ${n}. Try again!`;
+  const missedHTML = g.missed.length ? `<div class="missed"><h3>Look at these again</h3><div class="mgrid">${g.missed.slice(0, 8).map(missItem).join('')}</div></div>` : '';
+  const nextOpen = n < 12 && isOpen(n + 1) && !isLit(n + 1);
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>${n}. ${esc(L.name)}</h1></div>
+    <div class="card result">
+      <div class="stars" aria-label="${stars} stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('')}</div>
+      ${head}<div class="cheer">${cheer}</div>
+      ${gains.length ? `<div class="gains">${gains.map(x => `<div class="gain">🏦 +${x.amt} min screen time<span>${esc(x.why)}</span></div>`).join('')}</div>` : ''}
+      ${capped ? `<p class="note">You reached today’s practice minutes (${capGet()}). Lighting up a new number still counts!</p>` : ''}
+      ${fresh.map(v => `<div class="avnew"><span class="ae">${v.e}</span><div><b>🎁 New avatar: ${esc(v.n)}!</b><span>${esc(avNeed(v, avStats()).txt)}</span></div><button class="btnbig sm" type="button" data-wear="${v.e}">Wear it</button></div>`).join('')}
+      ${n === 12 && lit && !watchWon() ? `<div class="card laststep"><b>⌚ Last step!</b> Read a real clock for Abba or Ima. Grown-up, tap below when he does.<div class="actions"><button class="btnbig" id="confirmWatch" type="button">He read a real clock ✓</button></div></div>` : ''}
+      ${L.kind !== 'normal' ? rankHTML(modeOf(n), rt, false) : ''}
+      ${missedHTML}
+      <div class="actions">${nextOpen && newly ? `<button class="btnbig" id="nextLv" type="button">Level ${n + 1} ▶</button>` : ''}
+        <button class="${nextOpen && newly ? 'ghost' : 'btnbig'}" id="again" type="button">Play again</button><button class="ghost" id="map" type="button">Map</button></div>
+    </div>`;
+  $('quit').onclick = $('map').onclick = home;
+  $('again').onclick = () => play(n);
+  if ($('nextLv')) $('nextLv').onclick = () => play(n + 1);
+  if ($('confirmWatch')) $('confirmWatch').onclick = () => needParent(winWatch);
+  document.querySelectorAll('[data-wear]').forEach(b => b.onclick = () => { store.set('av', b.dataset.wear); b.textContent = 'Wearing ✓'; b.disabled = true; click(); });
+  window.scrollTo(0, 0);
+  if (newly) { confetti(); fanfare(); } else if (stars >= 2) fanfare();
+}
+function missItem(q) {
+  if (q.type === 'ampm') return `<div class="mitem"><div style="font-size:34px">${q.sc.e}</div>${fmtTM(q.tm)} ${q.ap}<div class="muted small">${esc(q.sc.part)}</div></div>`;
+  if (q.type === 'eset') return `<div class="mitem">${clockSVG({ tm: q.tm })}${fmtTM(q.start)} + ${durText(q.dur)} = ${fmtTM(q.tm)}</div>`;
+  if (q.type === 'ehow') return `<div class="mitem">${fmtTM(q.start)} to ${fmtTM(q.tm)}<div>= ${durText(q.dur)}</div></div>`;
+  return `<div class="mitem">${clockSVG({ tm: q.tm })}${fmtTM(q.tm)}${wordable(Mi(q.tm)) ? `<div class="muted small">${wordsTM(q.tm)}</div>` : ''}</div>`;
+}
+
+/* ============================================================ THE WATCH */
+function winWatch() {
+  if (watchWon()) return watchScreen();
+  store.set('watch', { won: true, t: Date.now() });
+  pushLog({ game: 'clock', watch: true, snap: snap() });
+  sendLog();
+  watchScreen(true);
+}
+function watchScreen(celebrate) {
+  stopRound();
+  const photo = store.get('photo', ''), wname = store.get('wname', '');
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>⌚ My Watch</h1></div>
+    <div class="card result"><div class="cheer" style="font-size:30px">🎉 Jack, you earned your watch!</div>
+      ${photo ? `<img class="wonimg" src="${photo}" alt="Jack's new watch">` : '<div class="wonart" aria-hidden="true">⌚</div>'}
+      ${wname ? `<div class="lbl" style="font-size:22px">${esc(wname)}</div>` : ''}
+      <p>You learned to tell time: o’clock, half past, quarters, 5s, minutes, AM and PM, and how long things take. Now you can read your watch every day!</p>
+      <div class="actions"><button class="btnbig" id="map" type="button">Map</button></div></div>`;
+  $('quit').onclick = $('map').onclick = home;
+  if (celebrate) { confetti(); fanfare(); setTimeout(confetti, 1200); }
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================ JACK'S BANK */
+function histRows(list) {
+  return list.length ? list.map(h => `<div class="hrow"><div><div>${esc(h.why)}</div><div class="when">${new Date(h.t).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div></div><div class="amt ${h.amt > 0 ? 'plus' : 'minus'}">${h.amt > 0 ? '+' : '−'}${Math.abs(h.amt)} min</div></div>`).join('') : '<div class="muted">Nothing yet. Light up the 1 to earn your first minutes!</div>';
+}
+function bankScreen() {
+  stopRound();
+  const b = bankGet();
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🏦 My Screen Time</h1></div>
+    <div class="card" style="text-align:center"><div class="bankbig" style="font-size:64px">${b.bal} min</div><div class="muted">in your bank · ${b.earned} earned so far</div>
+      <p>Ask Abba or Ima to cash it in when you want to use it.</p>
+      <div class="actions"><button class="btnbig" id="cash" type="button">🔒 Grown-up: cash in</button></div></div>
+    <div class="card"><h3 style="margin-top:0">Practice minutes today</h3><div class="bar"><i style="width:${Math.min(100, Math.round(practiceToday() / capGet() * 100))}%"></i></div><div class="muted small">${practiceToday()} of ${capGet()} minutes. Lighting up a new number always counts, even after this fills up.</div></div>
+    <div class="card"><h3 style="margin-top:0">What you earned</h3>${histRows(b.hist.slice(0, 25))}</div>`;
+  $('quit').onclick = home;
+  $('cash').onclick = () => needParent(parent);
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================ GROWN-UPS (PIN) */
+let PARENT_UNTIL = 0;
+const pinHash = p => { let h = 5381; const s = 'jackclock:' + p; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+function needParent(then) { if (Date.now() < PARENT_UNTIL) return then(); pinScreen(then); }
+function pinScreen(then, force) {
+  stopRound(); closeSheet();
+  const saved = store.get('pin', null);
+  let stage = force || (saved ? 'enter' : 'year'), typed = '', first = '';
+  const TITLE = { year: 'Grown-ups only', enter: 'Grown-ups only', make: 'Make a PIN', again: 'Type the PIN again' };
+  const TEXT = { year: 'To set up the grown-up area, type the year you were born.', enter: 'Type the 4-digit grown-up PIN.',
+    make: 'Make a 4-digit PIN for cashing in screen time. Don’t let Jack see it!', again: 'Type the same PIN again.' };
+  function draw(err) {
+    app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🔒 ${TITLE[stage]}</h1></div>
+      <p class="say" style="text-align:center">${TEXT[stage]}</p>
+      <div class="pinrow">${[0, 1, 2, 3].map(i => `<span class="pd${i < typed.length ? ' on' : ''}${stage !== 'year' && i < typed.length ? ' dot' : ''}">${stage === 'year' ? (typed[i] || '') : ''}</span>`).join('')}</div>
+      <div class="err" role="alert">${err || ''}</div>
+      <div class="pinpad">${keypad()}</div>
+      ${stage === 'enter' ? '<button class="linkbtn" id="forgot" type="button">Forgot the PIN?</button>' : ''}`;
+    $('quit').onclick = home;
+    document.querySelectorAll('.pinpad [data-k]').forEach(b => b.onclick = () => PRESS(b.dataset.k));
+    if ($('forgot')) $('forgot').onclick = () => { stage = 'year'; typed = ''; draw(); };
+  }
+  function full() {
+    if (stage === 'year') { const y = +typed; typed = ''; if (y >= 1930 && y <= 2008) { stage = 'make'; draw(); } else draw('That doesn’t look like a grown-up’s year.'); }
+    else if (stage === 'make') { first = typed; typed = ''; stage = 'again'; draw(); }
+    else if (stage === 'again') { if (typed === first) { store.set('pin', pinHash(typed)); PARENT_UNTIL = Date.now() + 5 * 60000; PRESS = null; toast('PIN saved'); then(); } else { typed = ''; stage = 'make'; draw('The PINs didn’t match. Try again.'); } }
+    else if (pinHash(typed) === saved) { PARENT_UNTIL = Date.now() + 5 * 60000; PRESS = null; then(); }
+    else { typed = ''; draw('That’s not the PIN.'); buzz(); }
+  }
+  PRESS = k => {
+    if (k === 'del') typed = typed.slice(0, -1);
+    else if (k === 'ok') { if (typed.length === 4) return full(); }
+    else if (/^[0-9]$/.test(k) && typed.length < 4) typed += k;
+    click(); draw();
+    if (typed.length === 4) setTimeout(() => { if (typed.length === 4) full(); }, 180);
+  };
+  draw();
+}
+function parent() {
+  stopRound();
+  PARENT_UNTIL = Date.now() + 5 * 60000;
+  const b = bankGet(), cap = capGet(), photo = store.get('photo', ''), wname = store.get('wname', ''), lit = litList();
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🔒 Grown-ups</h1></div>
+    <div class="card"><div class="lbl">Jack’s screen time bank</div><div class="bankbig">${b.bal} min</div><div class="muted small">Earned ${b.earned} · cashed in ${b.cashed}</div>
+      <h3>Cash in</h3><div class="cash">${[5, 10, 15, 20, 30].map(m => `<button class="ghost" type="button" data-cash="${m}" ${m > b.bal ? 'disabled' : ''}>${m} min</button>`).join('')}<button class="btnbig" type="button" data-cash="${b.bal}" ${b.bal ? '' : 'disabled'}>All ${b.bal} min</button></div>
+      <p class="muted small">Cashing in takes the minutes out of the bank. The game can’t change the iPad’s Screen Time settings, so give Jack the time yourself.</p>
+      <h3>Bonus or fix</h3><div class="cash"><button class="ghost" type="button" data-adj="5">+5 min</button><button class="ghost" type="button" data-adj="-5" ${b.bal ? '' : 'disabled'}>−5 min</button></div></div>
+    <div class="card"><h3 style="margin-top:0">Daily limit for practice minutes</h3><p class="muted small" style="margin-top:0">Replaying levels earns up to this many minutes a day (today: ${practiceToday()}). Lighting up a new number and the 3-days-in-a-row bonus always count.</p>
+      <div class="cash">${[10, 15, 20, 30, 45, 60].map(m => `<button class="ghost${m === cap ? ' on' : ''}" type="button" data-cap="${m}">${m}</button>`).join('')}</div></div>
+    <div class="card"><h3 style="margin-top:0">⌚ The watch prize</h3>${photo ? `<img class="photo" src="${photo}" alt="The watch">` : ''}
+      <p class="muted small" style="margin-top:0">Add a photo of the real watch so Jack can see what he’s working toward. ${lit.length} of 12 numbers lit up${watchWon() ? ' · watch won 🎉' : ''}.</p>
+      <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">📷 ${photo ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" id="photo" hidden></label>
+      ${photo ? '<button class="ghost" id="nophoto" type="button" style="margin-left:8px">Remove</button>' : ''}
+      <h3>Which watch?</h3><div style="display:flex;gap:10px"><input class="field" id="wname" maxlength="40" placeholder="e.g. Timex Kids, blue" value="${esc(wname)}"><button class="btnbig" id="saveName" type="button">Save</button></div></div>
+    <div class="card"><h3 style="margin-top:0">Levels</h3><label class="tog"><input type="checkbox" id="openAll" ${store.get('openAll', false) ? 'checked' : ''}> Open all levels</label>
+      <p class="muted small">Lets Jack play any level, for example if he already knows o’clock. A number still lights up only when he passes it.</p></div>
+    <div class="card"><h3 style="margin-top:0">History</h3>${histRows(b.hist.slice(0, 40))}</div>
+    <div class="actions"><button class="ghost" id="newpin" type="button">Change PIN</button><button class="btnbig" id="done" type="button">Done</button></div>`;
+  $('quit').onclick = $('done').onclick = () => { PARENT_UNTIL = 0; home(); };
+  document.querySelectorAll('[data-cash]').forEach(x => x.onclick = () => {
+    const m = +x.dataset.cash; if (!m) return;
+    if (!confirm(`Cash in ${m} minutes of screen time for Jack?`)) return;
+    bankAdd(-m, `Cashed in ${m} min`, 'cash'); sendLog(); toast(`Cashed in ${m} min. Enjoy, Jack!`); parent();
+  });
+  document.querySelectorAll('[data-adj]').forEach(x => x.onclick = () => { const m = +x.dataset.adj; bankAdd(m, m > 0 ? 'Bonus from a grown-up' : 'Fixed by a grown-up', 'adjust'); sendLog(); parent(); });
+  document.querySelectorAll('[data-cap]').forEach(x => x.onclick = () => { store.set('cap', +x.dataset.cap); toast(`Daily practice limit: ${x.dataset.cap} min`); parent(); });
+  $('openAll').onchange = e => { store.set('openAll', e.target.checked); toast(e.target.checked ? 'All levels open' : 'Levels open one at a time'); };
+  $('saveName').onclick = () => { store.set('wname', $('wname').value.trim()); toast('Saved'); };
+  if ($('nophoto')) $('nophoto').onclick = () => { store.set('photo', ''); parent(); };
+  $('photo').onchange = e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => {
+      const s = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let url = ''; try { url = c.toDataURL('image/jpeg', .82); } catch (x) {}
+      if (url) { store.set('photo', url); toast('Photo saved'); parent(); } else toast('Couldn’t use that photo');
+    }; img.onerror = () => toast('Couldn’t open that photo'); img.src = r.result; };
+    r.readAsDataURL(f);
+  };
+  $('newpin').onclick = () => pinScreen(parent, 'make');
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================ AVATARS */
+function avatars() {
+  stopRound(); closeSheet();
+  const S = avStats(), got = new Set(avEarned(S)), cur = wearing(); avMark();
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🎭 My Avatars</h1><span class="pill">${got.size} of ${AVS.length}</span></div>
+    <p class="say">Tap one to wear it. Earn more by lighting up numbers and playing every day!</p>
+    <div class="avgrid">${AVS.map(v => { const nd = avNeed(v, S);
+      return got.has(v.e) ? `<button class="avc${v.e === cur ? ' on' : ''}" type="button" data-wear="${v.e}" aria-label="Wear the ${esc(v.n)}"><span class="ae">${v.e}</span><b>${esc(v.n)}</b>${v.e === cur ? '<span class="wearing">Wearing</span>' : ''}</button>`
+        : `<div class="avc locked"><span class="ae" aria-hidden="true">${v.e}</span><b>${esc(v.n)}</b><span class="avneed">${esc(nd.txt)}</span>${nd.need ? `<span class="avneed">${Math.min(nd.have, nd.need)} / ${nd.need}</span>` : ''}</div>`; }).join('')}</div>`;
+  $('quit').onclick = home;
+  document.querySelectorAll('[data-wear]').forEach(b => b.onclick = () => { store.set('av', b.dataset.wear); click(); avatars(); });
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================ CLOCK LAB: play with the hands */
+function lab() {
+  stopRound(); closeSheet();
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🧪 Clock Lab</h1></div>
+    <p class="say">Drag the hands and see what time it is.</p>
+    <div class="labgrid"><div><div class="clockbox">${clockSVG({ tm: TM(3, 0), id: 'lc', cls: 'set' })}</div>${LEGEND}</div>
+      <div><div class="labread" id="lr"></div><div class="labwords" id="lw"></div>
+        <div class="nudges" style="margin-top:12px">${[-5, -1, 1, 5].map(k => `<button type="button" data-nudge="${k}">${k > 0 ? '+' : '−'}${Math.abs(k)} min</button>`).join('')}</div>
+        <div class="toggles"><label class="tog"><input type="checkbox" id="th"> Little minute numbers</label><label class="tog"><input type="checkbox" id="ts"> Color how far the long hand went</label></div>
+        <div class="actions"><button class="ghost" id="rand" type="button">🎲 Surprise me</button><button class="ghost" id="now" type="button">🕰️ Time right now</button></div></div></div>`;
+  const c = $('lc');
+  const upd = tm => { const v = norm(tm); $('lr').textContent = fmtTM(v); $('lw').textContent = wordsTM(v); };
+  const S = makeSetter(c, TM(3, 0), 1, upd); upd(S.tm);
+  document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => S.nudge(+b.dataset.nudge));
+  $('th').onchange = e => c.classList.toggle('helped', e.target.checked);
+  $('ts').onchange = e => c.classList.toggle('shaded', e.target.checked);
+  $('rand').onclick = () => S.go(TM(1 + rnd(12), rnd(12) * 5), 1200);
+  $('now').onclick = () => { const d = new Date(); S.go(TM(d.getHours() % 12 || 12, d.getMinutes()), 1200);
+    setTimeout(() => { $('lw').textContent = wordsTM(TM(d.getHours() % 12 || 12, d.getMinutes())) + (d.getHours() < 12 ? ' in the morning (AM)' : ' (PM)'); }, 1250); };
+  $('quit').onclick = home;
+  window.scrollTo(0, 0);
+}
+
+/* a keyboard works too: digits, Backspace, Enter */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.querySelector('.sheetbg')) return closeSheet();
+  if (!PRESS || e.target.closest('input')) return;
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); PRESS(e.key); }
+  else if (e.key === 'Backspace') { e.preventDefault(); PRESS('del'); }
+  else if (e.key === 'Enter') { e.preventDefault(); PRESS('ok'); }
+});
+home();
+</script>
+<!-- auto-update -->
+<script>
+/* Auto-update. Safari can keep showing an old copy of a page for up to 10 minutes after it changes.
+   On load: compare this copy with the live one and switch to the new version if they differ.
+   If a newer version appears while the page is open, show a tap-to-update button instead,
+   so a game in progress isn't lost. The ?v= check means it can never reload in a loop. */
+(function () {
+  if (!window.fetch || !window.Promise) return;
+  var path = location.pathname, busy = false;
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function text(url, mode) { return fetch(url, { cache: mode }).then(function (r) { return r.ok ? r.text() : null; }); }
+  function go(v) { location.replace(path + '?v=' + v + location.hash); }
+  function offer(v) {
+    if (document.getElementById('autoUpd')) return;
+    var b = document.createElement('button');
+    b.id = 'autoUpd'; b.type = 'button'; b.textContent = '✨ New update! Tap to get it';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:99;border:none;border-radius:999px;padding:14px 26px;font:600 19px system-ui,sans-serif;background:#2f63c9;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap';
+    b.onclick = function () { go(v); };
+    document.body.appendChild(b);
+  }
+  function check(onLoad) {
+    if (busy) return; busy = true;
+    Promise.all([text(location.href, 'force-cache'), text(path + '?t=' + Date.now(), 'no-store')]).then(function (r) {
+      var mine = r[0], live = r[1];
+      if (!mine || !live || mine === live) return;
+      var v = hash(live);
+      if (new URLSearchParams(location.search).get('v') === v) return;
+      if (onLoad) go(v); else offer(v);
+    }).catch(function () {}).then(function () { busy = false; });
+  }
+  check(true);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
+})();
+</script>
+<script src="../results-sync.js?v=1" charset="utf-8"></script>
+</body>
+</html>

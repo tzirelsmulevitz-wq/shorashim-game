@@ -32,6 +32,7 @@
   --shadow: 0 2px 0 rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.3); color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { background: var(--sky); color: var(--ink); }
 body { margin: 0; font-family: var(--f-ui); font-size: 18px; -webkit-tap-highlight-color: transparent; }
 a:focus-visible { outline: 3px solid var(--block); outline-offset: 4px; }
@@ -49,6 +50,8 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
 .read .stripe { background: repeating-linear-gradient(90deg, var(--court-a) 0 28px, var(--court-b) 28px 56px); }
 .chumash .stripe { background: repeating-linear-gradient(90deg, #2f9e8f 0 28px, #d8efe9 28px 56px); }
 .vocab .stripe { background: repeating-linear-gradient(90deg, #7a4fc2 0 28px, #ebe0f7 28px 56px); }
+.clockg .stripe { background: repeating-linear-gradient(90deg, #2f63c9 0 28px, #dbe6fb 28px 56px); }
+.miniclock { width: 112px; height: 112px; }
 .book { font-size: 76px; line-height: 1; }
 .art { height: 150px; display: grid; place-items: center; }
 .blocks { display: flex; gap: 8px; direction: rtl; }
@@ -91,6 +94,16 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
       <div class="art"><div class="times" style="color:#7a4fc2;font-size:44px">observe</div></div>
       <div class="text"><b>Vocabulary</b><span>Quiz Friday words: games and mini-stories</span></div>
     </a>
+    <a class="game clockg" href="clock/">
+      <div class="stripe"></div>
+      <div class="art"><svg class="miniclock" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#1d2b45"/><circle cx="60" cy="60" r="51" fill="#fffdf7"/>
+        <g stroke="#1d2b45" stroke-width="4" stroke-linecap="round"><line x1="60" y1="13" x2="60" y2="21"/><line x1="107" y1="60" x2="99" y2="60"/><line x1="60" y1="107" x2="60" y2="99"/><line x1="13" y1="60" x2="21" y2="60"/></g>
+        <line x1="60" y1="60" x2="44" y2="34" stroke="#2f63c9" stroke-width="7" stroke-linecap="round"/>
+        <line x1="60" y1="60" x2="22" y2="60" stroke="#e07a2e" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="60" cy="60" r="5" fill="#1d2b45"/></svg></div>
+      <div class="text"><span class="testbadge" id="clockBadge" hidden></span><b>Telling Time</b><span>Light up 12 numbers to win a watch</span></div>
+    </a>
   </div>
   <p style="text-align:center;margin-top:22px"><a href="highscores/" style="color:var(--muted);font-weight:600">High scores</a> · <a href="progress/" style="color:var(--muted);font-weight:600">See Jack's progress</a></p>
 </main>
@@ -103,6 +116,18 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
   if (days < 0) return;
   el.textContent = days === 0 ? '⭐ Test today!' : days === 1 ? '📅 Test tomorrow!' : '📅 Test in ' + days + ' days';
   el.hidden = false;
+})();
+</script>
+<script>
+/* Telling Time: how many numbers Jack has lit up on the watch, and his screen time bank (saved on this iPad) */
+(function () {
+  var el = document.getElementById('clockBadge'); if (!el) return;
+  try {
+    var lv = JSON.parse(localStorage.getItem('jackclock:lv') || '{}'), bank = JSON.parse(localStorage.getItem('jackclock:bank') || '{}');
+    var lit = Object.keys(lv).filter(function (k) { return lv[k] && lv[k].lit; }).length, bal = bank.bal || 0;
+    if (!lit && !bal) return;
+    el.textContent = '⌚ ' + lit + '/12 · ' + bal + ' min'; el.hidden = false;
+  } catch (e) {}
 })();
 </script>
 <!-- auto-update -->
