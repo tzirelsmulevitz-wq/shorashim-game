@@ -1073,9 +1073,9 @@ function bankScreen() {
    The Grown-ups screen closes by itself after 45 seconds without a tap, when the iPad is put away, and
    after cashing in or giving a bonus, so it can't be left open for Jack. */
 const pinHash = p => { let h = 5381; const s = 'jackclock:' + p; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-/* Update of Dec 7: the old setup only asked for a birth year, so the PIN may be one Jack made. Clear it once;
-   the next grown-up visit makes a new one through the grown-up check. */
-if (store.get('pinv', 0) < 2) { store.set('pin', null); store.set('pinv', 2); }
+/* Dec 7: the old setup only asked for a birth year, so the PIN may have been one Jack made. Set it once to the
+   PIN Abba chose (stored as a hash, like any PIN). A grown-up can still change it in Grown-ups. */
+if (store.get('pinv', 0) < 3) { store.set('pin', 'gj3xw8'); store.set('pinv', 3); }
 function needParent(then) { pinScreen(then); }
 function mathCheck() {
   const ok = n => n % 10 && n % 11;
