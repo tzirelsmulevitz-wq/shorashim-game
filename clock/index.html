@@ -1067,53 +1067,72 @@ function bankScreen() {
   window.scrollTo(0, 0);
 }
 
-/* ============================================================ GROWN-UPS (PIN) */
-let PARENT_UNTIL = 0;
+/* ============================================================ GROWN-UPS (PIN)
+   Every grown-up action asks for the PIN. Making or resetting the PIN first needs a grown-up check
+   (a 2-digit times 2-digit problem), and each setup or reset is logged so it shows on the Progress page.
+   The Grown-ups screen closes by itself after 45 seconds without a tap, when the iPad is put away, and
+   after cashing in or giving a bonus, so it can't be left open for Jack. */
 const pinHash = p => { let h = 5381; const s = 'jackclock:' + p; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-function needParent(then) { if (Date.now() < PARENT_UNTIL) return then(); pinScreen(then); }
+/* Update of Dec 7: the old setup only asked for a birth year, so the PIN may be one Jack made. Clear it once;
+   the next grown-up visit makes a new one through the grown-up check. */
+if (store.get('pinv', 0) < 2) { store.set('pin', null); store.set('pinv', 2); }
+function needParent(then) { pinScreen(then); }
+function mathCheck() {
+  const ok = n => n % 10 && n % 11;
+  let a, b; do { a = 23 + rnd(27); b = 13 + rnd(17); } while (!ok(a) || !ok(b));
+  return { a, b, ans: String(a * b) };
+}
+function pinLog(kind) { pushLog({ game: 'clock', pin: kind }); sendLog(); }
 function pinScreen(then, force) {
-  stopRound(); closeSheet();
+  stopRound(); closeSheet(); lockParent();
   const saved = store.get('pin', null);
-  let stage = force || (saved ? 'enter' : 'year'), typed = '', first = '';
-  const TITLE = { year: 'Grown-ups only', enter: 'Grown-ups only', make: 'Make a PIN', again: 'Type the PIN again' };
-  const TEXT = { year: 'To set up the grown-up area, type the year you were born.', enter: 'Type the 4-digit grown-up PIN.',
-    make: 'Make a 4-digit PIN for cashing in screen time. Don’t let Jack see it!', again: 'Type the same PIN again.' };
+  let stage = force || (saved ? 'enter' : 'check'), typed = '', first = '', M = mathCheck(), why = saved ? 'reset' : 'set', fails = 0;
+  const TITLE = { check: 'Grown-ups only', enter: 'Grown-ups only', make: 'Make a PIN', again: 'Type the PIN again' };
+  const text = () => ({ check: `Grown-up check: what is <b>${M.a} × ${M.b}</b>?`, enter: 'Type the 4-digit grown-up PIN.',
+    make: 'Make a new 4-digit PIN for the grown-up area. Don’t let Jack see it!', again: 'Type the same PIN again.' })[stage];
+  const len = () => stage === 'check' ? M.ans.length : 4;
   function draw(err) {
     app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🔒 ${TITLE[stage]}</h1></div>
-      <p class="say" style="text-align:center">${TEXT[stage]}</p>
-      <div class="pinrow">${[0, 1, 2, 3].map(i => `<span class="pd${i < typed.length ? ' on' : ''}${stage !== 'year' && i < typed.length ? ' dot' : ''}">${stage === 'year' ? (typed[i] || '') : ''}</span>`).join('')}</div>
+      <p class="say" style="text-align:center">${text()}</p>
+      <div class="pinrow">${Array.from({ length: len() }, (_, i) => `<span class="pd${i < typed.length ? ' on' : ''}${stage !== 'check' && i < typed.length ? ' dot' : ''}">${stage === 'check' ? (typed[i] || '') : ''}</span>`).join('')}</div>
       <div class="err" role="alert">${err || ''}</div>
       <div class="pinpad">${keypad()}</div>
       ${stage === 'enter' ? '<button class="linkbtn" id="forgot" type="button">Forgot the PIN?</button>' : ''}`;
     $('quit').onclick = home;
     document.querySelectorAll('.pinpad [data-k]').forEach(b => b.onclick = () => PRESS(b.dataset.k));
-    if ($('forgot')) $('forgot').onclick = () => { stage = 'year'; typed = ''; draw(); };
+    if ($('forgot')) $('forgot').onclick = () => { stage = 'check'; why = 'reset'; M = mathCheck(); typed = ''; draw(); };
   }
   function full() {
-    if (stage === 'year') { const y = +typed; typed = ''; if (y >= 1930 && y <= 2008) { stage = 'make'; draw(); } else draw('That doesn’t look like a grown-up’s year.'); }
+    if (stage === 'check') { const good = typed === M.ans; typed = ''; if (good) { stage = 'make'; draw(); } else { M = mathCheck(); buzz(); draw('Not quite. Here’s a new one.'); } }
     else if (stage === 'make') { first = typed; typed = ''; stage = 'again'; draw(); }
-    else if (stage === 'again') { if (typed === first) { store.set('pin', pinHash(typed)); PARENT_UNTIL = Date.now() + 5 * 60000; PRESS = null; toast('PIN saved'); then(); } else { typed = ''; stage = 'make'; draw('The PINs didn’t match. Try again.'); } }
-    else if (pinHash(typed) === saved) { PARENT_UNTIL = Date.now() + 5 * 60000; PRESS = null; then(); }
-    else { typed = ''; draw('That’s not the PIN.'); buzz(); }
+    else if (stage === 'again') { if (typed === first) { store.set('pin', pinHash(typed)); pinLog(force === 'make' ? 'changed' : why); PRESS = null; toast('PIN saved'); then(); } else { typed = ''; stage = 'make'; draw('The PINs didn’t match. Try again.'); } }
+    else if (pinHash(typed) === saved) { PRESS = null; then(); }
+    else { typed = ''; fails++; buzz(); draw(fails >= 3 ? 'That’s not the PIN. A grown-up can tap “Forgot the PIN?”' : 'That’s not the PIN.'); }
   }
   PRESS = k => {
     if (k === 'del') typed = typed.slice(0, -1);
-    else if (k === 'ok') { if (typed.length === 4) return full(); }
-    else if (/^[0-9]$/.test(k) && typed.length < 4) typed += k;
+    else if (k === 'ok') { if (typed.length === len()) return full(); }
+    else if (/^[0-9]$/.test(k) && typed.length < len()) typed += k;
     click(); draw();
-    if (typed.length === 4) setTimeout(() => { if (typed.length === 4) full(); }, 180);
+    if (typed.length === len()) setTimeout(() => { if (typed.length === len()) full(); }, 180);
   };
   draw();
 }
+let LOCK_T = null;
+function lockParent() { clearTimeout(LOCK_T); LOCK_T = null; document.removeEventListener('pointerdown', parentTouch, true); document.removeEventListener('keydown', parentTouch, true); }
+function parentTouch() { clearTimeout(LOCK_T); LOCK_T = setTimeout(() => { lockParent(); home(); toast('🔒 Grown-ups closed'); }, 45000); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && LOCK_T) { lockParent(); home(); } });
+function leaveParent(msg) { lockParent(); home(); if (msg) toast(msg); }
 function parent() {
-  stopRound();
-  PARENT_UNTIL = Date.now() + 5 * 60000;
+  stopRound(); lockParent();
+  document.addEventListener('pointerdown', parentTouch, true); document.addEventListener('keydown', parentTouch, true); parentTouch();
   const b = bankGet(), cap = capGet(), photo = store.get('photo', ''), wname = store.get('wname', ''), lit = litList();
   app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🔒 Grown-ups</h1></div>
     <div class="card"><div class="lbl">Jack’s screen time bank</div><div class="bankbig">${b.bal} min</div><div class="muted small">Earned ${b.earned} · cashed in ${b.cashed}</div>
       <h3>Cash in</h3><div class="cash">${[5, 10, 15, 20, 30].map(m => `<button class="ghost" type="button" data-cash="${m}" ${m > b.bal ? 'disabled' : ''}>${m} min</button>`).join('')}<button class="btnbig" type="button" data-cash="${b.bal}" ${b.bal ? '' : 'disabled'}>All ${b.bal} min</button></div>
-      <p class="muted small">Cashing in takes the minutes out of the bank. The game can’t change the iPad’s Screen Time settings, so give Jack the time yourself.</p>
-      <h3>Bonus or fix</h3><div class="cash"><button class="ghost" type="button" data-adj="5">+5 min</button><button class="ghost" type="button" data-adj="-5" ${b.bal ? '' : 'disabled'}>−5 min</button></div></div>
+      <p class="muted small">Cashing in takes the minutes out of the bank. The game can’t change the iPad’s Screen Time settings, so give Jack the time yourself. This screen closes after cashing in.</p>
+      <h3>Bonus or fix</h3><div class="cash">${[5, 10, 15].map(m => `<button class="ghost" type="button" data-adj="${m}">+${m} min</button>`).join('')}${[5, 15, 30].map(m => `<button class="ghost" type="button" data-adj="-${m}" ${m > b.bal ? 'disabled' : ''}>−${m} min</button>`).join('')}</div>
+      <p class="muted small">Each bonus or fix asks to make sure, then this screen closes.</p></div>
     <div class="card"><h3 style="margin-top:0">Daily limit for practice minutes</h3><p class="muted small" style="margin-top:0">Replaying levels earns up to this many minutes a day (today: ${practiceToday()}). Lighting up a new number and the 3-days-in-a-row bonus always count.</p>
       <div class="cash">${[10, 15, 20, 30, 45, 60].map(m => `<button class="ghost${m === cap ? ' on' : ''}" type="button" data-cap="${m}">${m}</button>`).join('')}</div></div>
     <div class="card"><h3 style="margin-top:0">⌚ The watch prize</h3>${photo ? `<img class="photo" src="${photo}" alt="The watch">` : ''}
@@ -1125,13 +1144,18 @@ function parent() {
       <p class="muted small">Lets Jack play any level, for example if he already knows o’clock. A number still lights up only when he passes it.</p></div>
     <div class="card"><h3 style="margin-top:0">History</h3>${histRows(b.hist.slice(0, 40))}</div>
     <div class="actions"><button class="ghost" id="newpin" type="button">Change PIN</button><button class="btnbig" id="done" type="button">Done</button></div>`;
-  $('quit').onclick = $('done').onclick = () => { PARENT_UNTIL = 0; home(); };
+  $('quit').onclick = $('done').onclick = () => leaveParent();
   document.querySelectorAll('[data-cash]').forEach(x => x.onclick = () => {
     const m = +x.dataset.cash; if (!m) return;
     if (!confirm(`Cash in ${m} minutes of screen time for Jack?`)) return;
-    bankAdd(-m, `Cashed in ${m} min`, 'cash'); sendLog(); toast(`Cashed in ${m} min. Enjoy, Jack!`); parent();
+    bankAdd(-m, `Cashed in ${m} min`, 'cash'); sendLog(); leaveParent(`Cashed in ${m} min. Enjoy, Jack!`);
   });
-  document.querySelectorAll('[data-adj]').forEach(x => x.onclick = () => { const m = +x.dataset.adj; bankAdd(m, m > 0 ? 'Bonus from a grown-up' : 'Fixed by a grown-up', 'adjust'); sendLog(); parent(); });
+  document.querySelectorAll('[data-adj]').forEach(x => x.onclick = () => {
+    const m = +x.dataset.adj;
+    if (!confirm(m > 0 ? `Give Jack a bonus of ${m} minutes?` : `Take ${-m} minutes out of Jack’s bank?`)) return;
+    bankAdd(m, m > 0 ? `Bonus from a grown-up (+${m})` : `Taken out by a grown-up (−${-m})`, 'adjust'); sendLog();
+    leaveParent(m > 0 ? `+${m} min bonus` : `−${-m} min`);
+  });
   document.querySelectorAll('[data-cap]').forEach(x => x.onclick = () => { store.set('cap', +x.dataset.cap); toast(`Daily practice limit: ${x.dataset.cap} min`); parent(); });
   $('openAll').onchange = e => { store.set('openAll', e.target.checked); toast(e.target.checked ? 'All levels open' : 'Levels open one at a time'); };
   $('saveName').onclick = () => { store.set('wname', $('wname').value.trim()); toast('Saved'); };

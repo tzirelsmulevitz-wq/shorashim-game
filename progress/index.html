@@ -452,14 +452,24 @@ function renderClock(entries) {
   const S = last.snap, lit = new Set(S.lit || []);
   const names = MODES.clock, nextN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].find(n => !lit.has(n));
   const modeKey = n => n === 12 ? 'test' : (n % 3 === 0 ? 'boss' : 'lv') + n;
-  const bank = ce.filter(e => e.bank != null).slice(-12).reverse();
+  /* repeated taps of the same thing within 2 minutes show as one line (e.g. "Bonus from a grown-up ×54") */
+  const bank = [];
+  ce.filter(e => e.bank != null).forEach(e => {
+    const k = String(e.why || '').replace(/ \([+−]\d+\)$/, ''), l = bank[bank.length - 1];
+    if (l && l.k === k && e.t - l.t < 120000 && Math.sign(e.bank) === Math.sign(l.bank)) { l.bank += e.bank; l.n++; l.t = e.t; }
+    else bank.push({ k, why: k, bank: e.bank, n: 1, t: e.t, t0: e.t, kind: e.kind });
+  });
+  bank.reverse(); bank.length = Math.min(bank.length, 12);
+  const PINTXT = { set: 'Grown-up PIN made', reset: 'Grown-up PIN reset (Forgot the PIN)', changed: 'Grown-up PIN changed' };
+  const pins = ce.filter(e => e.pin).slice(-3).reverse();
   const weekAgo = Date.now() - 7 * 86400000, earnedWeek = ce.filter(e => e.bank > 0 && e.t >= weekAgo).reduce((n, e) => n + e.bank, 0);
   el.innerHTML = `<div class="rtop"><div><b>${lit.size} of 12</b> numbers lit up</div><div class="gm">${S.watch ? 'Watch won 🎉' : nextN ? 'Working on ' + esc(names[modeKey(nextN)]) : 'Waiting for a grown-up to confirm the real clock'}</div></div>
     <div class="bar"><i style="width:${Math.round(lit.size / 12 * 100)}%"></i></div>
     <div class="todo">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<span class="chip ui${lit.has(n) ? '' : ' new'}" title="${esc(names[modeKey(n)])}">${lit.has(n) ? '⭐' : ''}${n}</span>`).join('')}</div>
     <h3>Screen time bank: ${S.bal} min</h3>
     <div class="gm">Earned ${S.earned} min so far (${earnedWeek} in the last 7 days) · cashed in ${S.cashed} min. Cash in on the iPad, in the game’s 🔒 Grown-ups area.</div>
-    ${bank.length ? bank.map(e => `<div class="row"><div><div class="name" style="font-weight:600">${esc(e.why || '')}</div><div class="gm">${whenStr(e.t)}</div></div><div class="pct ${e.bank > 0 ? 'good' : ''}">${e.bank > 0 ? '+' : '−'}${Math.abs(e.bank)}</div></div>`).join('') : ''}`;
+    ${bank.length ? bank.map(e => `<div class="row"><div><div class="name" style="font-weight:600">${e.kind === 'adjust' && e.n > 1 ? '⚠️ ' : ''}${esc(e.why)}${e.n > 1 ? ` <span class="gm">×${e.n}</span>` : ''}</div><div class="gm">${whenStr(e.t0)}</div></div><div class="pct ${e.bank > 0 ? 'good' : ''}">${e.bank > 0 ? '+' : '−'}${Math.abs(e.bank)}</div></div>`).join('') : ''}
+    ${pins.length ? `<div class="gm" style="margin-top:10px">${pins.map(e => `🔒 ${PINTXT[e.pin] || 'PIN'} on the iPad · ${whenStr(e.t)}`).join('<br>')}</div>` : ''}`;
 }
 
 /* ---------- where the results come from ---------- */
