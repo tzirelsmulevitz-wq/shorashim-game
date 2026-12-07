@@ -171,7 +171,10 @@ const MODES = {
   reading: { story: 'Story', adventure: 'Choose your path' },
   times: { clock: 'Beat the Clock', quiz: 'Star Quiz' },
   clock: { lv1: '1. O’clock', lv2: '2. Half past', boss3: '3. Boss: o’clock and half past', lv4: '4. Quarter past', lv5: '5. Quarter to', boss6: '6. Boss: all the quarters',
-    lv7: '7. Count by 5s', lv8: '8. To the minute', boss9: '9. Boss: any time', lv10: '10. AM or PM?', lv11: '11. How long?', test: '12. The Watch Test' },
+    lv7: '7. Count by 5s', lv8: '8. To the minute', boss9: '9. Boss: any time', lv10: '10. AM or PM?', lv11: '11. How long?', test: '12. The Watch Test',
+    /* the harder watch (from Dec 7) */
+    x1: '1. Quarters', x2: '2. Count by 5s', xboss3: '3. Boss: 5-minute times', x4: '4. To the minute', x5: '5. Time words', xboss6: '6. Boss: any time',
+    x7: '7. Real watch (lines)', x8: '8. Roman numerals', xboss9: '9. Boss: all the faces', x10: '10. AM, PM and noon', x11: '11. How long?', xtest: '12. The Watch Test (harder)' },
   shorashim: { quiz: 'Quiz', match: 'Match' },
   vocab: { quiz: 'Quiz', same: 'Same or Opposite', mini: 'Mini-Stories' },
   chumash: { story: 'The Story', words: 'Word Match', cross: 'Cross It Out', match: 'Malach Match', build: 'Build the Answer', quiz: 'Word Quiz',
@@ -451,7 +454,7 @@ function renderClock(entries) {
   wrap.hidden = false;
   const S = last.snap, lit = new Set(S.lit || []);
   const names = MODES.clock, nextN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].find(n => !lit.has(n));
-  const modeKey = n => n === 12 ? 'test' : (n % 3 === 0 ? 'boss' : 'lv') + n;
+  const modeKey = n => n === 12 ? 'xtest' : (n % 3 === 0 ? 'xboss' : 'x') + n;
   /* repeated taps of the same thing within 2 minutes show as one line (e.g. "Bonus from a grown-up ×54") */
   const bank = [];
   ce.filter(e => e.bank != null).forEach(e => {
@@ -462,8 +465,9 @@ function renderClock(entries) {
   bank.reverse(); bank.length = Math.min(bank.length, 12);
   const PINTXT = { set: 'Grown-up PIN made', reset: 'Grown-up PIN reset (Forgot the PIN)', changed: 'Grown-up PIN changed' };
   const pins = ce.filter(e => e.pin).slice(-3).reverse();
-  const weekAgo = Date.now() - 7 * 86400000, earnedWeek = ce.filter(e => e.bank > 0 && e.t >= weekAgo).reduce((n, e) => n + e.bank, 0);
+  const weekAgo = Date.now() - 7 * 86400000, earnedWeek = ce.filter(e => e.bank != null && e.kind !== 'cash' && e.t >= weekAgo).reduce((n, e) => n + e.bank, 0);
   el.innerHTML = `<div class="rtop"><div><b>${lit.size} of 12</b> numbers lit up</div><div class="gm">${S.watch ? 'Watch won 🎉' : nextN ? 'Working on ' + esc(names[modeKey(nextN)]) : 'Waiting for a grown-up to confirm the real clock'}</div></div>
+    ${ce.some(e => e.season === 2) ? `<div class="gm">The harder watch started ${whenStr(ce.filter(e => e.season === 2).slice(-1)[0].t)}: 10 out of 10 to light a number, one new number a day.</div>` : ''}
     <div class="bar"><i style="width:${Math.round(lit.size / 12 * 100)}%"></i></div>
     <div class="todo">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<span class="chip ui${lit.has(n) ? '' : ' new'}" title="${esc(names[modeKey(n)])}">${lit.has(n) ? '⭐' : ''}${n}</span>`).join('')}</div>
     <h3>Screen time bank: ${S.bal} min</h3>

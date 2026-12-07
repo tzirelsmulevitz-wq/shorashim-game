@@ -66,22 +66,31 @@ Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/road-to-1776/
 
 ## Telling Time
 
-Learning to read a clock from the very beginning, with a real watch as the prize. Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/clock/
+Learning to read a clock, with a real watch as the prize. Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/clock/
 
 **The map is a watch.** Its 12 numbers are the 12 levels, and each one lights up gold when Jack passes it. The hour hand points at the level he's on. When all 12 are lit and a grown-up confirms he read a real clock, the watch turns gold and shows his prize (a photo of the real watch, if one was added in Grown-ups).
 
-1. O'clock · 2. Half past · 3. ⚡ Boss: o'clock and half past (8 right in 60 s) · 4. Quarter past · 5. Quarter to · 6. ⚡ Boss: all the quarters (8 in 75 s) · 7. Count by 5s · 8. To the minute · 9. ⚡ Boss: any time (8 in 90 s, no helper numbers) · 10. AM or PM? · 11. How long? · 12. ⌚ The Watch Test (15 questions, no hints, 13 to pass).
+**The harder watch (since Dec 7).** Jack lit all 12 numbers of the first version in about 35 minutes (92% right), so it was rebuilt to be harder and he started over (avatars kept):
 
-- Each level opens with a few **Learn** cards (animated clocks), shown before the first round and again with 📘 Learn.
-- Normal levels are 10 questions mixing: **set the clock** (drag the hands; they turn together like a real clock, and snap to the level's step; ± buttons too), **pick the time**, **type the time** (tap the hour, then type 2-digit minutes), **find the clock** for a time or words like "quarter to 6", **AM or PM** (things from Jack's day, with his friends), and **how long** / **when does it end**. 8 of 10 (⭐⭐) lights the number. 💡 Help shows the minute numbers, colors how far the long hand went and gives a clue, but answers with help don't count for stars.
-- Wrong answers show the right one: the hands move there and it explains what the long and short hands are doing.
-- Wrong answers in the choices come from real mix-ups (the hour hand almost at the next number, the hands swapped, quarter past vs quarter to, reading the number the long hand points to as minutes).
-- Avatars: one for each number lit up, plus specials (⭐⭐⭐ on a level, on 6 levels, 3 and 7 days in a row, beating a boss high score 3 times). Tap the avatar at the top.
-- 🧪 Clock Lab: drag the hands and see the time in numbers and words, or show the time right now.
+1. Quarters · 2. Count by 5s · 3. ⚡ Boss: 5-minute times · 4. To the minute · 5. Time words ("twenty to 4") · 6. ⚡ Boss: any time · 7. Real watch (lines, no numbers) · 8. Roman numerals · 9. ⚡ Boss: all the faces · 10. AM, PM and noon · 11. How long? · 12. ⌚ The Watch Test.
 
-**Screen time bank.** Lighting up a number: +5 min (boss +10, Watch Test +15), once per level. Replaying a lit level: +1 for ⭐⭐, +2 for ⭐⭐⭐ (boss: +3 for a new high score, +1 otherwise; Watch Test again: +2), up to a daily practice limit (20 by default). Playing 3 days in a row: +5 (every 3rd day). Only a grown-up can cash minutes in, in 🔒 Grown-ups, which asks for a 4-digit PIN (the first time: the year you were born, then make the PIN). There you can also give a bonus or fix the bank, change the daily limit, add a photo and name for the watch, open all levels (numbers still light only when passed) and change the PIN. The game can't change the iPad's own Screen Time settings: the bank is a record of minutes earned and given.
+- **No guessing:** questions are mostly **drag the hands** and **type the time** (tap the hour, type 2-digit minutes). Multiple choice only in levels 1 and 2.
+- **10 out of 10** without help lights a normal level. 💡 Help is there, but answers with help don't count.
+- **Bosses:** 10 right in 90 seconds; a wrong answer takes 5 seconds off the clock.
+- **Times past :30 are weighted** (where the short hand fooled him: 11:35 read as 12:35).
+- **AM/PM:** type the time and tap AM or PM (both must be right), including puzzles that cross noon or midnight ("11:30 PM, 45 minutes later").
+- **How long?:** move the clock forward across the hour, move it back to when something started, and type how long (hours + minutes).
+- **The Watch Test:** 20 questions from every level, no hints, no choices; 19 right to pass; **one try a day** (counted from the first answer).
+- **One new number a day.** After lighting a number, the next one opens tomorrow (🌙 on the map). Lit levels can be replayed for practice.
+- Wrong answers show the right one and explain it step by step (the hands move there; "From 3:40, 20 minutes gets to 4:00, then 15 more is 4:15").
+- Avatars: a new one for each number lit, plus specials. The ones from the first watch are kept (`avKeep`).
+- 🧪 Clock Lab: drag the hands on a numbers, lines or Roman face, and see the time in numbers and words.
 
-**Saved on the iPad** under `jackclock:` (levels `lv`, `bank`, `days`, `seen`, avatars `av`/`avGot`, `pin`, `cap`, `photo`, `wname`, `openAll`, `watch`). **Logged** in `jacklog` with `game: 'clock'`: answers (`mode` lv1…lv11, boss3/6/9 or test, `item`, `ok`, `typed`, `help`), rounds (`round: true`, `score`, `total`, `label`, `stars`), bank entries (`bank`: + or − minutes, `why`, `kind`: level, practice, streak, cash or adjust) and the watch (`watch: true`). Rounds and bank entries carry `snap` (numbers lit, bank balance, earned, cashed, watch won), so the Progress page shows the watch and the bank from the newest entry. The boss levels and the Watch Test have high-score lists.
+**Screen time bank.** Lighting up a number: +2 min (boss +5, Watch Test +10), once per level. Replaying a lit level with ⭐⭐⭐: +1 (boss: +2 for a new high score, +1 otherwise; Watch Test passed again: +2), up to a daily practice limit (10 by default). Playing 3 days in a row: +5 (every 3rd day). Only a grown-up can cash minutes in.
+
+**Grown-ups (🔒).** Every grown-up action asks for the 4-digit PIN (set by Abba). Forgot the PIN? A grown-up check (a 2-digit × 2-digit problem) lets you make a new one; setups and resets are logged and show on the Progress page. The screen closes after 45 seconds without a tap, when the iPad is put away, and after each cash-in or bonus, and each bonus or fix asks to confirm (on Dec 6 the old +5 button was tapped 54 times in 22 seconds; those 260 minutes were taken back when the harder watch started). Also there: daily practice limit, a photo and name for the watch, open all levels (still one new number a day), change PIN. The game can't change the iPad's own Screen Time settings: the bank is a record of minutes earned and given.
+
+**Saved on the iPad** under `jackclock:` (levels `lv`, `bank`, `days`, `seen`, `testDay`, avatars `av`/`avGot`/`avKeep`, `pin`/`pinv`, `cap`, `photo`, `wname`, `openAll`, `watch`, `season`, `s2intro`). **Logged** in `jacklog` with `game: 'clock'`: answers (`mode` x1…x11, xboss3/6/9 or xtest for the harder watch; lv1…, boss…, test for the first one; `item`, `ok`, `typed`, `help`), rounds (`round: true`, `score`, `total`, `label`, `stars`), bank entries (`bank`: + or − minutes, `why`, `kind`: level, practice, streak, cash, adjust or fix), the watch (`watch: true`), the harder watch starting (`season: 2`) and PIN events (`pin`: set, reset or changed). Rounds and bank entries carry `snap` (numbers lit, bank balance, earned, cashed, watch won), so the Progress page shows the watch and the bank from the newest entry. The boss levels and the Watch Test have high-score lists.
 
 ## Times Tables
 

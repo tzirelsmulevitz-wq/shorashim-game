@@ -131,6 +131,10 @@ h3 { font-size: 18px; margin: 14px 0 8px; }
 /* typing a time needs room for the hour buttons and keypad, so its clock is smaller unless they sit side by side */
 .q-read .clockbox { width: min(100%, 330px, 34vh); }
 @media (min-width: 760px) and (orientation: landscape) { .q-read .clockbox { width: min(100%, 420px, 60vh); } }
+/* AM/PM questions also have the AM/PM row, so their clock is smaller still in portrait */
+.q-ampm2 .clockbox, .q-ampmx .clockbox { width: min(100%, 260px, 24vh); }
+.q-ampmx .prompt, .q-ampm2 .prompt { font-size: 21px; }
+@media (min-width: 760px) and (orientation: landscape) { .q-ampm2 .clockbox, .q-ampmx .clockbox { width: min(100%, 360px, 50vh); } }
 .hleg { display: flex; justify-content: center; gap: 18px; color: var(--muted); font-size: 15px; font-weight: 700; margin-top: 2px; flex-wrap: wrap; }
 .hleg i { display: inline-block; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
 .hleg .lh { background: #2f63c9; width: 20px; height: 11px; } .hleg .lm { background: #e07a2e; width: 34px; height: 6px; }
@@ -163,6 +167,14 @@ h3 { font-size: 18px; margin: 14px 0 8px; }
 .hr { min-height: 50px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); font-size: 22px; font-weight: 800; cursor: pointer; color: #2f63c9; font-variant-numeric: tabular-nums; }
 .hr.on { background: #2f63c9; border-color: #1d4596; color: #fff; }
 .done .hr { pointer-events: none; opacity: .5; }
+.aps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.hrs5 { grid-template-columns: repeat(5, 1fr); }
+.hr.ap { font-size: 20px; letter-spacing: 1px; }
+.dbox.apx { min-width: 2.2em; margin-left: 10px; font-size: .62em; }
+.unit { font-size: 22px; color: var(--muted); font-weight: 800; margin: 0 6px 0 2px; }
+.pen { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 16px; vertical-align: middle; }
+.q-wtype .prompt { font-size: 24px; margin-top: 8px; }
+.q-wtype .prompt .big { font-size: 40px; white-space: normal; }
 .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .key { height: 60px; border-radius: 18px; border: 2px solid var(--line); background: var(--btn); font-size: 32px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--line); }
 .key:active { transform: translateY(3px); box-shadow: none; }
@@ -185,6 +197,7 @@ h3 { font-size: 18px; margin: 14px 0 8px; }
 .clk .face { fill: #fffdf7; }
 .clk .ticks line { stroke: #1d2b45; stroke-linecap: round; }
 .clk .nums text { font: 800 34px var(--f-ui); fill: #1d2b45; text-anchor: middle; }
+.clk .nums.roman text { font: 700 21px Georgia, "Times New Roman", serif; }
 .clk .shade { fill: rgba(224,122,46,.22); display: none; }
 .clk.shaded .shade { display: inline; }
 .clk .helpers { display: none; }
@@ -316,6 +329,7 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
    Rounds:    { game:'clock', round:true, mode, score, total, label, lvl, stars, snap }
    Bank:      { game:'clock', bank: +5 or -15, why, kind:'level'|'practice'|'streak'|'cash'|'adjust', snap }
    Watch won: { game:'clock', watch:true, snap }
+   Harder watch started (Dec 7): { game:'clock', season:2, snap }. PIN made/reset/changed: { game:'clock', pin }
    snap = { lit:[levels lit up], bal, earned, cashed, watch } so the Progress page can show the bank from the last entry. */
 function pushLog(rec) { const t = Date.now(); try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} return t; }
 const logAnswer = rec => pushLog(Object.assign({ game: 'clock' }, rec));
@@ -337,11 +351,11 @@ const Mi = tm => norm(tm) % 60;
 const fmt = (h, m) => h + ':' + pad2(m);
 const fmtTM = tm => fmt(H(tm), Mi(tm));
 const nextH = h => h % 12 + 1, prevH = h => (h + 10) % 12 + 1;
+/* time words the way people say them: "ten past 7", "twenty to 4", "twenty-five to 9" */
+const MW = { 5: 'five', 10: 'ten', 15: 'quarter', 20: 'twenty', 25: 'twenty-five', 30: 'half' };
 function words(h, m) {
   if (m === 0) return `${h} o’clock`;
-  if (m === 30) return `half past ${h}`;
-  if (m === 15) return `quarter past ${h}`;
-  if (m === 45) return `quarter to ${nextH(h)}`;
+  if (m % 5 === 0) return m <= 30 ? `${MW[m]} past ${h}` : `${MW[60 - m]} to ${nextH(h)}`;
   if (m < 30) return `${m} ${m === 1 ? 'minute' : 'minutes'} past ${h}`;
   return `${60 - m} ${60 - m === 1 ? 'minute' : 'minutes'} to ${nextH(h)}`;
 }
@@ -380,23 +394,27 @@ function sector(a) {
   const rad = a * Math.PI / 180, x = CX + r * Math.sin(rad), y = CX - r * Math.cos(rad);
   return `M${CX} ${CX} L${CX} ${CX - r} A${r} ${r} 0 ${a > 180 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z`;
 }
-let FACE = null;   /* the parts that never change, built once */
-function faceParts() {
-  if (FACE) return FACE;
+/* the parts that never change, built once per face: 'std' (numbers), 'sticks' (lines only, like many
+   real watches; the 12 is a double line) or 'roman' (I … XII) */
+const FACES = {}, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+function faceParts(face) {
+  if (FACES[face]) return FACES[face];
   let ticks = '', nums = '', helpers = '';
-  for (let i = 0; i < 60; i++) { const big = i % 5 === 0, a = i * 6 * Math.PI / 180, r1 = 136, r2 = big ? 121 : 128;
-    ticks += `<line x1="${(CX + r1 * Math.sin(a)).toFixed(1)}" y1="${(CX - r1 * Math.cos(a)).toFixed(1)}" x2="${(CX + r2 * Math.sin(a)).toFixed(1)}" y2="${(CX - r2 * Math.cos(a)).toFixed(1)}" stroke-width="${big ? 4 : 2}"/>`; }
-  for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180; nums += `<text x="${(CX + 101 * Math.sin(a)).toFixed(1)}" y="${(CX - 101 * Math.cos(a) + 12).toFixed(1)}">${i}</text>`; }
+  const line = (a, r1, r2, w, dx = 0) => `<line x1="${(CX + r1 * Math.sin(a) + dx * Math.cos(a)).toFixed(1)}" y1="${(CX - r1 * Math.cos(a) + dx * Math.sin(a)).toFixed(1)}" x2="${(CX + r2 * Math.sin(a) + dx * Math.cos(a)).toFixed(1)}" y2="${(CX - r2 * Math.cos(a) + dx * Math.sin(a)).toFixed(1)}" stroke-width="${w}"/>`;
+  for (let i = 0; i < 60; i++) { const big = i % 5 === 0, a = i * 6 * Math.PI / 180;
+    if (face === 'sticks' && big) ticks += i === 0 ? line(a, 136, 100, 7, -7) + line(a, 136, 100, 7, 7) : line(a, 136, 106, 8);
+    else ticks += line(a, 136, big ? 121 : 128, big ? 4 : 2); }
+  if (face !== 'sticks') for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180, r = face === 'roman' ? 94 : 101; nums += `<text x="${(CX + r * Math.sin(a)).toFixed(1)}" y="${(CX - r * Math.cos(a) + (face === 'roman' ? 8 : 12)).toFixed(1)}">${face === 'roman' ? ROMAN[i] : i}</text>`; }
   for (let i = 0; i < 12; i++) { const a = i * 30 * Math.PI / 180, x = CX + 165 * Math.sin(a), y = CX - 165 * Math.cos(a);
     helpers += `<g class="hp"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17"/><text x="${x.toFixed(1)}" y="${(y + 5.5).toFixed(1)}">${i === 0 ? '00' : i * 5}</text></g>`; }
-  return FACE = { ticks, nums, helpers };
+  return FACES[face] = { ticks, nums, helpers };
 }
 function clockSVG(o = {}) {
-  const f = faceParts(), tm = o.tm || 0, m = ((tm % 60) + 60) % 60, ha = ((((tm % 720) + 720) % 720) * .5);
+  const face = o.face || 'std', f = faceParts(face), tm = o.tm || 0, m = ((tm % 60) + 60) % 60, ha = ((((tm % 720) + 720) % 720) * .5);
   return `<svg class="clk ${o.cls || ''}" viewBox="-40 -40 380 380" ${o.id ? `id="${o.id}"` : ''} role="img" aria-label="${esc(o.label || 'A clock')}">
     <circle class="rim" cx="150" cy="150" r="146"/><circle class="face" cx="150" cy="150" r="140"/>
     <path class="shade" d="${sector(m * 6)}"/>
-    <g class="ticks">${f.ticks}</g><g class="nums">${f.nums}</g><g class="helpers">${f.helpers}</g>
+    <g class="ticks">${f.ticks}</g><g class="nums ${face}">${f.nums}</g><g class="helpers">${f.helpers}</g>
     <g data-hand="hour" transform="rotate(${ha.toFixed(2)} 150 150)"><line class="hh" x1="150" y1="164" x2="150" y2="80"/></g>
     <g data-hand="min" transform="rotate(${(m * 6).toFixed(2)} 150 150)"><line class="mh" x1="150" y1="172" x2="150" y2="28"/></g>
     <circle class="cap" cx="150" cy="150" r="9"/></svg>`;
@@ -457,60 +475,90 @@ function makeSetter(svg, start, step, onMove) {
   return S;
 }
 
-/* ---------- the 12 levels (the numbers on the watch) ---------- */
-const QUART = [0, 15, 30, 45], FIVES = [...Array(12)].map((_, i) => i * 5), ALLM = [...Array(60)].map((_, i) => i), EXACT = ALLM.filter(m => m % 5);
+/* ---------- the 12 levels (the numbers on the watch) ----------
+   The harder watch (Dec 7). Jack lit all 12 numbers of the first version in one afternoon, so now:
+   mostly dragging the hands and typing (choices only in levels 1-2), 10 out of 10 to light a number,
+   bosses where a wrong answer costs 5 seconds, times past :30 weighted (where the short hand fools him),
+   time words, real-watch faces, AM/PM across noon and midnight, harder "how long", and a 20-question
+   Watch Test once a day. At most one new number can be lit each day. */
+const QUART = [0, 15, 30, 45], FIVES = [...Array(12)].map((_, i) => i * 5), ALLM = [...Array(60)].map((_, i) => i);
+const LATE = ALLM.filter(m => m > 30), LATE5 = FIVES.filter(m => m > 30);
 const LV = {
-  1: { name: 'O’clock', desc: 'Read and set times like 3:00.', kind: 'normal', reward: 5, step: 60, mins: [0], focus: [0], words: true, mix: { set: 3, pick: 4, match: 3 } },
-  2: { name: 'Half past', desc: 'Long hand on 6: half past, like 4:30.', kind: 'normal', reward: 5, step: 30, mins: [0, 30], focus: [30], words: true, mix: { set: 3, pick: 3, read: 2, match: 2 } },
-  3: { name: 'Boss: o’clock and half past', desc: '⚡ Speed round! Answer as many as you can in 60 seconds.', kind: 'boss', reward: 10, secs: 60, target: 8, step: 30, mins: [0, 30], focus: [0, 30], words: true, types: ['pick', 'pick', 'read', 'match', 'set'] },
-  4: { name: 'Quarter past', desc: 'Long hand on 3: quarter past, like 5:15.', kind: 'normal', reward: 5, step: 15, mins: QUART, focus: [15], words: true, mix: { set: 3, pick: 2, read: 3, match: 2 } },
-  5: { name: 'Quarter to', desc: 'Long hand on 9: quarter to, like 5:45.', kind: 'normal', reward: 5, step: 15, mins: QUART, focus: [45], words: true, mix: { set: 3, pick: 2, read: 2, match: 3 } },
-  6: { name: 'Boss: all the quarters', desc: '⚡ Speed round with o’clock, quarter past, half past and quarter to.', kind: 'boss', reward: 10, secs: 75, target: 8, step: 15, mins: QUART, focus: QUART, words: true, types: ['pick', 'read', 'match', 'match', 'set'] },
-  7: { name: 'Count by 5s', desc: 'Each number is 5 minutes: 2:25, 9:40 and more.', kind: 'normal', reward: 5, step: 5, mins: FIVES, focus: FIVES.filter(m => m % 15), helpers: true, mix: { set: 3, pick: 2, read: 4, match: 1 } },
-  8: { name: 'To the minute', desc: 'Count the little lines: 7:37.', kind: 'normal', reward: 5, step: 1, mins: ALLM, focus: EXACT, helpers: true, mix: { set: 3, pick: 2, read: 5 } },
-  9: { name: 'Boss: any time', desc: '⚡ Speed round with any time, and no little numbers to help!', kind: 'boss', reward: 10, secs: 90, target: 8, step: 5, mins: ALLM, focus: FIVES.concat(EXACT.filter((_, i) => i % 4 === 0)), types: ['pick', 'read', 'read', 'match', 'set'] },
-  10: { name: 'AM or PM?', desc: 'Morning or night? AM and PM.', kind: 'normal', reward: 5, step: 5, mins: FIVES, focus: FIVES, mix: { ampm: 7, read: 3 } },
-  11: { name: 'How long?', desc: 'Move time forward: when will it end?', kind: 'normal', reward: 5, step: 15, mins: QUART, focus: QUART, mix: { eset: 5, ehow: 5 } },
-  12: { name: 'The Watch Test', desc: '⌚ Everything you learned, with no hints. 13 of 15 wins the watch!', kind: 'test', reward: 15, step: 5, mins: ALLM, focus: ALLM }
+  1: { name: 'Quarters', desc: 'O’clock, quarter past, half past and quarter to. Drag the hands and type the time.', kind: 'normal', reward: 2, step: 15, mins: QUART, focus: [30, 45], words: true, mix: { set: 4, read: 4, pick: 2 } },
+  2: { name: 'Count by 5s', desc: 'Times like 2:25 and 9:40. Watch the short hand after half past!', kind: 'normal', reward: 2, step: 5, mins: FIVES, focus: LATE5, words: true, mix: { set: 4, read: 4, match: 2 } },
+  3: { name: 'Boss: 5-minute times', desc: '⚡ Speed round! Type and set 5-minute times.', kind: 'boss', reward: 5, secs: 90, target: 10, step: 5, mins: FIVES, focus: LATE5, types: ['read', 'read', 'set'] },
+  4: { name: 'To the minute', desc: 'Count the little lines: 7:37, 11:52.', kind: 'normal', reward: 2, step: 1, mins: ALLM, focus: LATE.filter(m => m % 5), mix: { set: 4, read: 6 } },
+  5: { name: 'Time words', desc: '“Twenty to 4”, “ten past 7”, “twenty-five to 9”.', kind: 'normal', reward: 2, step: 5, mins: FIVES.filter(m => m), focus: FIVES.filter(m => m % 15), words: 'always', mix: { wtype: 5, set: 5 } },
+  6: { name: 'Boss: any time', desc: '⚡ Speed round! Any time to the minute, and time words too.', kind: 'boss', reward: 5, secs: 90, target: 10, step: 1, mins: ALLM, focus: LATE, types: ['read', 'read', 'wtype', 'set'] },
+  7: { name: 'Real watch', desc: 'A watch with no numbers, only lines. Can you still read it?', kind: 'normal', reward: 2, step: 5, mins: ALLM, focus: LATE, face: 'sticks', mix: { read: 6, set: 4 } },
+  8: { name: 'Roman numerals', desc: 'Clocks with I, II, III … XII, like Big Ben.', kind: 'normal', reward: 2, step: 5, mins: ALLM, focus: LATE, face: 'roman', mix: { read: 6, set: 4 } },
+  9: { name: 'Boss: all the faces', desc: '⚡ Speed round! Numbers, lines and Roman numerals, all mixed up.', kind: 'boss', reward: 5, secs: 90, target: 10, step: 5, mins: ALLM, focus: LATE, face: 'mix', types: ['read', 'read', 'set'] },
+  10: { name: 'AM, PM and noon', desc: 'Type the time and pick AM or PM, even across noon and midnight.', kind: 'normal', reward: 2, step: 5, mins: FIVES, focus: FIVES, mix: { ampm2: 4, ampmx: 6 } },
+  11: { name: 'How long?', desc: 'Crossing the hour, going backwards, and typing how long.', kind: 'normal', reward: 2, step: 5, mins: FIVES, focus: LATE5, mix: { eset: 4, eback: 3, ehow: 3 } },
+  12: { name: 'The Watch Test', desc: '⌚ 20 questions from every level. No hints, no choices, one try a day.', kind: 'test', reward: 10, step: 5, mins: ALLM, focus: ALLM }
 };
-const modeOf = n => LV[n].kind === 'boss' ? 'boss' + n : n === 12 ? 'test' : 'lv' + n;
-/* The Watch Test: which level each of its 15 questions comes from */
-const TEST_PLAN = [[1, 'set'], [2, 'pick'], [2, 'match'], [4, 'read'], [4, 'pick'], [5, 'match'], [5, 'set'], [7, 'read'], [7, 'set'], [8, 'read'], [8, 'pick'], [10, 'ampm'], [10, 'ampm'], [11, 'eset'], [11, 'ehow']];
+const modeOf = n => LV[n].kind === 'boss' ? 'xboss' + n : n === 12 ? 'xtest' : 'x' + n;
+const BOSS_PENALTY = 5, TEST_PASS = 19;
+/* The Watch Test: which level each of its 20 questions comes from (no choices) */
+const TEST_PLAN = [[1, 'set'], [1, 'read'], [2, 'read'], [2, 'set'], [2, 'read'], [4, 'read'], [4, 'read'], [4, 'set'], [5, 'wtype'], [5, 'wtype'],
+  [5, 'set'], [7, 'read'], [7, 'set'], [8, 'read'], [8, 'set'], [10, 'ampm2'], [10, 'ampmx'], [11, 'eset'], [11, 'eback'], [11, 'ehow']];
 
 /* Things that happen at a time of day, for AM or PM */
 const SCENES = [
   { e: '⏰', txt: 'Jack’s alarm clock rings', h: 7, m: 0, ap: 'AM', part: 'morning' },
-  { e: '🥣', txt: 'Jack eats breakfast', h: 7, m: 30, ap: 'AM', part: 'morning' },
-  { e: '🚌', txt: 'The school bus comes', h: 7, m: 45, ap: 'AM', part: 'morning' },
-  { e: '🕍', txt: 'Abba goes to shul for Shacharis', h: 6, m: 45, ap: 'AM', part: 'morning' },
-  { e: '🏫', txt: 'The first class starts', h: 8, m: 30, ap: 'AM', part: 'morning' },
-  { e: '🌅', txt: 'The sun comes up', h: 7, m: 15, ap: 'AM', part: 'morning' },
-  { e: '🧱', txt: 'Sammy and Jack build Lego on Sunday morning', h: 10, m: 0, ap: 'AM', part: 'morning' },
-  { e: '⚾', txt: 'Yonatan’s Sunday morning baseball game starts', h: 9, m: 30, ap: 'AM', part: 'morning' },
-  { e: '🥪', txt: 'Jack eats lunch at school', h: 12, m: 30, ap: 'PM', part: 'afternoon' },
-  { e: '🍎', txt: 'Jack has a snack after school', h: 3, m: 15, ap: 'PM', part: 'afternoon' },
-  { e: '🎮', txt: 'Eitan comes over to play after school', h: 4, m: 0, ap: 'PM', part: 'afternoon' },
-  { e: '🏀', txt: 'Jack and Barry shoot hoops in the driveway', h: 4, m: 30, ap: 'PM', part: 'afternoon' },
+  { e: '🥣', txt: 'Jack eats breakfast', h: 7, m: 25, ap: 'AM', part: 'morning' },
+  { e: '🚌', txt: 'The school bus comes', h: 7, m: 50, ap: 'AM', part: 'morning' },
+  { e: '🕍', txt: 'Abba goes to shul for Shacharis', h: 6, m: 40, ap: 'AM', part: 'morning' },
+  { e: '🏫', txt: 'The first class starts', h: 8, m: 35, ap: 'AM', part: 'morning' },
+  { e: '🌅', txt: 'The sun comes up', h: 7, m: 10, ap: 'AM', part: 'morning' },
+  { e: '🧱', txt: 'Sammy and Jack build Lego on Sunday morning', h: 10, m: 5, ap: 'AM', part: 'morning' },
+  { e: '⚾', txt: 'Yonatan’s Sunday morning baseball game starts', h: 9, m: 45, ap: 'AM', part: 'morning' },
+  { e: '🥪', txt: 'Jack eats lunch at school', h: 12, m: 20, ap: 'PM', part: 'afternoon' },
+  { e: '🍎', txt: 'Jack has a snack after school', h: 3, m: 55, ap: 'PM', part: 'afternoon' },
+  { e: '🎮', txt: 'Eitan comes over to play after school', h: 4, m: 10, ap: 'PM', part: 'afternoon' },
+  { e: '🏀', txt: 'Jack and Barry shoot hoops in the driveway', h: 4, m: 35, ap: 'PM', part: 'afternoon' },
   { e: '🕯️', txt: 'Ima lights the Shabbos candles', h: 4, m: 15, ap: 'PM', part: 'afternoon' },
-  { e: '🕎', txt: 'The family lights the menorah', h: 5, m: 0, ap: 'PM', part: 'evening' },
-  { e: '🍝', txt: 'The family eats dinner', h: 6, m: 0, ap: 'PM', part: 'evening' },
+  { e: '🕎', txt: 'The family lights the menorah', h: 4, m: 50, ap: 'PM', part: 'evening' },
+  { e: '🍝', txt: 'The family eats dinner', h: 6, m: 5, ap: 'PM', part: 'evening' },
   { e: '🍩', txt: 'Elan’s Chanukah party starts', h: 6, m: 30, ap: 'PM', part: 'evening' },
-  { e: '🛁', txt: 'Jack takes a bath', h: 7, m: 15, ap: 'PM', part: 'evening' },
-  { e: '📖', txt: 'Jack reads in bed', h: 8, m: 0, ap: 'PM', part: 'night' },
-  { e: '😴', txt: 'Jack falls asleep', h: 8, m: 45, ap: 'PM', part: 'night' },
-  { e: '🌙', txt: 'Everyone in the house is fast asleep', h: 11, m: 0, ap: 'PM', part: 'night' }
+  { e: '🛁', txt: 'Jack takes a bath', h: 7, m: 20, ap: 'PM', part: 'evening' },
+  { e: '📖', txt: 'Jack reads in bed', h: 8, m: 5, ap: 'PM', part: 'night' },
+  { e: '😴', txt: 'Jack falls asleep', h: 8, m: 40, ap: 'PM', part: 'night' },
+  { e: '🌙', txt: 'Everyone in the house is fast asleep', h: 11, m: 25, ap: 'PM', part: 'night' }
+];
+/* Puzzles that go forward in time, often across noon or midnight. s = start [h, m, AM/PM], d = minutes later */
+const LATER = [
+  { e: '😴', txt: 'Jack falls asleep at {s}. He sleeps {d}. What time does he wake up?', s: [8, 30, 'PM'], d: 630 },
+  { e: '⚾', txt: 'The baseball game starts at {s} and lasts {d}. When does it end?', s: [11, 15, 'AM'], d: 120 },
+  { e: '🥪', txt: 'It’s {s}. Lunch is in {d}. What time is lunch?', s: [11, 40, 'AM'], d: 35 },
+  { e: '🎆', txt: 'It’s {s} on New Year’s Eve. What time will it be {d} later?', s: [11, 30, 'PM'], d: 45 },
+  { e: '🚗', txt: 'The family leaves at {s}. The drive takes {d}. When do they get there?', s: [10, 20, 'AM'], d: 135 },
+  { e: '🕯️', txt: 'Shabbos starts at {s} and lasts about {d}. What time does Shabbos end?', s: [4, 15, 'PM'], d: 1500 },
+  { e: '🎂', txt: 'Elan’s party starts at {s} and lasts {d}. When does it end?', s: [12, 45, 'PM'], d: 150 },
+  { e: '✈️', txt: 'A plane takes off at {s} and flies {d}. When does it land?', s: [9, 50, 'PM'], d: 240 },
+  { e: '🏫', txt: 'School starts at {s}. Lunch is {d} later. What time is lunch?', s: [8, 20, 'AM'], d: 240 },
+  { e: '🍕', txt: 'Dinner is at {s}. Bedtime is {d} later. What time is bedtime?', s: [6, 15, 'PM'], d: 150 },
+  { e: '🍿', txt: 'A movie with Barry starts at {s} and lasts {d}. When does it end?', s: [10, 40, 'AM'], d: 95 },
+  { e: '🌙', txt: 'It’s {s}. What time will it be {d} later?', s: [11, 50, 'PM'], d: 20 },
+  { e: '🏀', txt: 'Basketball with Eitan starts at {s} and lasts {d}. When does it end?', s: [11, 30, 'AM'], d: 105 },
+  { e: '🧱', txt: 'Sammy and Jack start a Lego set at {s}. It takes {d}. When do they finish?', s: [10, 55, 'AM'], d: 80 }
 ];
 /* Things that take a while, for "How long?" */
 const ACTS = ['Jack and Sammy’s Lego build', 'Jack’s baseball game', 'Jack’s reading time', 'A playdate at Elan’s house', 'Baking cookies with Ima',
   'The Chanukah party', 'A bike ride with Ben', 'Basketball with Eitan and Yonatan', 'The car ride to the zoo', 'Jack’s homework', 'A movie with Barry'];
 
+/* minutes since midnight, for AM/PM */
+const toDay = (h, m, ap) => ((h % 12) + (ap === 'PM' ? 12 : 0)) * 60 + m;
+function fromDay(d) { d = ((d % 1440) + 1440) % 1440; const h24 = Math.floor(d / 60); return { tm: TM(h24 % 12 || 12, d % 60), ap: h24 < 12 ? 'AM' : 'PM' }; }
+
 /* ---------- making questions ---------- */
-function timeFor(L, used) {
+function timeFor(L, used, fives) {
+  const ok = m => !fives || (m % 5 === 0 && m > 0), focus = L.focus.filter(ok), mins = L.mins.filter(ok);
   for (let k = 0; k < 50; k++) {
-    const m = Math.random() < .7 ? pickOne(L.focus) : pickOne(L.mins), tm = TM(1 + rnd(12), m);
+    const m = focus.length && Math.random() < .65 ? pickOne(focus) : pickOne(mins), tm = TM(1 + rnd(12), m);
     if (!used.has(tm)) { used.add(tm); return tm; }
   }
-  return TM(1 + rnd(12), pickOne(L.mins));
+  return TM(1 + rnd(12), pickOne(mins));
 }
 /* wrong answers that come from real mix-ups: the hour hand almost at the next number, the hands swapped,
    the number the long hand points to read as minutes, quarter past and quarter to, a line or two off */
@@ -526,27 +574,39 @@ function readWrongs(tm, L) {
   let k = 0; while (out.length < 3 && k++ < 300) add(1 + rnd(12), pickOne(L.mins));
   return out;
 }
-function durWrongs(d) {
-  const all = [15, 30, 45, 60, 90, 120, 150, 180, 210], c = [];
-  [d + 30, d - 30, d % 60 || 60, d + 60, d - 60, d + 15].concat(shuffle(all)).forEach(x => { if (x > 0 && x !== d && all.includes(x) && !c.includes(x)) c.push(x); });
-  return c.slice(0, 3);
+function laterQ(used) {
+  const left = LATER.filter(x => !used.has('lt' + x.txt));
+  if (left.length && Math.random() < .6) {
+    const x = pickOne(left); used.add('lt' + x.txt);
+    const e = fromDay(toDay(x.s[0], x.s[1], x.s[2]) + x.d);
+    return { type: 'ampmx', e: x.e, txt: x.txt, stm: TM(x.s[0], x.s[1]), sap: x.s[2], d: x.d, tm: e.tm, ap: e.ap };
+  }
+  const sap = pickOne(['AM', 'PM']), h = 9 + rnd(3), m = pickOne(FIVES), d = 5 * (6 + rnd(48)), e = fromDay(toDay(h, m, sap) + d);
+  return { type: 'ampmx', e: '⏩', txt: 'It’s {s}. What time will it be {d} later?', stm: TM(h, m), sap, d, tm: e.tm, ap: e.ap };
+}
+function elapsedQ(type, used) {
+  let start, dur, k = 0;
+  do {
+    const cross = Math.random() < .75, m = cross ? pickOne(LATE5) : pickOne(FIVES);
+    const dm = cross ? 5 * ((13 - m / 5) + rnd(m / 5 - 1)) : 5 * (1 + rnd(11));   /* when crossing, the minutes go past the next o’clock */
+    start = TM(1 + rnd(12), m); dur = 60 * rnd(3) + dm;
+  } while (used.has(type + start + '+' + dur) && ++k < 40);
+  used.add(type + start + '+' + dur);
+  const end = norm(start + dur), act = pickOne(ACTS);
+  return type === 'eback' ? { type, act, start, end, dur, tm: start, from: end, step: 5 } : { type, act, start, end, dur, tm: end, from: start, step: 5 };
 }
 function makeQ(type, L, used) {
-  if (type === 'ampm') {
+  if (type === 'ampm2') {
     const left = SCENES.filter(s => !used.has('sc' + s.txt)), sc = pickOne(left.length ? left : SCENES);
     used.add('sc' + sc.txt);
     return { type, sc, tm: TM(sc.h, sc.m), ap: sc.ap };
   }
-  if (type === 'eset' || type === 'ehow') {
-    let start, dur, k = 0;
-    do { start = TM(1 + rnd(12), pickOne([0, 0, 30])); dur = pickOne([30, 60, 90, 120, 15, 45, type === 'eset' ? 180 : 150]); } while (used.has('e' + start + '+' + dur) && ++k < 40);
-    used.add('e' + start + '+' + dur);
-    const q = { type, start, dur, tm: norm(start + dur), act: pickOne(ACTS), step: dur % 30 ? 15 : 30 };
-    if (type === 'ehow') q.choices = shuffle([dur].concat(durWrongs(dur)));
-    return q;
-  }
-  const tm = timeFor(L, used), m = Mi(tm);
-  const q = { type, tm, words: !!L.words && wordable(m) && Math.random() < .5, step: m % 5 ? 1 : L.step };
+  if (type === 'ampmx') return laterQ(used);
+  if (type === 'eset' || type === 'eback' || type === 'ehow') return elapsedQ(type, used);
+  const tm = timeFor(L, used, type === 'wtype' || L.words === 'always'), m = Mi(tm);
+  const face = L.face === 'mix' ? pickOne(['std', 'sticks', 'roman']) : (L.face || 'std');
+  const words = type === 'wtype' || (m % 5 === 0 && type !== 'read' && (L.words === 'always' || (!!L.words && Math.random() < .4)));
+  const q = { type, tm, face, words, step: m % 5 ? 1 : L.step };
   if (type === 'set') q.from = tm === 0 ? TM(6, 0) : 0;
   if (type === 'pick') q.choices = shuffle([tm].concat(readWrongs(tm, L).slice(0, 3)));
   if (type === 'match') q.choices = shuffle([tm].concat(readWrongs(tm, L).slice(0, 2)));
@@ -560,64 +620,65 @@ function buildQs(n) {
   return shuffle(types).map(t => makeQ(t, L, used));
 }
 function nextBossQ() { if (G.used.size > 40) G.used = new Set(); return makeQ(pickOne(G.L.types), G.L, G.used); }
+const FACE_NAME = { sticks: ' (lines)', roman: ' (Roman)' };
+const laterText = q => esc(q.txt).replace('{s}', `<b>${fmtTM(q.stm)} ${q.sap}</b>`).replace('{d}', `<b>${durText(q.d)}</b>`);
 function itemOf(q) {
-  const lab = q.words ? wordsTM(q.tm) : fmtTM(q.tm);
+  const lab = q.words ? wordsTM(q.tm) : fmtTM(q.tm), f = FACE_NAME[q.face] || '';
   switch (q.type) {
-    case 'set': return 'Set ' + lab;
+    case 'set': return 'Set ' + lab + f;
     case 'match': return 'Find ' + lab;
-    case 'ampm': return `${q.sc.txt}: ${fmtTM(q.tm)} ${q.ap}`;
+    case 'wtype': return 'Type ' + wordsTM(q.tm);
+    case 'ampm2': return `${q.sc.txt}: ${fmtTM(q.tm)} ${q.ap}`;
+    case 'ampmx': return `${fmtTM(q.stm)} ${q.sap} + ${durText(q.d)} = ${fmtTM(q.tm)} ${q.ap}`;
     case 'eset': return `${fmtTM(q.start)} + ${durText(q.dur)}`;
-    case 'ehow': return `${fmtTM(q.start)} to ${fmtTM(q.tm)}`;
-    default: return 'Read ' + fmtTM(q.tm);
+    case 'eback': return `${fmtTM(q.end)} − ${durText(q.dur)}`;
+    case 'ehow': return `${fmtTM(q.start)} to ${fmtTM(q.end)}`;
+    default: return 'Read ' + fmtTM(q.tm) + f;
   }
 }
 
 /* ---------- learning cards, shown before the first round of each level (📘 Learn shows them again) ---------- */
 const LEARN = {
   1: [
-    { tm: TM(3, 0), legend: 1, txt: 'A clock has two hands. The <b class="th">short hand</b> shows the <b>hour</b>. The <b class="tmn">long hand</b> shows the <b>minutes</b>.' },
-    { tm: TM(3, 0), legend: 1, txt: 'When the long hand points <b>straight up to 12</b>, it’s something <b>o’clock</b>.' },
-    { anim: [TM(12, 0), TM(3, 0)], legend: 1, txt: 'Now look at the short hand. It points to <b>3</b>, so it’s <b>3 o’clock</b>. We write it <span class="dig2">3:00</span>.' },
-    { anim: [TM(3, 0), TM(8, 0)], legend: 1, txt: 'Watch the hands move. Now the short hand points to 8 and the long hand is back on 12. It’s <b>8 o’clock</b>: <span class="dig2">8:00</span>.' }
+    { tm: TM(5, 45), shade: 1, legend: 1, txt: 'Welcome to the <b>harder watch</b>! 💪 A warm-up first: the long hand on 9 means 45 minutes, <b>quarter to</b> the next hour.' },
+    { tm: TM(5, 45), legend: 1, txt: 'Watch the short hand! At 5:45 it’s <b>almost at 6</b>, but it didn’t get there. The hour is the number it <b>already passed</b>: <span class="dig2">5:45</span>.' },
+    { tm: TM(10, 10), txt: 'Now you <b>drag the hands</b> and <b>type the time</b>. To light up a number you need <b>10 out of 10</b>, and you can light up <b>one new number a day</b>.' }
   ],
   2: [
-    { anim: [TM(3, 0), TM(4, 0)], shade: 1, txt: 'In one hour, the long hand goes <b>all the way around</b> the clock, from 12 back to 12.' },
-    { anim: [TM(3, 0), TM(3, 30)], shade: 1, txt: 'When the long hand points <b>down to 6</b>, it went <b>half</b> of the way around. That’s <b>half past</b>: 30 minutes.' },
-    { tm: TM(3, 30), shade: 1, txt: 'Look at the short hand. It’s <b>halfway between 3 and 4</b>. It passed 3, so it’s still 3-something. <b>Half past 3</b> = <span class="dig2">3:30</span>.' }
+    { tm: TM(9, 40), helpers: 1, shade: 1, txt: 'For the long hand, each number is <b>5 minutes</b>. At 9:40 the long hand is on 8: 8 fives are <b>40</b>.' },
+    { tm: TM(9, 40), txt: 'After half past, the short hand gets close to the next number. Here it’s near 10, but it’s still <b>9</b>: <span class="dig2">9:40</span>.' }
   ],
-  3: [{ tm: TM(12, 0), txt: '⚡ <b>Boss level!</b> Answer as many as you can in <b>60 seconds</b>. Get <b>8 right</b> to light up the 3 and win <b>10 minutes</b> of screen time!' }],
+  3: [{ tm: TM(12, 0), txt: `⚡ <b>Boss!</b> Type and set 5-minute times. Get <b>10 right in 90 seconds</b>. Careful: a wrong answer takes away <b>${BOSS_PENALTY} seconds</b>!` }],
   4: [
-    { anim: [TM(5, 0), TM(5, 15)], shade: 1, txt: 'When the long hand points to <b>3</b>, it went a <b>quarter</b> (¼) of the way around. That’s <b>quarter past</b>: 15 minutes.' },
-    { tm: TM(5, 15), shade: 1, txt: 'The short hand <b>just passed 5</b>. So it’s <b>quarter past 5</b> = <span class="dig2">5:15</span>.' }
+    { tm: TM(11, 52), helpers: 1, txt: 'Count by 5s to the last number the long hand passed (10 is <b>50</b>), then count the little lines: 51, <b>52</b>.' },
+    { tm: TM(11, 52), txt: 'And the short hand? It’s almost at 12, but it didn’t get there. So it’s <b>11</b>: <span class="dig2">11:52</span>.' }
   ],
   5: [
-    { anim: [TM(5, 0), TM(5, 45)], shade: 1, txt: 'When the long hand points to <b>9</b>, it went three quarters of the way around: <b>45 minutes</b>. Only a quarter is left until the next hour.' },
-    { tm: TM(5, 45), shade: 1, txt: 'So we say <b>quarter to 6</b>. We write it <span class="dig2">5:45</span>.' },
-    { tm: TM(5, 45), txt: '⚠️ Careful! The short hand is <b>almost at 6</b>, but it didn’t get there yet. It’s still 5-something: <span class="dig2">5:45</span>, not 6:45.' }
+    { tm: TM(7, 10), shade: 1, txt: '“<b>Ten past 7</b>” means 10 minutes <b>after</b> 7:00. That’s <span class="dig2">7:10</span>.' },
+    { anim: [TM(4, 0), TM(3, 40)], txt: '“<b>Twenty to 4</b>” means 20 minutes <b>before</b> 4:00. That’s <span class="dig2">3:40</span>.' },
+    { tm: TM(8, 35), txt: 'The words: <b>five</b>, <b>ten</b>, <b>quarter</b> (15), <b>twenty</b>, <b>twenty-five</b>, <b>half</b> (30). “Twenty-five to 9” = <span class="dig2">8:35</span>.' }
   ],
-  6: [{ tm: TM(12, 0), txt: '⚡ <b>Boss level!</b> O’clock, quarter past, half past and quarter to, all mixed up. Get <b>8 right</b> in <b>75 seconds</b> to light up the 6!' }],
+  6: [{ tm: TM(12, 0), txt: `⚡ <b>Boss!</b> Any time to the minute, and time words too. <b>10 right in 90 seconds</b>. Wrong answers cost ${BOSS_PENALTY} seconds.` }],
   7: [
-    { tm: TM(2, 0), helpers: 1, txt: 'For the long hand, each number means <b>5 minutes</b>. The little orange numbers show it: 1 is 5, 2 is 10, 3 is 15…' },
-    { anim: [TM(2, 0), TM(2, 25)], helpers: 1, shade: 1, txt: 'Count by 5s as the long hand moves: 5, 10, 15, 20, <b>25</b>. It points to 5, so it’s <b>25 minutes</b>.' },
-    { tm: TM(2, 25), helpers: 1, txt: 'The short hand just passed 2. So it’s <span class="dig2">2:25</span>.' }
+    { face: 'sticks', tm: TM(10, 10), txt: 'Lots of real watches have <b>no numbers</b>, just lines. The line at the top is <b>12</b>, the right is <b>3</b>, the bottom is <b>6</b>, the left is <b>9</b>.' },
+    { face: 'sticks', anim: [TM(10, 10), TM(4, 25)], txt: 'Count the lines from 12 to find the others. This watch says <span class="dig2">4:25</span>.' }
   ],
   8: [
-    { tm: TM(7, 35), helpers: 1, txt: 'Between the numbers are <b>little lines</b>. Each little line is <b>1 minute</b>.' },
-    { anim: [TM(7, 35), TM(7, 37)], helpers: 1, txt: 'Count by 5s to the last number the long hand passed: 7 is <b>35</b>. Then count the little lines by 1s: 36, <b>37</b>.' },
-    { tm: TM(7, 37), helpers: 1, txt: 'The short hand passed 7, so it’s <span class="dig2">7:37</span>.' }
+    { face: 'roman', tm: TM(3, 0), txt: 'Some clocks use <b>Roman numerals</b>: <b>I</b> is 1, <b>V</b> is 5, <b>X</b> is 10.' },
+    { face: 'roman', tm: TM(9, 20), txt: '<b>IV</b> is 4 (one before five), <b>VI</b> is 6 (one after five), <b>IX</b> is 9, <b>XI</b> is 11, <b>XII</b> is 12. This clock says <span class="dig2">9:20</span>.' }
   ],
-  9: [{ tm: TM(12, 0), txt: '⚡ <b>Boss level!</b> Any time at all, and <b>no little numbers</b> to help. Get <b>8 right</b> in <b>90 seconds</b> to light up the 9!' }],
+  9: [{ face: 'roman', tm: TM(12, 0), txt: '⚡ <b>Boss!</b> Numbers, lines and Roman numerals, all mixed up. <b>10 right in 90 seconds</b>.' }],
   10: [
-    { anim: [TM(12, 0), TM(12, 0) + 1440], ms: 5000, txt: 'The short hand goes around the clock <b>2 times</b> every day. So 7:00 comes twice: once in the morning and once at night!' },
-    { tm: TM(7, 0), e: '☀️', txt: '<b>AM</b> is from midnight until noon: night and morning. Jack’s alarm rings at <span class="dig2">7:00 AM</span>.' },
-    { tm: TM(7, 0), e: '🌙', txt: '<b>PM</b> is from noon until midnight: afternoon, evening and night. Bath time is at <span class="dig2">7:00 PM</span>.' }
+    { tm: TM(12, 0), e: '☀️', txt: 'At <b>12 noon</b>, AM turns into <b>PM</b>. 11:30 AM and 1 hour later is <span class="dig2">12:30 PM</span>.' },
+    { tm: TM(12, 0), e: '🌙', txt: 'At <b>12 midnight</b>, PM turns into <b>AM</b>. 11:30 PM and 1 hour later is <span class="dig2">12:30 AM</span>.' },
+    { tm: TM(7, 25), txt: 'You type the time <b>and</b> pick AM or PM. Both have to be right!' }
   ],
   11: [
-    { anim: [TM(2, 0), TM(3, 0)], shade: 1, txt: 'Each <b>full turn</b> of the long hand is <b>1 hour</b>. From 2:00 to 3:00 is 1 hour.' },
-    { anim: [TM(3, 0), TM(3, 30)], shade: 1, txt: 'A <b>half turn</b> is <b>30 minutes</b>, and a <b>quarter turn</b> is <b>15 minutes</b>.' },
-    { anim: [TM(2, 0), TM(3, 30)], txt: 'From 2:00 to 3:30: one full turn (1 hour) and a half turn (30 minutes) = <b>1 hour 30 minutes</b>.' }
+    { anim: [TM(3, 40), TM(4, 15)], shade: 1, txt: 'From 3:40, go 35 minutes: 20 minutes gets to 4:00, then 15 more is <span class="dig2">4:15</span>. When the long hand passes 12, the hour goes up!' },
+    { anim: [TM(5, 10), TM(4, 25)], txt: '<b>Going back:</b> 45 minutes before 5:10. 10 minutes back is 5:00, then 35 more back is <span class="dig2">4:25</span>.' },
+    { anim: [TM(2, 45), TM(4, 10)], txt: '<b>How long</b> from 2:45 to 4:10? 2:45 to 3:45 is 1 hour, then 25 more minutes: <b>1 hour 25 minutes</b>.' }
   ],
-  12: [{ tm: TM(10, 10), txt: '⌚ <b>The Watch Test!</b> 15 questions about everything you learned, and no hints. Get <b>13 right</b> to light up the 12. Then read a real clock for Abba or Ima to win your watch!' }]
+  12: [{ tm: TM(10, 10), txt: `⌚ <b>The Watch Test!</b> 20 questions from every level. No hints and no choices. Get <b>${TEST_PASS} right</b> to light up the 12. You get <b>one try a day</b>, so take your time!` }]
 };
 
 /* ---------- saved progress (this iPad) ---------- */
@@ -626,16 +687,26 @@ const lvState = n => Object.assign({ stars: 0, best: null, plays: 0, lit: false 
 function lvSave(n, s) { const a = lvAll(); a[n] = s; store.set('lv', a); }
 const isLit = n => !!(lvAll()[n] || {}).lit;
 const litList = () => { const a = lvAll(); return Object.keys(a).filter(k => a[k].lit).map(Number).sort((x, y) => x - y); };
-const isOpen = n => n === 1 || isLit(n) || isLit(n - 1) || store.get('openAll', false);
 const curLevel = () => { for (let n = 1; n <= 12; n++) if (!isLit(n)) return n; return 12; };
 const watchWon = () => !!(store.get('watch', null) || {}).won;
+const today = () => dayKey(Date.now());
+const litToday = () => Object.values(lvAll()).some(s => s.lit && s.litT && dayKey(s.litT) === today());
+const testTriedToday = () => store.get('testDay', '') === today();
+/* 'lit' | 'open' | 'tomorrow' (a number was lit today, or the Watch Test was tried today) | 'locked' */
+function lvStatus(n) {
+  if (n === 12 && testTriedToday()) return isLit(12) ? 'rest' : 'tomorrow';
+  if (isLit(n)) return 'lit';
+  if (!(n === 1 || isLit(n - 1) || store.get('openAll', false))) return 'locked';
+  return litToday() ? 'tomorrow' : 'open';
+}
+const canPlay = n => ['lit', 'open'].includes(lvStatus(n));
 
 /* ---------- the screen time bank ----------
    One-time rewards (a number lit up) always count. Practice minutes (replaying a lit level) stop at the
-   daily limit a grown-up sets (20 by default). Cashing in takes minutes out; only a grown-up can do it. */
+   daily limit a grown-up sets (10 by default). Cashing in takes minutes out; only a grown-up can do it. */
 const bankGet = () => Object.assign({ bal: 0, earned: 0, cashed: 0, hist: [] }, store.get('bank', {}));
-const capGet = () => store.get('cap', 20);
-const practiceToday = () => { const k = dayKey(Date.now()); return bankGet().hist.filter(h => h.kind === 'practice' && dayKey(h.t) === k).reduce((s, h) => s + h.amt, 0); };
+const capGet = () => store.get('cap', null) || 10;
+const practiceToday = () => { const k = today(); return bankGet().hist.filter(h => h.kind === 'practice' && dayKey(h.t) === k).reduce((s, h) => s + h.amt, 0); };
 function snap() { const b = bankGet(); return { lit: litList(), bal: b.bal, earned: b.earned, cashed: b.cashed, watch: watchWon() }; }
 function bankAdd(amt, why, kind) {
   const b = bankGet(), real = Math.max(-b.bal, amt);
@@ -650,24 +721,30 @@ function bankAdd(amt, why, kind) {
 function earnPractice(amt, why) { const room = Math.max(0, capGet() - practiceToday()), a = Math.min(amt, room); if (a > 0) bankAdd(a, why, 'practice'); return { got: a, capped: a < amt }; }
 
 /* days played in a row */
-function markPlayed() { const d = store.get('days', []), k = dayKey(Date.now()); if (d.includes(k)) return false; d.push(k); if (d.length > 400) d.splice(0, d.length - 400); store.set('days', d); return true; }
+function markPlayed() { const d = store.get('days', []), k = today(); if (d.includes(k)) return false; d.push(k); if (d.length > 400) d.splice(0, d.length - 400); store.set('days', d); return true; }
 function streakNow() { const d = new Set(store.get('days', [])), t = new Date(); t.setHours(12, 0, 0, 0); let n = 0; while (d.has(dayKey(t.getTime()))) { n++; t.setDate(t.getDate() - 1); } return n; }
 
-/* ---------- avatars: one for each number lit up, plus special ones. Once earned, never taken away. ---------- */
+/* ---------- avatars: one for each number lit up, plus special ones. Once earned, never taken away
+   (the ones from the first watch are kept in 'avKeep'). ---------- */
 const AVS = [
   { e: '🦁', n: 'Lion' }, { e: '🐶', n: 'Puppy' }, { e: '🐱', n: 'Kitten' }, { e: '🐻', n: 'Bear' },
-  { e: '🐓', n: 'Rooster', lv: 1 }, { e: '🐝', n: 'Busy Bee', lv: 2 }, { e: '🐆', n: 'Cheetah', lv: 3 }, { e: '🦊', n: 'Fox', lv: 4 },
-  { e: '🦉', n: 'Night Owl', lv: 5 }, { e: '🦅', n: 'Eagle', lv: 6 }, { e: '🐼', n: 'Panda', lv: 7 }, { e: '🦝', n: 'Raccoon', lv: 8 },
-  { e: '🦖', n: 'T-Rex', lv: 9 }, { e: '🐺', n: 'Wolf', lv: 10 }, { e: '🐢', n: 'Turtle', lv: 11 }, { e: '🧙', n: 'Time Wizard', lv: 12 },
+  { e: '🦈', n: 'Shark', lv: 1 }, { e: '🐊', n: 'Crocodile', lv: 2 }, { e: '🦍', n: 'Gorilla', lv: 3 }, { e: '🦬', n: 'Bison', lv: 4 },
+  { e: '🦜', n: 'Parrot', lv: 5 }, { e: '🐋', n: 'Whale', lv: 6 }, { e: '🦂', n: 'Scorpion', lv: 7 }, { e: '🐘', n: 'Elephant', lv: 8 },
+  { e: '🦏', n: 'Rhino', lv: 9 }, { e: '🦇', n: 'Bat', lv: 10 }, { e: '🐌', n: 'Snail', lv: 11 }, { e: '🏆', n: 'Watch Champion', lv: 12 },
   { e: '🐧', n: 'Penguin', perfect: 1 }, { e: '🐿️', n: 'Chipmunk', streak: 3 }, { e: '🚀', n: 'Rocket', records: 3 },
-  { e: '🦄', n: 'Unicorn', perfect: 6 }, { e: '🐲', n: 'Dragon', streak: 7 }
+  { e: '🦄', n: 'Unicorn', perfect: 6 }, { e: '🐲', n: 'Dragon', streak: 7 },
+  { e: '🐓', n: 'Rooster', old: 1 }, { e: '🐝', n: 'Busy Bee', old: 1 }, { e: '🐆', n: 'Cheetah', old: 1 }, { e: '🦊', n: 'Fox', old: 1 },
+  { e: '🦉', n: 'Night Owl', old: 1 }, { e: '🦅', n: 'Eagle', old: 1 }, { e: '🐼', n: 'Panda', old: 1 }, { e: '🦝', n: 'Raccoon', old: 1 },
+  { e: '🦖', n: 'T-Rex', old: 1 }, { e: '🐺', n: 'Wolf', old: 1 }, { e: '🐢', n: 'Turtle', old: 1 }, { e: '🧙', n: 'Time Wizard', old: 1 }
 ];
-function avStats() { const a = lvAll(); return { lit: new Set(litList()), perfect: Object.values(a).filter(s => s.stars >= 3).length, streak: store.get('bestStreak', 0), records: store.get('records', 0) }; }
+function avStats() { const a = lvAll(); return { lit: new Set(litList()), perfect: Object.values(a).filter(s => s.stars >= 3).length, streak: store.get('bestStreak', 0), records: store.get('records', 0), keep: new Set(store.get('avKeep', [])) }; }
 function avNeed(v, S) {
-  if (v.lv) return { txt: `Light up the ${v.lv}`, ok: S.lit.has(v.lv) };
-  if (v.perfect) return { txt: v.perfect === 1 ? 'Get ⭐⭐⭐ on a level' : `Get ⭐⭐⭐ on ${v.perfect} levels`, ok: S.perfect >= v.perfect, have: S.perfect, need: v.perfect };
-  if (v.streak) return { txt: `Play ${v.streak} days in a row`, ok: S.streak >= v.streak, have: S.streak, need: v.streak };
-  if (v.records) return { txt: `Beat your own boss high score ${v.records} times`, ok: S.records >= v.records, have: S.records, need: v.records };
+  const kept = S.keep.has(v.e);
+  if (v.old) return { txt: 'From the first watch', ok: kept };
+  if (v.lv) return { txt: `Light up the ${v.lv}`, ok: kept || S.lit.has(v.lv) };
+  if (v.perfect) return { txt: v.perfect === 1 ? 'Get ⭐⭐⭐ on a level' : `Get ⭐⭐⭐ on ${v.perfect} levels`, ok: kept || S.perfect >= v.perfect, have: S.perfect, need: v.perfect };
+  if (v.streak) return { txt: `Play ${v.streak} days in a row`, ok: kept || S.streak >= v.streak, have: S.streak, need: v.streak };
+  if (v.records) return { txt: `Beat your own boss high score ${v.records} times`, ok: kept || S.records >= v.records, have: S.records, need: v.records };
   return null;
 }
 const avEarned = S => AVS.filter(v => { const nd = avNeed(v, S); return !nd || nd.ok; }).map(v => v.e);
@@ -685,10 +762,10 @@ function watchSVG(cur, won) {
   for (let i = 0; i < 60; i++) { if (i % 5 === 0) continue; const a = i * 6 * Math.PI / 180;
     ticks += `<line class="wt" x1="${(cx + 172 * Math.sin(a)).toFixed(1)}" y1="${(cy - 172 * Math.cos(a)).toFixed(1)}" x2="${(cx + 166 * Math.sin(a)).toFixed(1)}" y2="${(cy - 166 * Math.cos(a)).toFixed(1)}" stroke-width="2"/>`; }
   for (let n = 1; n <= 12; n++) {
-    const a = n * 30 * Math.PI / 180, x = (cx + 128 * Math.sin(a)).toFixed(1), y = cy - 128 * Math.cos(a), st = lvState(n), L = LV[n];
-    const open = isOpen(n), cls = st.lit ? 'lit' : open ? 'open' + (n === cur ? ' cur' : '') : 'locked';
-    const badge = !open ? '🔒' : L.kind === 'boss' ? '⚡' : n === 12 ? '👑' : '';
-    btns += `<g class="lvbtn ${cls}" data-lv="${n}" role="button" tabindex="0" aria-label="Level ${n}: ${esc(L.name)}${st.lit ? ', lit up' : open ? '' : ', locked'}">
+    const a = n * 30 * Math.PI / 180, x = (cx + 128 * Math.sin(a)).toFixed(1), y = cy - 128 * Math.cos(a), st = lvState(n), L = LV[n], s = lvStatus(n);
+    const cls = st.lit ? 'lit' : s === 'open' ? 'open' + (n === cur ? ' cur' : '') : 'locked';
+    const badge = s === 'locked' ? '🔒' : s === 'tomorrow' || s === 'rest' ? '🌙' : L.kind === 'boss' ? '⚡' : n === 12 ? '👑' : '';
+    btns += `<g class="lvbtn ${cls}" data-lv="${n}" role="button" tabindex="0" aria-label="Level ${n}: ${esc(L.name)}${st.lit ? ', lit up' : s === 'open' ? '' : s === 'tomorrow' ? ', opens tomorrow' : ', locked'}">
       <circle class="b" cx="${x}" cy="${y.toFixed(1)}" r="${L.kind === 'normal' ? 30 : 34}"/>
       <text class="n" x="${x}" y="${(y + (st.plays ? 5 : 11)).toFixed(1)}">${n}</text>
       ${st.plays ? `<text class="s" x="${x}" y="${(y + 22).toFixed(1)}">${'★'.repeat(st.stars)}${'☆'.repeat(3 - st.stars)}</text>` : ''}
@@ -717,11 +794,13 @@ function watchSVG(cur, won) {
 function home() {
   stopRound(); closeSheet();
   const lit = litList(), cur = curLevel(), b = bankGet(), won = watchWon(), photo = store.get('photo', ''), wname = store.get('wname', '');
-  const played = Object.values(lvAll()).some(s => s.plays);
-  const left = 12 - lit.length;
+  const played = Object.values(lvAll()).some(s => s.plays), left = 12 - lit.length, intro = store.get('s2intro', 0);
+  const doneToday = litToday() && !isLit(12);
   app.innerHTML = `
     <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1>Telling Time</h1><button class="avbtn" id="avb" type="button" aria-label="My avatars">${wearing()}</button></div>
+    ${intro ? `<div class="card laststep" id="introCard"><div style="font-size:22px"><b>⚡ Level up, Jack!</b></div><p style="margin:8px 0 0">You beat the first watch super fast, so it got <b>harder</b>: real-watch faces, Roman numerals, time words and AM/PM puzzles. Light up all 12 numbers again to win your watch. You need <b>10 out of 10</b> to light a number, and you can light <b>one new number a day</b>. You kept all your avatars!</p><div class="actions"><button class="btnbig" id="introOK" type="button">I’m ready! 💪</button></div></div>` : ''}
     <p class="goal">${won ? '🎉 <b>You earned your watch!</b> You can tell time!' : played ? '⌚ Light up all 12 numbers to win a <b>real watch</b>!' : '⌚ Light up all 12 numbers to win a <b>real watch</b>! Tap the glowing <b>1</b> to start.'}<span class="pill">${lit.length} of 12</span></p>
+    ${doneToday && !won ? `<p class="say" style="text-align:center">🌙 You lit up a number today! The next one opens <b>tomorrow</b>. You can still practice.</p>` : ''}
     <div class="watchwrap">${watchSVG(cur, won)}</div>
     ${isLit(12) && !won ? `<div class="card laststep"><b>⌚ Last step!</b> Read a real clock for Abba or Ima. Grown-up, tap below when he does.<div class="actions"><button class="btnbig" id="confirmWatch">He read a real clock ✓</button></div></div>` : ''}
     <div class="cards">
@@ -730,15 +809,16 @@ function home() {
     </div>
     <div class="tools"><button class="tool" id="labb" type="button">🧪 Clock Lab</button><button class="tool" id="avb2" type="button">🎭 Avatars</button><a class="tool" href="../highscores/">🏆 High scores</a><button class="tool" id="grown" type="button">🔒 Grown-ups</button></div>
     <div class="card how"><h3 style="margin-top:0">How to earn screen time</h3><ul>
-      <li>Light up a number: <b>+5 min</b> (⚡ boss: <b>+10</b>, ⌚ Watch Test: <b>+15</b>)</li>
-      <li>Play a lit-up level again: <b>+1 min</b> for ⭐⭐, <b>+2</b> for ⭐⭐⭐</li>
+      <li>Light up a number: <b>+2 min</b> (⚡ boss: <b>+5</b>, ⌚ Watch Test: <b>+10</b>)</li>
+      <li>Play a lit-up level again and get ⭐⭐⭐: <b>+1 min</b> (up to ${capGet()} a day)</li>
       <li>Play 3 days in a row: <b>+5 min</b></li></ul></div>`;
   document.querySelectorAll('.lvbtn').forEach(g => {
     g.addEventListener('click', () => sheet(+g.dataset.lv));
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sheet(+g.dataset.lv); } });
   });
   $('avb').onclick = $('avb2').onclick = avatars;
-  $('bank').onclick = bankScreen; $('labb').onclick = lab; $('grown').onclick = () => needParent(parent);
+  $('bank').onclick = bankScreen; $('labb').onclick = () => lab(); $('grown').onclick = () => needParent(parent);
+  if ($('introOK')) $('introOK').onclick = () => { store.set('s2intro', 0); click(); $('introCard').remove(); };
   if ($('confirmWatch')) $('confirmWatch').onclick = () => needParent(winWatch);
   if (won) $('prize').onclick = () => watchScreen();
   window.scrollTo(0, 0);
@@ -746,18 +826,23 @@ function home() {
 function closeSheet() { const s = document.querySelector('.sheetbg'); if (s) s.remove(); }
 function sheet(n) {
   closeSheet(); click();
-  const L = LV[n], st = lvState(n), open = isOpen(n), av = avForLevel(n);
-  const goal = L.kind === 'boss' ? `Get <b>${L.target} right</b> in ${L.secs} seconds to light up the ${n}.` : L.kind === 'test' ? 'Get <b>13 of 15</b> right to light up the 12. No hints!' : `Get <b>8 of 10</b> right (⭐⭐) to light up the ${n}.`;
-  const reward = st.lit ? 'Lit up! Play again to earn practice minutes and more stars.' : `Prize: <b>+${L.reward} min</b> screen time and the ${av.e} <b>${esc(av.n)}</b> avatar.`;
+  const L = LV[n], st = lvState(n), s = lvStatus(n), av = avForLevel(n), total = n === 12 ? TEST_PLAN.length : 10;
+  const goal = L.kind === 'boss' ? `Get <b>${L.target} right</b> in ${L.secs} seconds. A wrong answer costs ${BOSS_PENALTY} seconds.`
+    : L.kind === 'test' ? `Get <b>${TEST_PASS} of ${total}</b> right. No hints, no choices, and <b>one try a day</b>.` : `Get <b>10 out of 10</b>, without help, to light up the ${n}.`;
+  const reward = st.lit ? 'Lit up! Play again for practice minutes.' : `Prize: <b>+${L.reward} min</b> screen time and the ${av.e} <b>${esc(av.n)}</b> avatar.`;
+  const ok = '<div class="actions"><button class="btnbig" id="lsOK" type="button">OK</button></div>';
+  let body;
+  if (s === 'locked') body = `<p>🔒 Light up the ${n - 1} first.</p>${ok}`;
+  else if (s === 'rest' || (s === 'tomorrow' && n === 12 && testTriedToday())) body = `<p>🌙 One Watch Test a day. Try again tomorrow!</p><p class="muted">Practice the numbers you lit up to get ready.</p>${ok}`;
+  else if (s === 'tomorrow') body = `<p>🌙 You already lit up a number today. The ${n} opens <b>tomorrow</b>!</p><p class="muted">You can practice the numbers you lit up.</p>${ok}`;
+  else body = `<p>${goal}</p><p>${reward}</p>${st.plays ? `<p class="muted">Best: ${st.best}${L.kind === 'boss' ? ' right' : ' / ' + total} · ${'★'.repeat(st.stars)}${'☆'.repeat(3 - st.stars)}</p>` : ''}
+      <div class="actions"><button class="ghost" id="lsLearn" type="button">📘 Learn</button><button class="btnbig" id="lsPlay" type="button">▶ ${st.plays ? 'Play' : 'Start'}</button></div>`;
   const bg = document.createElement('div'); bg.className = 'sheetbg';
   bg.innerHTML = `<div class="lsheet" role="dialog" aria-modal="true" aria-labelledby="lsT">
-    <div class="lshead"><span class="lsnum${st.lit ? ' lit' : ''}">${n}</span><div><h2 id="lsT">${esc(L.name)}</h2><div class="muted">${esc(L.desc)}</div></div></div>
-    ${open ? `<p>${goal}</p><p>${reward}</p>${st.plays ? `<p class="muted">Best: ${st.best}${L.kind === 'boss' ? ' right' : ' / ' + (L.kind === 'test' ? 15 : 10)} · ${'★'.repeat(st.stars)}${'☆'.repeat(3 - st.stars)}</p>` : ''}
-      <div class="actions"><button class="ghost" id="lsLearn" type="button">📘 Learn</button><button class="btnbig" id="lsPlay" type="button">▶ ${st.plays ? 'Play' : 'Start'}</button></div>`
-      : `<p>🔒 Light up the ${n - 1} first.</p><div class="actions"><button class="btnbig" id="lsOK" type="button">OK</button></div>`}</div>`;
+    <div class="lshead"><span class="lsnum${st.lit ? ' lit' : ''}">${n}</span><div><h2 id="lsT">${esc(L.name)}</h2><div class="muted">${esc(L.desc)}</div></div></div>${body}</div>`;
   document.body.appendChild(bg);
   bg.addEventListener('click', e => { if (e.target === bg) closeSheet(); });
-  if (open) { $('lsLearn').onclick = () => { closeSheet(); learn(n, () => play(n)); }; $('lsPlay').onclick = () => { closeSheet(); play(n); }; $('lsPlay').focus(); }
+  if ($('lsPlay')) { $('lsLearn').onclick = () => { closeSheet(); learn(n, () => play(n)); }; $('lsPlay').onclick = () => { closeSheet(); play(n); }; $('lsPlay').focus(); }
   else { $('lsOK').onclick = closeSheet; $('lsOK').focus(); }
 }
 
@@ -768,7 +853,7 @@ function learn(n, then) {
   function draw() {
     const s = slides[i], last = i === slides.length - 1;
     app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>📘 ${esc(LV[n].name)}</h1></div>
-      <div class="learn"><div>${s.e ? `<div class="lemo" aria-hidden="true">${s.e}</div>` : ''}<div class="clockbox">${clockSVG({ tm: s.anim ? s.anim[0] : s.tm, id: 'lc', cls: (s.helpers ? 'helped ' : '') + (s.shade ? 'shaded' : '') })}</div>${s.legend ? LEGEND : ''}</div>
+      <div class="learn"><div>${s.e ? `<div class="lemo" aria-hidden="true">${s.e}</div>` : ''}<div class="clockbox">${clockSVG({ tm: s.anim ? s.anim[0] : s.tm, id: 'lc', face: s.face, cls: (s.helpers ? 'helped ' : '') + (s.shade ? 'shaded' : '') })}</div>${s.legend ? LEGEND : ''}</div>
         <div class="ltext"><p>${s.txt}</p>${slides.length > 1 ? `<div class="sdots">${slides.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}
           <div class="actions">${s.anim ? '<button class="ghost" id="again" type="button">▶ Show me again</button>' : ''}${i ? '<button class="ghost" id="back" type="button">‹ Back</button>' : ''}<button class="btnbig" id="nx" type="button">${last ? 'Let’s play! ▶' : 'Next ▶'}</button></div></div></div>`;
     $('quit').onclick = home;
@@ -782,9 +867,11 @@ function learn(n, then) {
 }
 
 /* ============================================================ PLAY
-   Normal level: 10 questions, stars for answers right without help (8 = ⭐⭐ lights the number).
-   Boss: a speed round; the goal lights the number. Watch Test: 15 questions, no help, 13 to pass. */
+   Normal level: 10 questions; 10 right without help (⭐⭐⭐) lights the number.
+   Boss: a speed round; a wrong answer takes 5 seconds off; the goal lights the number.
+   Watch Test: 20 questions, no help, 19 to pass, one try a day (counted from the first answer). */
 function play(n) {
+  if (!canPlay(n)) return sheet(n);
   if (!store.get('seen', {})[n]) return learn(n, () => play(n));
   stopRound(); closeSheet();
   const L = LV[n];
@@ -795,30 +882,34 @@ function play(n) {
 }
 function setAns(q) {
   const lab = k => q.step >= 60 ? (k > 0 ? '1 hour ▶' : '◀ 1 hour') : (k > 0 ? `+${k} min` : `−${-k} min`);
-  const ks = q.step === 1 ? [-5, -1, 1, 5] : [-q.step, q.step];
+  const ks = q.step === 1 ? [-5, -1, 1, 5] : q.step === 5 ? [-15, -5, 5, 15] : [-q.step, q.step];
   return `<div class="step">Drag the hands, then tap Check.</div>
     <div class="nudges">${ks.map(k => `<button type="button" data-nudge="${k}">${lab(k)}</button>`).join('')}</div>
     <button class="btnbig wide" id="go" type="button">✓ Check</button>`;
 }
 const keypad = () => `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" type="button" data-k="${n}">${n}</button>`).join('')}<button class="key del" type="button" data-k="del" aria-label="Erase">⌫</button><button class="key" type="button" data-k="0">0</button><button class="key go" type="button" data-k="ok" aria-label="Check">✓</button></div>`;
+const timePad = ap => `<div class="dig" id="dig"></div><div class="dhint" id="dhint">Tap the hour, then type the minutes.</div>
+  <div class="hours" role="group" aria-label="Hour">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => `<button class="hr" type="button" data-h="${h}">${h}</button>`).join('')}</div>
+  ${ap ? `<div class="aps" role="group" aria-label="AM or PM">${['AM', 'PM'].map(a => `<button class="hr ap" type="button" data-ap="${a}">${a}</button>`).join('')}</div>` : ''}${keypad()}`;
+const durPad = () => `<div class="dig" id="dig"></div><div class="dhint" id="dhint">Tap the hours, then type the minutes.</div>
+  <div class="hours hrs5" role="group" aria-label="Hours">${[0, 1, 2, 3, 4].map(h => `<button class="hr" type="button" data-h="${h}">${h} h</button>`).join('')}</div>${keypad()}`;
 function qView(q) {
-  const L = G.L, help = L.helpers ? ' helped' : '', lab = tm => q.words ? wordsTM(tm) : fmtTM(tm);
-  const leg = G.n <= 5 ? LEGEND : '', box = svg => `<div class="clockbox">${svg}</div>${leg}`;
+  const lab = tm => q.words ? wordsTM(tm) : fmtTM(tm), face = q.face || 'std';
+  const leg = G.n <= 2 && G.mode === 'normal' ? LEGEND : '', box = svg => `<div class="clockbox">${svg}</div>${leg}`;
   switch (q.type) {
-    case 'set': return { prompt: `Set the clock to <span class="big">${esc(lab(q.tm))}</span>`, clock: box(clockSVG({ tm: q.from, id: 'qc', cls: 'set' + help })), ans: setAns(q) };
+    case 'set': return { prompt: `Set the ${face === 'sticks' ? 'watch' : 'clock'} to <span class="big">${esc(lab(q.tm))}</span>`, clock: box(clockSVG({ tm: q.from, id: 'qc', cls: 'set', face })), ans: setAns(q) };
     case 'eset': return { prompt: `${esc(q.act)} starts at <b>${fmtTM(q.start)}</b> and lasts <span class="big">${durText(q.dur)}</span>. Move the clock to when it ends.`, clock: box(clockSVG({ tm: q.start, id: 'qc', cls: 'set' })), ans: setAns(q) };
-    case 'pick': return { prompt: 'What time does the clock show?', clock: box(clockSVG({ tm: q.tm, id: 'qc', cls: help })),
+    case 'eback': return { prompt: `${esc(q.act)} ended at <b>${fmtTM(q.end)}</b>. It lasted <span class="big">${durText(q.dur)}</span>. Move the clock back to when it started.`, clock: box(clockSVG({ tm: q.end, id: 'qc', cls: 'set' })), ans: setAns(q) };
+    case 'pick': return { prompt: 'What time does the clock show?', clock: box(clockSVG({ tm: q.tm, id: 'qc', face })),
       ans: `<div class="choices">${q.choices.map((c, i) => `<button class="choice${q.words ? ' wordy' : ''}" type="button" data-c="${i}">${esc(lab(c))}</button>`).join('')}</div>` };
-    case 'read': return { prompt: 'What time does the clock show? Type it.', clock: box(clockSVG({ tm: q.tm, id: 'qc', cls: help })),
-      ans: `<div class="dig" id="dig"></div><div class="dhint" id="dhint">Tap the hour, then type the minutes.</div>
-        <div class="hours" role="group" aria-label="Hour">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => `<button class="hr" type="button" data-h="${h}">${h}</button>`).join('')}</div>${keypad()}` };
+    case 'read': return { prompt: face === 'roman' ? 'What time does this Roman numeral clock show?' : face === 'sticks' ? 'What time does this watch show?' : 'What time does the clock show? Type it.', clock: box(clockSVG({ tm: q.tm, id: 'qc', face })), ans: timePad() };
+    case 'wtype': return { prompt: `Type the time:<br><span class="big">${esc(wordsTM(q.tm))}</span>`, clock: '', ans: timePad() };
     case 'match': return { one: true, prompt: `Which clock shows <span class="big">${esc(lab(q.tm))}</span>?`,
-      clock: `<div class="choices cclocks">${q.choices.map((c, i) => `<button class="choice cbtn" type="button" data-c="${i}" aria-label="Clock ${i + 1}">${clockSVG({ tm: c, cls: help })}</button>`).join('')}</div>${leg}`, ans: '' };
-    case 'ampm': return { prompt: `<span class="scene" aria-hidden="true">${q.sc.e}</span> ${esc(q.sc.txt)} at <b>${fmtTM(q.tm)}</b>. Is it AM or PM?`, clock: box(clockSVG({ tm: q.tm, id: 'qc' })),
-      ans: `<div class="choices">${['AM', 'PM'].map(a => `<button class="choice" type="button" data-c="${a}">${fmtTM(q.tm)} ${a}<small>${a === 'AM' ? 'midnight to noon' : 'noon to midnight'}</small></button>`).join('')}</div>` };
-    case 'ehow': return { prompt: `${esc(q.act)} starts at <b>${fmtTM(q.start)}</b> and ends at <b>${fmtTM(q.tm)}</b>. How long is it?`,
-      clock: `<div class="pair"><figure>${clockSVG({ tm: q.start, id: 'qc' })}<figcaption>Starts ${fmtTM(q.start)}</figcaption></figure><figure>${clockSVG({ tm: q.tm, id: 'qc2' })}<figcaption>Ends ${fmtTM(q.tm)}</figcaption></figure></div>`,
-      ans: `<div class="choices">${q.choices.map((d, i) => `<button class="choice wordy" type="button" data-c="${i}">${durText(d)}</button>`).join('')}</div>` };
+      clock: `<div class="choices cclocks">${q.choices.map((c, i) => `<button class="choice cbtn" type="button" data-c="${i}" aria-label="Clock ${i + 1}">${clockSVG({ tm: c })}</button>`).join('')}</div>${leg}`, ans: '' };
+    case 'ampm2': return { prompt: `<span class="scene" aria-hidden="true">${q.sc.e}</span> ${esc(q.sc.txt)}. What time is it? Type it and pick AM or PM.`, clock: box(clockSVG({ tm: q.tm, id: 'qc' })), ans: timePad(true) };
+    case 'ampmx': return { prompt: `<span class="scene" aria-hidden="true">${q.e}</span> ${laterText(q)}`, clock: box(clockSVG({ tm: q.stm, id: 'qc' })), ans: timePad(true) };
+    case 'ehow': return { prompt: `${esc(q.act)} starts at <b>${fmtTM(q.start)}</b> and ends at <b>${fmtTM(q.end)}</b>. How long is it?`,
+      clock: `<div class="pair"><figure>${clockSVG({ tm: q.start, id: 'qc' })}<figcaption>Starts ${fmtTM(q.start)}</figcaption></figure><figure>${clockSVG({ tm: q.end, id: 'qc2' })}<figcaption>Ends ${fmtTM(q.end)}</figcaption></figure></div>`, ans: durPad() };
   }
 }
 function statusHTML() {
@@ -833,63 +924,121 @@ function showQ() {
   app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>${G.n}. ${esc(G.L.name)}</h1></div>${statusHTML()}
     <div class="playgrid q-${q.type}${v.one ? '' : ' split'}"><div class="qside"><p class="prompt">${v.prompt}</p>${v.clock}</div><div class="aside"><div id="fb"></div><div id="ans">${v.ans}</div></div></div>`;
   $('quit').onclick = home;
-  if (q.type === 'set' || q.type === 'eset') {
-    G.S = makeSetter($('qc'), q.type === 'eset' ? q.start : q.from, q.step);
+  if (q.type === 'set' || q.type === 'eset' || q.type === 'eback') {
+    G.S = makeSetter($('qc'), q.from, q.step);
     document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => G.S.nudge(+b.dataset.nudge));
     $('go').onclick = () => { const v2 = G.S.value(); answer(v2 === q.tm, fmtTM(v2)); };
-  } else if (q.type === 'read') wireRead(q);
+  } else if (q.type === 'ehow') wireDur(q);
+  else if (q.type === 'read' || q.type === 'wtype' || q.type === 'ampm2' || q.type === 'ampmx') wireRead(q);
   else document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
-    const c = b.dataset.c;
-    if (q.type === 'ampm') return answer(c === q.ap, fmtTM(q.tm) + ' ' + c, b);
-    const val = q.choices[+c];
-    if (q.type === 'ehow') return answer(val === q.dur, durText(val), b);
+    const val = q.choices[+b.dataset.c];
     answer(val === q.tm, q.type === 'pick' && q.words ? wordsTM(val) : fmtTM(val), b);
   });
   if ($('hint')) $('hint').onclick = () => showHint(q);
   if (G.mode === 'boss') tickBoss();
 }
 /* Typing a time: tap the hour (1-12), then type the minutes on the keypad, always 2 digits like a test sheet.
-   (Picking the hour avoids a mix-up between 1:05 and 10:5 when the digits are typed in a row.) */
+   (Picking the hour avoids a mix-up between 1:05 and 10:5 when the digits are typed in a row.)
+   AM/PM questions also need AM or PM tapped, and both must be right. */
 function wireRead(q) {
-  const E = { hh: '', mm: '' };
+  const needAP = q.type === 'ampm2' || q.type === 'ampmx', E = { hh: '', mm: '', ap: '' };
   const msg = (t, warn) => { const d = $('dhint'); if (d) { d.textContent = t; d.classList.toggle('warn', !!warn); } };
   const draw = () => {
-    $('dig').innerHTML = `<span class="dbox h${E.hh ? '' : ' on'}" aria-label="Hour">${E.hh || '&nbsp;'}</span><span>:</span><span class="dbox m${E.hh ? ' on' : ''}" aria-label="Minutes">${E.mm || '&nbsp;'}</span>`;
-    document.querySelectorAll('#ans .hr').forEach(b => b.classList.toggle('on', b.dataset.h === E.hh));
+    $('dig').innerHTML = `<span class="dbox h${E.hh ? '' : ' on'}" aria-label="Hour">${E.hh || '&nbsp;'}</span><span>:</span><span class="dbox m${E.hh ? ' on' : ''}" aria-label="Minutes">${E.mm || '&nbsp;'}</span>${needAP ? `<span class="dbox apx" aria-label="AM or PM">${E.ap || '&nbsp;'}</span>` : ''}`;
+    document.querySelectorAll('#ans .hr[data-h]').forEach(b => b.classList.toggle('on', b.dataset.h === E.hh));
+    document.querySelectorAll('#ans [data-ap]').forEach(b => b.classList.toggle('on', b.dataset.ap === E.ap));
   };
+  const nextMsg = () => !E.hh ? 'Tap the hour, then type the minutes.' : E.mm.length < 2 ? 'Now type the minutes.' : needAP && !E.ap ? 'Now pick AM or PM.' : 'Tap ✓ to check.';
   PRESS = k => {
     if (!G || G.locked) return;
     if (k === 'ok') {
       if (!E.hh) return msg('Tap the hour first.', true);
       if (E.mm.length < 2) return msg(E.mm ? `Minutes always have 2 digits. For ${E.mm} minutes, type 0${E.mm}.` : 'Now type the minutes. For o’clock, type 00.', true);
       if (+E.mm > 59) return msg('Minutes only go up to 59.', true);
-      return answer(+E.hh === H(q.tm) && +E.mm === Mi(q.tm), E.hh + ':' + E.mm);
+      if (needAP && !E.ap) return msg('Pick AM or PM too.', true);
+      return answer(+E.hh === H(q.tm) && +E.mm === Mi(q.tm) && (!needAP || E.ap === q.ap), E.hh + ':' + E.mm + (needAP ? ' ' + E.ap : ''));
     }
     if (k === 'del') { if (E.mm) E.mm = E.mm.slice(0, -1); else E.hh = ''; }
     else if (/^h\d+$/.test(k)) E.hh = k.slice(1);
+    else if (/^ap/.test(k)) E.ap = k.slice(2);
     else if (/^[0-9]$/.test(k)) {
       if (!E.hh) { if (k === '0') return msg('Tap the hour first.', true); E.hh = k; }   /* a keyboard: the first digit picks the hour */
       else { if (E.mm.length >= 2) E.mm = ''; E.mm += k; }
     } else return;
-    msg(E.hh ? (E.mm.length === 2 ? 'Tap ✓ to check.' : 'Now type the minutes.') : 'Tap the hour, then type the minutes.');
-    click(); draw();
+    msg(nextMsg()); click(); draw();
+  };
+  document.querySelectorAll('#ans [data-k]').forEach(b => b.onclick = () => PRESS(b.dataset.k));
+  document.querySelectorAll('#ans [data-h]').forEach(b => b.onclick = () => PRESS('h' + b.dataset.h));
+  document.querySelectorAll('#ans [data-ap]').forEach(b => b.onclick = () => PRESS('ap' + b.dataset.ap));
+  draw();
+}
+/* Typing how long: tap the hours (0-4), then type the minutes (2 digits). */
+function wireDur(q) {
+  const E = { hh: '', mm: '' };
+  const msg = (t, warn) => { const d = $('dhint'); if (d) { d.textContent = t; d.classList.toggle('warn', !!warn); } };
+  const draw = () => {
+    $('dig').innerHTML = `<span class="dbox h${E.hh ? '' : ' on'}" aria-label="Hours">${E.hh || '&nbsp;'}</span><small class="unit">h</small><span class="dbox m${E.hh ? ' on' : ''}" aria-label="Minutes">${E.mm || '&nbsp;'}</span><small class="unit">min</small>`;
+    document.querySelectorAll('#ans .hr').forEach(b => b.classList.toggle('on', b.dataset.h === E.hh));
+  };
+  PRESS = k => {
+    if (!G || G.locked) return;
+    if (k === 'ok') {
+      if (!E.hh) return msg('Tap the hours first. Less than an hour? Tap 0 h.', true);
+      if (E.mm.length < 2) return msg(E.mm ? `Minutes always have 2 digits. For ${E.mm} minutes, type 0${E.mm}.` : 'Now type the minutes. No minutes? Type 00.', true);
+      if (+E.mm > 59) return msg('60 minutes is 1 hour! Minutes only go up to 59.', true);
+      return answer(+E.hh * 60 + +E.mm === q.dur, `${E.hh} h ${E.mm} min`);
+    }
+    if (k === 'del') { if (E.mm) E.mm = E.mm.slice(0, -1); else E.hh = ''; }
+    else if (/^h\d+$/.test(k)) E.hh = k.slice(1);
+    else if (/^[0-9]$/.test(k)) {
+      if (!E.hh) { if (+k > 4) return msg('Tap the hours first.', true); E.hh = k; }
+      else { if (E.mm.length >= 2) E.mm = ''; E.mm += k; }
+    } else return;
+    msg(!E.hh ? 'Tap the hours, then type the minutes.' : E.mm.length < 2 ? 'Now type the minutes.' : 'Tap ✓ to check.'); click(); draw();
   };
   document.querySelectorAll('#ans [data-k]').forEach(b => b.onclick = () => PRESS(b.dataset.k));
   document.querySelectorAll('#ans [data-h]').forEach(b => b.onclick = () => PRESS('h' + b.dataset.h));
   draw();
 }
+
+/* ---------- help and explanations ---------- */
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+const faceHelp = f => f === 'roman' ? 'Roman numerals: I 1, II 2, III 3, IV 4, V 5, VI 6, VII 7, VIII 8, IX 9, X 10, XI 11, XII 12. ' : f === 'sticks' ? 'No numbers? The top line is 12, the right is 3, the bottom is 6, the left is 9. ' : '';
+function wordsHelp(tm) {
+  const h = H(tm), m = Mi(tm);
+  if (m === 0) return '';
+  return m <= 30 ? `“Past” means minutes <b>after</b> the hour: “${wordsTM(tm)}” is ${m} minutes after ${h}:00.` : `“To” means minutes <b>before</b> the next hour: “${wordsTM(tm)}” is ${60 - m} minutes before ${nextH(h)}:00.`;
+}
+const hr = n => n + (n === 1 ? ' hour' : ' hours'), mn = n => n + (n === 1 ? ' minute' : ' minutes');
+function stepsFwd(start, dur) {
+  const h = Math.floor(dur / 60), m = dur % 60, mid = start + h * 60, parts = [`Start at ${fmtTM(start)}.`];
+  if (h) parts.push(`${cap1(hr(h))} later is ${fmtTM(mid)}.`);
+  if (m) { const top = 60 - Mi(mid);
+    parts.push(m > top && Mi(mid) ? `${mn(top)} more gets to ${fmtTM(mid + top)} (the long hand passes 12, so the hour goes up), then ${mn(m - top)} more is <b>${fmtTM(start + dur)}</b>.` : `${mn(m)} more is <b>${fmtTM(start + dur)}</b>.`); }
+  return parts.join(' ');
+}
+function stepsBack(end, dur) {
+  const h = Math.floor(dur / 60), m = dur % 60, mid = end - h * 60, parts = [`Start at ${fmtTM(end)} and go back.`];
+  if (h) parts.push(`${cap1(hr(h))} back is ${fmtTM(mid)}.`);
+  if (m) { const down = Mi(mid);
+    parts.push(m > down && down ? `${mn(down)} back is ${fmtTM(mid - down)}, then ${mn(m - down)} more back is <b>${fmtTM(end - dur)}</b>.` : `${mn(m)} back is <b>${fmtTM(end - dur)}</b>.`); }
+  return parts.join(' ');
+}
+function howSteps(start, dur) {
+  const h = Math.floor(dur / 60), m = dur % 60, mid = start + h * 60;
+  return (h ? `From ${fmtTM(start)} to ${fmtTM(mid)} is ${hr(h)}. ` : '') + (m ? `From ${fmtTM(mid)} to ${fmtTM(start + dur)} is ${mn(m)}. ` : '') + `Together: <b>${durText(dur)}</b>.`;
+}
 function hintText(q) {
-  const L = G.L;
   switch (q.type) {
-    case 'set': return explainTM(q.tm);
+    case 'set': return (q.words ? wordsHelp(q.tm) + ' ' : '') + faceHelp(q.face) + explainTM(q.tm);
+    case 'wtype': return wordsHelp(q.tm) || 'O’clock means the minutes are 00.';
     case 'match': return `Find the clock where ${explainTM(q.tm).replace('The long hand', 'the long hand')}`;
-    case 'ampm': return 'AM is from midnight until noon: night and morning. PM is from noon until midnight: afternoon, evening and night. When does this happen?';
-    case 'eset': return `Each full turn of the long hand is 1 hour. ${durText(q.dur)} is ${turns(q.dur)}.`;
-    case 'ehow': return 'Watch the long hand go from the start to the end. Each full turn is 1 hour, a half turn is 30 minutes, and a quarter turn is 15 minutes.';
-    default:
-      if (L.mins.length <= 2) return 'The short hand shows the hour. Then look at the long hand: on 12 it’s o’clock, on 6 it’s half past.';
-      if (L.mins.length <= 4) return 'The short hand shows the hour. If it’s between two numbers, use the one it already passed. The long hand: on 12 it’s o’clock, on 3 quarter past, on 6 half past, on 9 quarter to.';
-      return 'The short hand shows the hour it already passed. For the long hand, count by 5s (the little orange numbers help), then count the little lines by 1s.';
+    case 'ampm2': return 'Read the clock first. Then: AM is from midnight until noon (night and morning). PM is from noon until midnight (afternoon, evening and night).';
+    case 'ampmx': return 'Go forward the hours first, then the minutes. If you pass 12 o’clock, AM turns into PM (at noon), or PM turns into AM (at midnight).';
+    case 'eset': return `Go forward ${durText(q.dur)}: the hours first, then the minutes. When the long hand passes 12, the hour goes up by one.`;
+    case 'eback': return `Go back ${durText(q.dur)}: the hours first, then the minutes. When the long hand goes back past 12, the hour goes down by one.`;
+    case 'ehow': return 'From the start, count whole hours as long as you don’t go past the end. Then count the minutes left by 5s.';
+    default: return faceHelp(q.face) + 'The short hand shows the hour it already passed. For the long hand, count by 5s (the little orange numbers help), then count the little lines by 1s.';
   }
 }
 function showHint(q) {
@@ -900,37 +1049,42 @@ function showHint(q) {
   $('hint').disabled = true;
 }
 function rightText(q) {
-  if (q.type === 'ampm') return `Yes! ${esc(q.sc.txt)} in the ${q.sc.part}: <b>${q.ap}</b>.`;
+  if (q.type === 'ampm2' || q.type === 'ampmx') return `Yes! <b>${fmtTM(q.tm)} ${q.ap}</b>`;
   if (q.type === 'eset') return `Yes! It ends at <b>${fmtTM(q.tm)}</b>.`;
+  if (q.type === 'eback') return `Yes! It started at <b>${fmtTM(q.tm)}</b>.`;
   if (q.type === 'ehow') return `Yes! <b>${durText(q.dur)}</b>.`;
-  return `Yes! <b>${fmtTM(q.tm)}</b>${wordable(Mi(q.tm)) ? ` · ${wordsTM(q.tm)}` : ''}`;
+  return `Yes! <b>${fmtTM(q.tm)}</b>${Mi(q.tm) % 5 === 0 ? ` · ${wordsTM(q.tm)}` : ''}`;
 }
 function wrongText(q) {
-  if (q.type === 'ampm') return { t: `It’s ${fmtTM(q.tm)} ${q.ap}.`, p: `${esc(q.sc.txt)} in the ${q.sc.part}, so it’s <b>${q.ap}</b>. ${q.ap === 'AM' ? 'AM is from midnight until noon.' : 'PM is from noon until midnight.'}` };
-  if (q.type === 'eset') return { t: `It ends at ${fmtTM(q.tm)}.`, p: `From ${fmtTM(q.start)}, the long hand goes ${turns(q.dur)}.` };
-  if (q.type === 'ehow') return { t: `It’s ${durText(q.dur)}.`, p: `From ${fmtTM(q.start)} to ${fmtTM(q.tm)}, the long hand goes ${turns(q.dur)}.` };
-  return { t: `It’s ${fmtTM(q.tm)}${wordable(Mi(q.tm)) ? ', ' + wordsTM(q.tm) : ''}.`, p: explainTM(q.tm) };
+  if (q.type === 'ampm2') return { t: `It’s ${fmtTM(q.tm)} ${q.ap}.`, p: `${explainTM(q.tm)} ${esc(q.sc.txt)} in the ${q.sc.part}, so it’s <b>${q.ap}</b>.` };
+  if (q.type === 'ampmx') return { t: `It’s ${fmtTM(q.tm)} ${q.ap}.`, p: `${stepsFwd(q.stm, q.d % 720)}${q.d >= 720 ? ` (${durText(q.d)} is more than 12 hours, so the clock goes all the way around first.)` : ''} ${q.sap !== q.ap ? `You passed 12 o’clock, so ${q.sap} turned into <b>${q.ap}</b>.` : `You didn’t pass 12 o’clock, so it’s still <b>${q.ap}</b>.`}` };
+  if (q.type === 'eset') return { t: `It ends at ${fmtTM(q.tm)}.`, p: stepsFwd(q.start, q.dur) };
+  if (q.type === 'eback') return { t: `It started at ${fmtTM(q.tm)}.`, p: stepsBack(q.end, q.dur) };
+  if (q.type === 'ehow') return { t: `It’s ${durText(q.dur)}.`, p: howSteps(q.start, q.dur) };
+  if (q.type === 'wtype' || (q.type === 'set' && q.words)) return { t: `${cap1(wordsTM(q.tm))} is ${fmtTM(q.tm)}.`, p: wordsHelp(q.tm) + (q.type === 'set' ? ' ' + explainTM(q.tm) : '') };
+  return { t: `It’s ${fmtTM(q.tm)}${Mi(q.tm) % 5 === 0 ? ', ' + wordsTM(q.tm) : ''}.`, p: faceHelp(q.face) + explainTM(q.tm) };
 }
 function answer(ok, typed, btn) {
   if (!G || G.locked) return;
   const q = G.q; G.locked = true; G.answered++; PRESS = null;
   if (G.S) G.S.locked = true;
+  if (G.mode === 'test' && !testTriedToday()) store.set('testDay', today());   /* one Watch Test a day, counted from the first answer */
   logAnswer({ mode: modeOf(G.n), item: itemOf(q), ok, typed, help: q.help || undefined, lvl: G.n });
   if (ok) { if (q.help) G.helpRight++; else G.right++; ding(); } else { G.missed.push(q); buzz(); }
   if (G.mode !== 'boss') G.marks[G.i] = ok ? (q.help ? 'h' : 'g') : 'b';
   $('ans').classList.add('done');
   if (btn) btn.classList.add(ok ? 'ok' : 'no');
   if (!ok) {   /* show the right answer */
-    document.querySelectorAll('[data-c]').forEach(b => { const c = b.dataset.c, v = q.type === 'ampm' ? c : q.choices[+c];
-      if (v === (q.type === 'ampm' ? q.ap : q.type === 'ehow' ? q.dur : q.tm)) b.classList.add('ok'); });
+    if (q.choices) document.querySelectorAll('[data-c]').forEach(b => { if (q.choices[+b.dataset.c] === q.tm) b.classList.add('ok'); });
     const qc = $('qc');
-    if (qc && (q.type === 'set' || q.type === 'eset')) { if (q.type === 'set') qc.classList.add('shaded'); G.S.go(q.tm, 1100); }
-    if (qc && (q.type === 'pick' || q.type === 'read')) qc.classList.add('helped', 'shaded');
+    if (qc && G.S) { if (q.type === 'set') qc.classList.add('shaded'); G.S.go(q.tm, 1100); }
+    else if (qc && (q.type === 'pick' || q.type === 'read' || q.type === 'ampm2')) qc.classList.add('helped', 'shaded');
   }
   if (G.mode === 'boss') {
+    if (!ok) { G.end -= BOSS_PENALTY * 1000; tickBoss(); }
     if ($('sc')) $('sc').textContent = bossScore();
-    if (!ok) $('fb').innerHTML = `<div class="fb no"><b class="t">${wrongText(q).t}</b></div>`;
-    G.nextT = setTimeout(nextQ, ok ? 350 : 1500);
+    if (!ok) $('fb').innerHTML = `<div class="fb no"><b class="t">${wrongText(q).t} <span class="pen">−${BOSS_PENALTY} s</span></b></div>`;
+    if (G) G.nextT = setTimeout(nextQ, ok ? 350 : 1500);
     return;
   }
   const dot = document.querySelectorAll('.dot')[G.i]; if (dot) dot.className = 'dot ' + G.marks[G.i];
@@ -968,9 +1122,9 @@ function finish() {
   const n = g.n, L = g.L, st = lvState(n), was = st.lit, prevBest = st.best, score = g.right;
   let total, stars, lit, label;
   if (L.kind === 'boss') { total = g.answered; stars = score >= L.target + 6 ? 3 : score >= L.target + 3 ? 2 : score >= L.target ? 1 : 0; lit = stars >= 1; label = `${score} right in ${L.secs} s`; }
-  else if (L.kind === 'test') { total = g.qs.length; stars = score >= 15 ? 3 : score >= 14 ? 2 : score >= 13 ? 1 : 0; lit = stars >= 1; label = `${score} / ${total}`; }
-  else { total = g.qs.length; stars = score >= 10 ? 3 : score >= 8 ? 2 : score >= 6 ? 1 : 0; lit = stars >= 2; label = `${score} / ${total}${g.helpRight ? ` (+${g.helpRight} with help)` : ''}`; }
-  const newly = lit && !was;
+  else if (L.kind === 'test') { total = g.qs.length; stars = score >= total ? 3 : score >= TEST_PASS ? 2 : 0; lit = score >= TEST_PASS; label = `${score} / ${total}`; }
+  else { total = g.qs.length; stars = score >= 10 ? 3 : score >= 9 ? 2 : score >= 8 ? 1 : 0; lit = stars >= 3; label = `${score} / ${total}${g.helpRight ? ` (+${g.helpRight} with help)` : ''}`; }
+  const newly = lit && !was && !litToday();   /* one new number a day */
   st.plays++; st.stars = Math.max(st.stars, stars); st.best = Math.max(st.best == null ? -1 : st.best, score);
   if (newly) { st.lit = true; st.litT = Date.now(); }
   lvSave(n, st);
@@ -981,11 +1135,11 @@ function finish() {
   /* screen time */
   const gains = []; let capped = false;
   if (newly) gains.push({ amt: bankAdd(L.reward, `Lit up the ${n}`, 'level'), why: `for lighting up the ${n}` });
-  else {
+  else if (was) {
     let p = 0, why = '';
-    if (L.kind === 'boss') { if (record && stars) { p = 3; why = 'New boss high score'; } else if (stars) { p = 1; why = 'Beat the boss again'; } }
-    else if (L.kind === 'test') { if (stars) { p = 2; why = 'Passed the Watch Test again'; } }
-    else if (stars >= 3) { p = 2; why = '⭐⭐⭐ practice'; } else if (stars >= 2) { p = 1; why = '⭐⭐ practice'; }
+    if (L.kind === 'boss') { if (record && stars) { p = 2; why = 'New boss high score'; } else if (stars) { p = 1; why = 'Beat the boss again'; } }
+    else if (L.kind === 'test') { if (lit) { p = 2; why = 'Passed the Watch Test again'; } }
+    else if (stars >= 3) { p = 1; why = '⭐⭐⭐ practice'; }
     if (p) { const r = earnPractice(p, `${why} (level ${n})`); if (r.got) gains.push({ amt: r.got, why }); capped = r.capped; }
   }
   if (firstToday && streak >= 3 && streak % 3 === 0) gains.push({ amt: bankAdd(5, `${streak} days in a row`, 'streak'), why: `for playing ${streak} days in a row!` });
@@ -994,37 +1148,42 @@ function finish() {
   /* the screen */
   const fresh = avFresh(); if (fresh.length) avMark();
   const head = L.kind === 'boss' ? `<div class="big">${score} right</div><div class="muted">in ${L.secs} seconds · goal ${L.target}</div>`
-    : `<div class="big">${score} / ${total}</div>${g.helpRight ? `<div class="muted">+${g.helpRight} right with help</div>` : ''}`;
-  const cheer = newly ? (n === 12 ? '🎉 You passed the Watch Test!' : `🎉 You lit up the ${n}!`) : lit ? (stars === 3 ? 'Perfect! 🌟' : 'Great job!')
-    : L.kind === 'boss' ? `Get ${L.target} right to light up the ${n}. You can do it!` : L.kind === 'test' ? 'You need 13 right to pass. Practice a little more and try again!' : `Get 8 right to light up the ${n}. Try again!`;
+    : `<div class="big">${score} / ${total}</div>${g.helpRight ? `<div class="muted">+${g.helpRight} right with help (they don’t count)</div>` : ''}`;
+  const cheer = newly ? (n === 12 ? '🎉 You passed the Watch Test!' : `🎉 You lit up the ${n}!`) : lit && was ? (stars === 3 ? 'Perfect! 🌟' : 'Great job!')
+    : L.kind === 'boss' ? `Get ${L.target} right to light up the ${n}. Wrong answers cost ${BOSS_PENALTY} seconds, so take care!`
+    : L.kind === 'test' ? `You need ${TEST_PASS} right to pass. Practice today and try again tomorrow!`
+    : score === 9 ? `So close! You need 10 out of 10 to light up the ${n}.` : `You need 10 out of 10 to light up the ${n}. Try again!`;
   const missedHTML = g.missed.length ? `<div class="missed"><h3>Look at these again</h3><div class="mgrid">${g.missed.slice(0, 8).map(missItem).join('')}</div></div>` : '';
-  const nextOpen = n < 12 && isOpen(n + 1) && !isLit(n + 1);
   app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>${n}. ${esc(L.name)}</h1></div>
     <div class="card result">
       <div class="stars" aria-label="${stars} stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('')}</div>
       ${head}<div class="cheer">${cheer}</div>
+      ${newly && n < 12 ? `<p class="note">🌙 The ${n + 1} opens tomorrow. Come back and keep going!</p>` : ''}
       ${gains.length ? `<div class="gains">${gains.map(x => `<div class="gain">🏦 +${x.amt} min screen time<span>${esc(x.why)}</span></div>`).join('')}</div>` : ''}
       ${capped ? `<p class="note">You reached today’s practice minutes (${capGet()}). Lighting up a new number still counts!</p>` : ''}
       ${fresh.map(v => `<div class="avnew"><span class="ae">${v.e}</span><div><b>🎁 New avatar: ${esc(v.n)}!</b><span>${esc(avNeed(v, avStats()).txt)}</span></div><button class="btnbig sm" type="button" data-wear="${v.e}">Wear it</button></div>`).join('')}
       ${n === 12 && lit && !watchWon() ? `<div class="card laststep"><b>⌚ Last step!</b> Read a real clock for Abba or Ima. Grown-up, tap below when he does.<div class="actions"><button class="btnbig" id="confirmWatch" type="button">He read a real clock ✓</button></div></div>` : ''}
       ${L.kind !== 'normal' ? rankHTML(modeOf(n), rt, false) : ''}
       ${missedHTML}
-      <div class="actions">${nextOpen && newly ? `<button class="btnbig" id="nextLv" type="button">Level ${n + 1} ▶</button>` : ''}
-        <button class="${nextOpen && newly ? 'ghost' : 'btnbig'}" id="again" type="button">Play again</button><button class="ghost" id="map" type="button">Map</button></div>
+      <div class="actions">${L.kind === 'test' ? '' : '<button class="btnbig" id="again" type="button">Play again</button>'}<button class="${L.kind === 'test' ? 'btnbig' : 'ghost'}" id="map" type="button">Map</button></div>
     </div>`;
   $('quit').onclick = $('map').onclick = home;
-  $('again').onclick = () => play(n);
-  if ($('nextLv')) $('nextLv').onclick = () => play(n + 1);
+  if ($('again')) $('again').onclick = () => play(n);
   if ($('confirmWatch')) $('confirmWatch').onclick = () => needParent(winWatch);
   document.querySelectorAll('[data-wear]').forEach(b => b.onclick = () => { store.set('av', b.dataset.wear); b.textContent = 'Wearing ✓'; b.disabled = true; click(); });
   window.scrollTo(0, 0);
   if (newly) { confetti(); fanfare(); } else if (stars >= 2) fanfare();
 }
 function missItem(q) {
-  if (q.type === 'ampm') return `<div class="mitem"><div style="font-size:34px">${q.sc.e}</div>${fmtTM(q.tm)} ${q.ap}<div class="muted small">${esc(q.sc.part)}</div></div>`;
-  if (q.type === 'eset') return `<div class="mitem">${clockSVG({ tm: q.tm })}${fmtTM(q.start)} + ${durText(q.dur)} = ${fmtTM(q.tm)}</div>`;
-  if (q.type === 'ehow') return `<div class="mitem">${fmtTM(q.start)} to ${fmtTM(q.tm)}<div>= ${durText(q.dur)}</div></div>`;
-  return `<div class="mitem">${clockSVG({ tm: q.tm })}${fmtTM(q.tm)}${wordable(Mi(q.tm)) ? `<div class="muted small">${wordsTM(q.tm)}</div>` : ''}</div>`;
+  switch (q.type) {
+    case 'ampm2': return `<div class="mitem"><div style="font-size:34px">${q.sc.e}</div>${fmtTM(q.tm)} ${q.ap}<div class="muted small">${esc(q.sc.part)}</div></div>`;
+    case 'ampmx': return `<div class="mitem"><div style="font-size:34px">${q.e}</div>${fmtTM(q.stm)} ${q.sap} + ${durText(q.d)}<div>= ${fmtTM(q.tm)} ${q.ap}</div></div>`;
+    case 'eset': return `<div class="mitem">${clockSVG({ tm: q.tm })}${fmtTM(q.start)} + ${durText(q.dur)} = ${fmtTM(q.tm)}</div>`;
+    case 'eback': return `<div class="mitem">${clockSVG({ tm: q.tm })}${fmtTM(q.end)} − ${durText(q.dur)} = ${fmtTM(q.tm)}</div>`;
+    case 'ehow': return `<div class="mitem">${fmtTM(q.start)} to ${fmtTM(q.end)}<div>= ${durText(q.dur)}</div></div>`;
+    case 'wtype': return `<div class="mitem">${clockSVG({ tm: q.tm })}${esc(wordsTM(q.tm))}<div>= ${fmtTM(q.tm)}</div></div>`;
+    default: return `<div class="mitem">${clockSVG({ tm: q.tm, face: q.face })}${fmtTM(q.tm)}${Mi(q.tm) % 5 === 0 ? `<div class="muted small">${esc(wordsTM(q.tm))}</div>` : ''}</div>`;
+  }
 }
 
 /* ============================================================ THE WATCH */
@@ -1134,14 +1293,14 @@ function parent() {
       <h3>Bonus or fix</h3><div class="cash">${[5, 10, 15].map(m => `<button class="ghost" type="button" data-adj="${m}">+${m} min</button>`).join('')}${[5, 15, 30].map(m => `<button class="ghost" type="button" data-adj="-${m}" ${m > b.bal ? 'disabled' : ''}>−${m} min</button>`).join('')}</div>
       <p class="muted small">Each bonus or fix asks to make sure, then this screen closes.</p></div>
     <div class="card"><h3 style="margin-top:0">Daily limit for practice minutes</h3><p class="muted small" style="margin-top:0">Replaying levels earns up to this many minutes a day (today: ${practiceToday()}). Lighting up a new number and the 3-days-in-a-row bonus always count.</p>
-      <div class="cash">${[10, 15, 20, 30, 45, 60].map(m => `<button class="ghost${m === cap ? ' on' : ''}" type="button" data-cap="${m}">${m}</button>`).join('')}</div></div>
+      <div class="cash">${[5, 10, 15, 20, 30].map(m => `<button class="ghost${m === cap ? ' on' : ''}" type="button" data-cap="${m}">${m}</button>`).join('')}</div></div>
     <div class="card"><h3 style="margin-top:0">⌚ The watch prize</h3>${photo ? `<img class="photo" src="${photo}" alt="The watch">` : ''}
       <p class="muted small" style="margin-top:0">Add a photo of the real watch so Jack can see what he’s working toward. ${lit.length} of 12 numbers lit up${watchWon() ? ' · watch won 🎉' : ''}.</p>
       <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">📷 ${photo ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" id="photo" hidden></label>
       ${photo ? '<button class="ghost" id="nophoto" type="button" style="margin-left:8px">Remove</button>' : ''}
       <h3>Which watch?</h3><div style="display:flex;gap:10px"><input class="field" id="wname" maxlength="40" placeholder="e.g. Timex Kids, blue" value="${esc(wname)}"><button class="btnbig" id="saveName" type="button">Save</button></div></div>
     <div class="card"><h3 style="margin-top:0">Levels</h3><label class="tog"><input type="checkbox" id="openAll" ${store.get('openAll', false) ? 'checked' : ''}> Open all levels</label>
-      <p class="muted small">Lets Jack play any level, for example if he already knows o’clock. A number still lights up only when he passes it.</p></div>
+      <p class="muted small">Lets Jack play any level, not just the next one. A number still lights up only when he passes it, and only one new number a day.</p></div>
     <div class="card"><h3 style="margin-top:0">History</h3>${histRows(b.hist.slice(0, 40))}</div>
     <div class="actions"><button class="ghost" id="newpin" type="button">Change PIN</button><button class="btnbig" id="done" type="button">Done</button></div>`;
   $('quit').onclick = $('done').onclick = () => leaveParent();
@@ -1178,10 +1337,10 @@ function parent() {
 /* ============================================================ AVATARS */
 function avatars() {
   stopRound(); closeSheet();
-  const S = avStats(), got = new Set(avEarned(S)), cur = wearing(); avMark();
-  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🎭 My Avatars</h1><span class="pill">${got.size} of ${AVS.length}</span></div>
+  const S = avStats(), got = new Set(avEarned(S)), cur = wearing(), list = AVS.filter(v => !v.old || got.has(v.e)); avMark();
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🎭 My Avatars</h1><span class="pill">${list.filter(v => got.has(v.e)).length} of ${list.length}</span></div>
     <p class="say">Tap one to wear it. Earn more by lighting up numbers and playing every day!</p>
-    <div class="avgrid">${AVS.map(v => { const nd = avNeed(v, S);
+    <div class="avgrid">${list.map(v => { const nd = avNeed(v, S);
       return got.has(v.e) ? `<button class="avc${v.e === cur ? ' on' : ''}" type="button" data-wear="${v.e}" aria-label="Wear the ${esc(v.n)}"><span class="ae">${v.e}</span><b>${esc(v.n)}</b>${v.e === cur ? '<span class="wearing">Wearing</span>' : ''}</button>`
         : `<div class="avc locked"><span class="ae" aria-hidden="true">${v.e}</span><b>${esc(v.n)}</b><span class="avneed">${esc(nd.txt)}</span>${nd.need ? `<span class="avneed">${Math.min(nd.have, nd.need)} / ${nd.need}</span>` : ''}</div>`; }).join('')}</div>`;
   $('quit').onclick = home;
@@ -1190,18 +1349,21 @@ function avatars() {
 }
 
 /* ============================================================ CLOCK LAB: play with the hands */
-function lab() {
-  stopRound(); closeSheet();
+let LAB_TM = TM(3, 0);
+function lab(face) {
+  stopRound(); closeSheet(); face = face || 'std';
   app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🧪 Clock Lab</h1></div>
     <p class="say">Drag the hands and see what time it is.</p>
-    <div class="labgrid"><div><div class="clockbox">${clockSVG({ tm: TM(3, 0), id: 'lc', cls: 'set' })}</div>${LEGEND}</div>
-      <div><div class="labread" id="lr"></div><div class="labwords" id="lw"></div>
+    <div class="labgrid"><div><div class="clockbox">${clockSVG({ tm: LAB_TM, id: 'lc', cls: 'set', face })}</div>${LEGEND}</div>
+      <div><div class="cash" style="justify-content:center">${[['std', '12 Numbers'], ['sticks', '| Lines'], ['roman', 'XII Roman']].map(([f, l]) => `<button class="ghost${f === face ? ' on' : ''}" type="button" data-face="${f}">${l}</button>`).join('')}</div>
+        <div class="labread" id="lr"></div><div class="labwords" id="lw"></div>
         <div class="nudges" style="margin-top:12px">${[-5, -1, 1, 5].map(k => `<button type="button" data-nudge="${k}">${k > 0 ? '+' : '−'}${Math.abs(k)} min</button>`).join('')}</div>
         <div class="toggles"><label class="tog"><input type="checkbox" id="th"> Little minute numbers</label><label class="tog"><input type="checkbox" id="ts"> Color how far the long hand went</label></div>
         <div class="actions"><button class="ghost" id="rand" type="button">🎲 Surprise me</button><button class="ghost" id="now" type="button">🕰️ Time right now</button></div></div></div>`;
   const c = $('lc');
-  const upd = tm => { const v = norm(tm); $('lr').textContent = fmtTM(v); $('lw').textContent = wordsTM(v); };
-  const S = makeSetter(c, TM(3, 0), 1, upd); upd(S.tm);
+  const upd = tm => { const v = norm(tm); LAB_TM = v; $('lr').textContent = fmtTM(v); $('lw').textContent = wordsTM(v); };
+  const S = makeSetter(c, LAB_TM, 1, upd); upd(S.tm);
+  document.querySelectorAll('[data-face]').forEach(b => b.onclick = () => { click(); lab(b.dataset.face); });
   document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => S.nudge(+b.dataset.nudge));
   $('th').onchange = e => c.classList.toggle('helped', e.target.checked);
   $('ts').onchange = e => c.classList.toggle('shaded', e.target.checked);
@@ -1220,6 +1382,33 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { e.preventDefault(); PRESS('del'); }
   else if (e.key === 'Enter') { e.preventDefault(); PRESS('ok'); }
 });
+
+/* ---------- Dec 7: the harder watch. Once, on the iPad that played the first version:
+   start the 12 numbers and the watch over (avatars are kept), take back the bonus minutes that were
+   tapped in on Dec 6 with the old +5/−5 buttons (54 taps in 22 seconds), and show Jack what changed.
+   Logged so the Progress page shows it. ---------- */
+(function seasonTwo() {
+  if (store.get('season', 1) >= 2) return;
+  const hadGame = Object.keys(lvAll()).length > 0 || bankGet().hist.length > 0;
+  store.set('season', 2);
+  if (!hadGame) return;
+  store.set('avKeep', [...new Set(store.get('avGot', []).concat(wearing()))]);
+  store.set('lv', {}); store.set('watch', null); store.set('seen', {}); store.set('testDay', '');
+  if (store.get('cap', null) === 20) store.set('cap', null);   /* the old default; the new one is 10 */
+  const b = bankGet(), taps = b.hist.filter(h => h.kind === 'adjust' && (h.why === 'Bonus from a grown-up' || h.why === 'Fixed by a grown-up'));
+  if (taps.length) {
+    const sum = taps.reduce((n, h) => n + h.amt, 0), take = Math.min(sum, b.bal);
+    b.hist = b.hist.filter(h => !taps.includes(h));
+    b.bal -= take; b.earned -= sum;
+    const why = `Took back ${sum} min tapped in with the bonus button (${taps.length} taps)`;
+    b.hist.unshift({ t: Date.now(), amt: -take, why, kind: 'fix' });
+    store.set('bank', b);
+    pushLog({ game: 'clock', bank: -take, why, kind: 'fix', snap: snap() });
+  }
+  pushLog({ game: 'clock', season: 2, snap: snap() });
+  store.set('s2intro', 1);
+  try { localStorage.setItem('jackunsent', '1'); } catch (e) {}   /* results-sync.js sends it when it loads */
+})();
 home();
 </script>
 <!-- auto-update -->
