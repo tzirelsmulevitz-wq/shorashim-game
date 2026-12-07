@@ -201,6 +201,145 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'showdown-on-snowball-hill', type: 'adventure', title: 'Showdown on Snowball Hill', topic: 'Sled race', emoji: '🛷',
+    start: 'start',
+    nodes: {
+      'start': {
+        paras: [
+          '*CRACK!* Jack’s old plastic sled split right down the middle, like a cracker snapping in half.',
+          '“Oh no. The Snowball Hill Race is in one hour!”',
+          'It was Sunday, the first big snow of winter. Jack, Yonatan, Sammy, and Eitan had waited all year for this race. The winners would get the Golden Snowflake trophy.',
+          'Yonatan read the race rules out loud.',
+          '*Rule 1: Every sled must be homemade. Rule 2: Stay between the blue flags. Red flags mark the Slush Pit, a giant puddle of icy mush. Rule 3: To turn, everyone leans the same way at the same time. Rule 4: First to ring the bell at the bottom wins!*',
+          '“Homemade?” said Sammy. “Then let’s build one. Fast!”'
+        ],
+        check: { q: 'Why did the boys need a new sled?',
+          a: ['Jack’s old sled split in half', 'The race needed a red sled', 'Eitan lost his sled in the snow'],
+          why: '*CRACK!* Jack’s old sled split right down the middle, and the race was in one hour.',
+          look: ['Jack’s old plastic sled split right down the middle'] },
+        choices: [ { text: 'Raid the garage for sled parts!', to: 'garage' } ]
+      },
+      'garage': {
+        paras: [
+          'The boys burst into Jack’s garage and started digging. Rakes. Old bikes. A broken lawn chair.',
+          '“Found something!” Eitan dragged out an old green kiddie pool shaped like a turtle. It was faded and dusty.',
+          '“Or we could use that!” said Sammy. It was the giant cardboard box that Jack’s new fridge came in. All four boys could fit inside.',
+          '“The box is bigger,” said Sammy.',
+          '“The pool is rounder,” said Yonatan.',
+          'Everyone looked at Jack.'
+        ],
+        check: { q: 'What shape was the old kiddie pool?',
+          a: ['A turtle', 'A whale', 'A fridge'],
+          why: 'Eitan found an old green kiddie pool shaped like a turtle.',
+          look: ['an old green kiddie pool shaped like a turtle'] },
+        choices: [
+          { text: 'Pick the giant box', to: 'box' },
+          { text: 'Pick the turtle pool', to: 'pool' }
+        ]
+      },
+      'box': {
+        paras: [
+          'They dragged the box to the top of the driveway and piled in. *Whoosh!* For three seconds, it was awesome.',
+          'Then the snow soaked into the cardboard. The box was *flimsy*. It got so thin and weak that it bent like a wet noodle.',
+          'The bottom turned soggy, like cereal left in milk too long. *RIIIIP!* Eitan dropped right through and plopped into the snow.',
+          'Eitan wiped his nose. “Okay,” he said. “Turtle time.”'
+        ],
+        check: { q: 'What does *flimsy* mean?',
+          a: ['Thin and weak', 'Super strong', 'Very fast'],
+          why: 'The next sentence explains it: the box got so thin and weak that it bent like a wet noodle.',
+          look: ['It got so thin and weak that it bent like a wet noodle.'] },
+        choices: [ { text: 'Run back for the turtle pool', to: 'pool' } ]
+      },
+      'pool': {
+        paras: [
+          'Jack tied a jump rope to the turtle’s head for a handle. Yonatan wrote a name on the side in fat black marker: *TURTLE ROCKET*.',
+          'They tested it on the little hill in Jack’s front yard. *Zip!* The pool shot across the snow and spun in circles, like a top.',
+          'Sammy flopped out, dizzy and grinning. “It’s fast,” he said. “Really, REALLY fast.”',
+          '“Then let’s go win a trophy,” said Jack.'
+        ],
+        check: { q: 'What did Jack use to make a handle?',
+          a: ['A jump rope', 'A rake', 'A shoelace'],
+          why: 'Jack tied a jump rope to the turtle’s head so they could hold on.',
+          look: ['Jack tied a jump rope to the turtle’s head for a handle.'] },
+        choices: [ { text: 'Carry the Turtle Rocket to Snowball Hill', to: 'hill' } ]
+      },
+      'hill': {
+        paras: [
+          'The top of Snowball Hill was packed with homemade sleds: laundry baskets, pizza boxes, even an old door.',
+          'Their biggest rivals were the Snowplows, four fourth graders with a sled made from a surfboard.',
+          'The boys squeezed into the Turtle Rocket. Coach Rivera raised his whistle. *TWEEEET!*',
+          'They shot down the hill. The Snowplows were right beside them!',
+          'Halfway down, a big pine tree split the path in two. On the left was a shiny path, smooth and *slick*, so slippery that it gleamed like glass. Red flags fluttered along it.',
+          'On the right was a bumpy path with blue flags. The Snowplows went right.',
+          '“Go left!” shouted Sammy. “It looks faster!”'
+        ],
+        check: { q: 'What was the Snowplows’ sled made from?',
+          a: ['A surfboard', 'A laundry basket', 'A pizza box'],
+          why: 'The Snowplows had a sled made from a surfboard. Cool!',
+          look: ['a sled made from a surfboard'] },
+        choices: [
+          { text: 'Zoom down the shiny path', to: 'slush' },
+          { text: 'Bounce down the bumpy path', to: 'bumps' }
+        ]
+      },
+      'slush': {
+        paras: [
+          '*ZOOOOM!* The shiny path was super fast. The Turtle Rocket flew past the pine tree, past the Snowplows, past everybody!',
+          '“We’re winning!” yelled Eitan.',
+          'Then Jack saw where the red flags ended: a giant puddle of gray, icy mush.',
+          '“The Slush Pit!” he cried.',
+          '*SPLOOSH!* The Turtle Rocket landed right in the middle. Freezing slush splashed over all four boys, from their hats to their boots.',
+          'Coach Rivera handed them towels and cups of hot cocoa. “Red flags,” he said with a wink. “Did anybody read the rules?”',
+          'Yonatan sipped his cocoa with chattering teeth. “I r-r-read them,” he said. “I just didn’t r-r-remember them.”'
+        ],
+        ending: { kind: 'oops', title: 'The Slushy Splash Ending', tip: 'Red flags mean the Slush Pit! Look back at the race rules Yonatan read.' }
+      },
+      'bumps': {
+        paras: [
+          '“Blue flags!” Jack called. “Good choice!”',
+          'The Turtle Rocket bounced down the bumpy path. *Bump! Bump! BUMP!* The boys popped up and down like popcorn in a pot.',
+          'They caught up to the Snowplows. Nose to nose. Then a tiny bit ahead!',
+          'Then Eitan screamed. “SNOWMAN!”',
+          'Right in the middle of the path stood a giant snowman, as tall as a refrigerator. The Turtle Rocket was zooming straight at its belly!',
+          '“We have to turn left!” shouted Jack. “NOW!”'
+        ],
+        check: { q: 'How did the boys bounce on the bumpy path?',
+          a: ['Like popcorn in a pot', 'Like a wet noodle', 'Like a spinning top'],
+          why: 'The boys popped up and down like popcorn in a pot. Bump! Bump! BUMP!',
+          look: ['The boys popped up and down like popcorn in a pot.'] },
+        choices: [
+          { text: 'Grab the rope and pull hard to the left', to: 'snowman' },
+          { text: 'All four lean left at the same time', to: 'finish' }
+        ]
+      },
+      'snowman': {
+        paras: [
+          'Jack yanked the rope hard. But a kiddie pool doesn’t turn like a bike. The Turtle Rocket went straight ahead.',
+          '*FLUMP!* They plowed right through the snowman’s belly. Snow flew everywhere like feathers in a pillow fight.',
+          'The Turtle Rocket spun around and slid backward down the rest of the hill. The Snowplows zoomed past and rang the bell. *DING!*',
+          'A second later, the Turtle Rocket bonked the pole. *Ding!* Second place!',
+          'Everyone burst out laughing. Sammy had the snowman’s carrot nose stuck in his hat, and Eitan had a big black button stuck to his coat.',
+          'The Snowplows ran over to help rebuild the snowman. “Rematch next snow day?” one of them asked.',
+          '“Deal,” said Jack.'
+        ],
+        ending: { kind: 'good', title: 'The Carrot-Nose Ending', tip: 'Second place is still great! To turn a sled, look back at Rule 3.' }
+      },
+      'finish': {
+        paras: [
+          'Jack remembered Rule 3. “Everybody lean LEFT!” he yelled.',
+          'All four boys leaned at the same time. The Turtle Rocket curved around the snowman like an ice skater, so close Sammy could have tickled its carrot nose.',
+          'The bell was straight ahead. The Snowplows were right beside them. Ten feet. Five feet.',
+          'Jack stretched out his arm. *DING!*',
+          '“TURTLE ROCKET WINS!” shouted Coach Rivera. The Snowplows cheered.',
+          'Coach Rivera flipped the pool over to write the date on it. Then he laughed. In faded marker, someone had written: *JACK, AGE 1.*',
+          'Jack’s face turned as pink as a strawberry. “It’s my old baby pool!”',
+          '“Well,” said Yonatan, holding up the trophy, “now it’s a champion pool.”'
+        ],
+        ending: { kind: 'super', title: 'The Golden Snowflake Ending', tip: 'You remembered the flag colors and the steering rule all by yourself. That’s champion reading!' }
+      }
+    }
+  },
+  {
     id: 'great-sufganiyah-relay', title: 'The Great Sufganiyah Relay', topic: 'Chanukah race', emoji: '🍩',
     paras: [
       '*SPLAT!* Elan’s jelly donut hit the gym floor, and red jelly squirted out like toothpaste from a stepped-on tube.',
