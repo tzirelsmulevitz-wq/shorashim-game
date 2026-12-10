@@ -201,6 +201,161 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'case-of-the-golden-glove', type: 'adventure', title: 'The Case of the Golden Glove', topic: 'Mystery', emoji: '🔍',
+    start: 'start',
+    nodes: {
+      'start': {
+        paras: [
+          'The trophy case was empty.',
+          'Jack pressed his nose against the glass. Yesterday the Golden Glove had sat right there, as shiny as a new penny. It was the trophy his baseball team had won on Sunday.',
+          '“Where did it GO?” gasped Eitan.',
+          'It was Monday morning. At ten o’clock, the whole school would sit in the auditorium for a special assembly. Coach Levi was going to hold up the Golden Glove for everyone to see.',
+          'Sammy checked the hall clock. “It’s 9:30. We have thirty minutes!”',
+          'Barry patted his backpack. “Good thing I brought my detective kit.”',
+          'Then Jack spotted something. A folded note was taped inside the empty case.'
+        ],
+        check: { q: 'What did Barry bring to school?',
+          a: ['His detective kit', 'A new baseball bat', 'The Golden Glove'],
+          why: 'Barry patted his backpack and said, “Good thing I brought my detective kit.”',
+          look: ['“Good thing I brought my detective kit.”'] },
+        choices: [
+          { text: 'Read the note right now', to: 'note' },
+          { text: 'Run and tell the principal', to: 'principal' }
+        ]
+      },
+      'principal': {
+        paras: [
+          'The boys zoomed into the office. “Mrs. Katz! The Golden Glove is GONE!”',
+          'Mrs. Katz looked up. Was she hiding a smile?',
+          '“Then you had better investigate, detectives,” she said. “Look carefully for clues! I will give a very long speech to buy you time.”',
+          '“How long?” asked Barry.',
+          'She held up a thick stack of paper. “Eleven pages about bus safety.”'
+        ],
+        check: { q: 'What will Mrs. Katz’s long speech be about?',
+          a: ['Bus safety', 'Baseball rules', 'How to find lost trophies'],
+          why: 'She held up a thick stack of paper with eleven pages about bus safety.',
+          look: ['“Eleven pages about bus safety.”'] },
+        choices: [ { text: 'Back to the case to read the note!', to: 'note' } ]
+      },
+      'note': {
+        paras: [
+          'Jack unfolded the note. Barry sprinkled it with powder from his kit to look for fingerprints. *ACHOO!* Sammy sneezed, and a white cloud puffed into the air like a tiny snowstorm.',
+          '“That’s baby powder,” Sammy coughed.',
+          '“It’s *detective* powder,” said Barry.',
+          'Jack read the note out loud.',
+          '*Up, up the seats climb, row after row. But nobody sits there on Monday, you know. Find your next clue under step three, down low.*',
+          '“Seats in rows that climb up like stairs,” said Eitan. “That could be the bleachers in the gym.”',
+          '“Or the auditorium,” said Sammy. “Those seats climb up, too.”',
+          '*Tick. Tick. Tick.* Which one?'
+        ],
+        check: { q: 'Why did Sammy sneeze?',
+          a: ['Barry’s powder puffed into the air', 'He had a bad cold', 'Jack tickled his nose with the note'],
+          why: 'Barry sprinkled powder on the note, and it made a white cloud right by Sammy’s nose.',
+          look: ['Sammy sneezed, and a white cloud puffed into the air like a tiny snowstorm.'] },
+        choices: [
+          { text: 'Race to the auditorium', to: 'auditorium' },
+          { text: 'Race to the gym', to: 'gym' }
+        ]
+      },
+      'auditorium': {
+        paras: [
+          'The boys burst into the auditorium. The seats climbed up in long rows. Mr. Ruben was putting a paper program on every single seat.',
+          '“Assembly in twenty minutes, boys! Every seat will be full today!”',
+          'Jack slapped his forehead. “The note said nobody sits there on Monday. But today IS Monday, and the whole school sits here!”',
+          'Sammy pointed to a back door. “The art room is a shortcut to the gym. Probably.”',
+          '“*Probably?*” said Barry.'
+        ],
+        check: { q: 'What was Mr. Ruben doing in the auditorium?',
+          a: ['Putting a program on every seat', 'Hanging up a basketball hoop', 'Polishing the Golden Glove'],
+          why: 'Mr. Ruben was putting a paper program on every single seat for the assembly.',
+          look: ['Mr. Ruben was putting a paper program on every single seat.'] },
+        choices: [
+          { text: 'Take Sammy’s shortcut through the art room', to: 'art' },
+          { text: 'Run the regular way to the gym', to: 'gym' }
+        ]
+      },
+      'art': {
+        paras: [
+          'The art room was dark. Jack felt around for the light switch. *Bonk!* Eitan bumped into a shelf.',
+          'A giant jar on the top shelf wobbled. It tipped. *WHOOSH!* A waterfall of gold glitter poured down on all four boys.',
+          'Barry sparkled like a disco ball. Sammy sneezed glitter. Eitan had glitter in his ears.',
+          'And the door at the back of the art room? It only led to a closet full of paint.',
+          'The lights flicked on. Mrs. Diaz, the art teacher, stared at them with her mouth wide open. “Boys! To the sink. NOW.”',
+          'By the time they scrubbed off, the assembly was over. But the hallway sparkled for a whole week.'
+        ],
+        ending: { kind: 'oops', title: 'The Sparkle Detectives', tip: 'A shortcut that is only “probably” a shortcut is risky. Stick to the plan!' }
+      },
+      'gym': {
+        paras: [
+          'The gym was empty and quiet. The bleachers climbed up the wall, row after row.',
+          '“Step three, down low,” Jack whispered. He crawled under the bleachers. It smelled like old sneakers.',
+          'There! Under the third step sat a shoebox. Jack lifted the lid.',
+          'It was not the trophy. It was another note.',
+          '*Great work, detectives! The Golden Glove is not with the bats and balls. It is waiting with the lost things: the lonely mittens, the forgotten hats, and the squashed lunchboxes.*',
+          '“A glove goes with baseballs,” said Barry. “Let’s check the equipment closet!”',
+          'Jack read the note again.'
+        ],
+        check: { q: 'Where did Jack find the shoebox?',
+          a: ['Under the third step of the bleachers', 'On top of the basketball hoop', 'In Barry’s backpack'],
+          why: 'The first note said to look under step three, and the shoebox was under the third step.',
+          look: ['Under the third step sat a shoebox.'] },
+        choices: [
+          { text: 'Open the equipment closet', to: 'closet' },
+          { text: 'Dig through the lost-and-found bin', to: 'lostfound' }
+        ]
+      },
+      'closet': {
+        paras: [
+          'Barry yanked open the equipment closet.',
+          '*Rumble... BOING! BOING! BOING!* A hundred red rubber balls bounced out like popcorn jumping out of a pan. They bounced off the walls. They bounced off Sammy’s head. They buried Eitan up to his chin.',
+          '“No glove in here!” Barry called from somewhere under the pile.',
+          'Jack read the note one more time. “It says *not* with the bats and balls! It’s with the lost things. The lost-and-found bin!”',
+          'But first, they had to put back every single ball.'
+        ],
+        check: { q: 'What came bouncing out of the closet?',
+          a: ['A hundred red rubber balls', 'Baseball bats and helmets', 'The Golden Glove'],
+          why: 'When Barry opened the closet, a hundred red rubber balls bounced out like popcorn.',
+          look: ['A hundred red rubber balls bounced out like popcorn jumping out of a pan.'] },
+        choices: [ { text: 'Clean up fast, then dash to the lost-and-found', to: 'late' } ]
+      },
+      'late': {
+        paras: [
+          'The clock said 10:12 when they finally reached the lost-and-found bin. Jack dug past three purple mittens. There it was! The Golden Glove, wearing a fuzzy winter hat.',
+          'The boys raced to the auditorium and peeked inside. Mrs. Katz was still talking. “And on page ten, we will learn all about seatbelts.”',
+          'Kids in the front row were snoring.',
+          'Jack ran up and handed Coach Levi the trophy. The whole school cheered. Mostly because the speech was finally over.'
+        ],
+        ending: { kind: 'good', title: 'Saved by the Bus Safety Speech', tip: 'Read clues twice! The note told you where the glove was NOT.' }
+      },
+      'lostfound': {
+        paras: [
+          'The lost-and-found bin was a mountain of stuff. A squashed lunchbox. Three purple mittens. One sock that smelled like tuna.',
+          '“Ew,” said Sammy, holding his nose.',
+          'Jack dug deeper. His fingers touched something hard and cold. He pulled it out.',
+          'The Golden Glove! Someone had put a fuzzy winter hat on top of it, like it was dressed for the snow.',
+          '“It’s 9:57!” Eitan shouted. “Three minutes!”',
+          'The boys ran down the hall faster than they had ever run around the bases. Their sneakers squeaked. Their hearts pounded.'
+        ],
+        check: { q: 'What was on top of the Golden Glove?',
+          a: ['A fuzzy winter hat', 'A smelly tuna sock', 'A purple mitten'],
+          why: 'Someone had put a fuzzy winter hat on top of the trophy, like it was dressed for the snow.',
+          look: ['Someone had put a fuzzy winter hat on top of it, like it was dressed for the snow.'] },
+        choices: [ { text: 'Burst into the assembly!', to: 'super' } ]
+      },
+      'super': {
+        paras: [
+          'The boys skidded into the auditorium just as the clock struck ten.',
+          'Jack held up the Golden Glove. “We found it!”',
+          'Coach Levi walked onto the stage, grinning. “I knew you would,” he said. “I hid it myself!”',
+          '“A great team needs great detectives,” said Coach Levi. “And look at the trophy now.”',
+          'He turned it around. On the front, in fresh shiny letters, were the names of every player on the team. Right at the top: *JACK. EITAN. BARRY. SAMMY.*',
+          'Mrs. Katz winked and tucked a thick stack of paper under her arm. “I guess I won’t need my bus safety speech after all.”'
+        ],
+        ending: { kind: 'super', title: 'Champion Detectives', tip: 'You read every clue carefully and beat the clock. Case closed!' }
+      }
+    }
+  },
+  {
     id: 'ten-minute-treasure-race', title: 'The Ten-Minute Treasure Race', topic: 'Riddle hunt', emoji: '⏱️',
     paras: [
       '“You have exactly ten minutes,” Nana said. She twisted the kitchen timer. *Tick. Tick. Tick.*',
