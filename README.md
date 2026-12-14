@@ -42,7 +42,14 @@ Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/chumash/
 
 ## Vocabulary
 
-Jack's Quiz Friday words (list #5: astronomer, contrast, despair, flee, constellation, observe, prairie, space, spirit, value). **Study the Words**, **Word Quiz** (pick the meaning, then write the word), **Same or Opposite** (synonyms and antonyms, like the Monday homework) and **Mini-Stories** (pick the word that fits a short story about Jack and his friends). For a new list, change `WORDS`, `SAME`, `OPP` and `MINI` at the top of the script in `vocab/index.html` (the right answer is first in `SAME`) and the `5` in the best-score keys (`quiz5`, `same5`, `mini5`).
+Jack's Quiz Friday words. The newest list opens first, and the **Word list** buttons switch to older ones.
+
+- **List #6** (Dec 14): layer, sacred, revolve around, universe, condemn, orbit, pardon, telescope, contribution, astronaut. Made from the packet "A Journey Through the Universe" (its word bank misprints orbit as "obit").
+- **List #5**: astronomer, contrast, despair, flee, constellation, observe, prairie, space, spirit, value.
+
+Modes: **Study the Words**, **Word Quiz** (pick the meaning, then write the word), **Same or Opposite** (synonyms and antonyms, like the packet's synonym page), **Mini-Stories** (pick the word that fits a short story about Jack and his friends), and for #6 also **Context Clue Detective** (read the sentence, pick the meaning) and **Pardon or Condemn?** (forgive or punish, the two words he mixed up). On the #6 synonym page Jack circled "ordinary" for sacred and "punish" for pardon, so those items (`always: true`) come up in every Same or Opposite round, and a wrong pick of them shows a warning (`trap`).
+
+For a new list, add `WORDS7`, `SAME7`, `OPP7`, `MINI7` (and optionally `CLUE7`, `PC7`) to the script in `vocab/index.html`, add an entry to `LISTS`, set `CURRENT` to 7, and change the 6 in the "New words" badge script in `index.html`. The right answer is first in `SAME` and `CLUE`. Every answer and round is logged with `list`; rounds from before lists were numbered count as list 5. Best scores are saved per list (`quiz6`, `same6`, ...), and the high-score list on each result screen shows only that list's rounds.
 
 Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/vocab/
 

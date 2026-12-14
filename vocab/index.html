@@ -50,6 +50,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-o
 .hero { text-align: center; padding: 6px 0 4px; }
 .hero .word { font-size: 56px; font-weight: 800; line-height: 1; color: var(--vocab-a); }
 .hero p { color: var(--muted); margin: 8px 0 0; }
+.lists { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 12px; color: var(--muted); font-weight: 700; }
+.listbtn { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--line); background: var(--btn); font-weight: 800; cursor: pointer; }
+.listbtn.on { background: var(--vocab-a); color: #fff; border-color: var(--vocab-a); }
+.opts.two { grid-template-columns: 1fr 1fr; }
+.opts.two .opt { text-align: center; font-size: 22px; min-height: 76px; }
+.sheet .clue b { color: var(--vocab-a); }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
 .mode { background: var(--sand); border: 2px solid var(--line); border-radius: 22px; padding: 18px 14px; text-align: center; cursor: pointer; box-shadow: var(--shadow); display: grid; gap: 6px; justify-items: center; }
 .mode .ico { font-size: 38px; line-height: 1; }
@@ -124,14 +130,18 @@ const store = { get(k, d) { try { const v = localStorage.getItem('jackvocab:' + 
                 set(k, v) { try { localStorage.setItem('jackvocab:' + k, JSON.stringify(v)); } catch (e) {} } };
 
 /* Results log: one list shared by all the games on this site (same browser). Never throws. */
-function logAnswer(rec) { try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t: Date.now() }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} }
+function logAnswer(rec) { try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t: Date.now(), list: LIST }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} }
 
 /* After a round ends, send the results log to the jack-progress repo (results-sync.js keeps
    retrying until it gets through, and shows a small notice while results are waiting). */
 function sendLog() { if (window.JackSync) JackSync.send(); }
 
-/* The words from Jack's Friday vocabulary sheet (Quiz Friday, #5). m = the sheet's meaning; note = the short way the other worksheets use it. */
-const WORDS = [
+/* ---------- WORD LISTS ----------
+   One entry in LISTS for each Quiz Friday list. The newest (CURRENT) opens first; older lists stay playable.
+   m = the sheet's meaning; note = the short way the other worksheets use it. */
+
+/* List #5 */
+const WORDS5 = [
   { w: 'astronomer', m: 'a scientist who studies stars, planets, and other objects in space', note: 'Astronomer = space scientist' },
   { w: 'contrast', m: 'when an artist uses very different or opposite elements of art', note: 'Contrast = how two things are different (bright stars, dark sky)' },
   { w: 'despair', m: 'to lose hope or feel hopeless', note: 'Despair = hopelessness. Opposite: hope' },
@@ -143,10 +153,9 @@ const WORDS = [
   { w: 'spirit', m: 'the force within someone that is believed to give the body life, energy, and power', note: 'Spirit = courage and energy' },
   { w: 'value', m: 'an element of art: how light or dark a color appears to a viewer', note: 'Value also means importance or worth' }
 ];
-const meaning = w => WORDS.find(x => x.w === w);
 
 /* Same or Opposite: like the synonym and antonym homework, with new practice items. The right answer is first. */
-const SAME = [
+const SAME5 = [
   { cue: 'observe', a: ['watch carefully', 'run away', 'forget'] },
   { cue: 'flee', a: ['escape', 'stay', 'sleep'] },
   { cue: 'despair', a: ['hopelessness', 'joy', 'silliness'] },
@@ -157,13 +166,13 @@ const SAME = [
   { cue: 'constellation', a: ['star pattern', 'rain cloud', 'moon crater'] },
   { cue: 'contrast', a: ['difference', 'glue', 'music'] }
 ];
-const OPP = [
+const OPP5 = [
   { cue: 'hope', a: 'despair' }, { cue: 'stay', a: 'flee' }, { cue: 'ignore', a: 'observe' },
   { cue: 'unimportant', a: 'value' }, { cue: 'sameness', a: 'contrast' }, { cue: 'fear', a: 'spirit' }
 ];
 
 /* Mini-Stories: pick the word that fits the blank. */
-const MINI = [
+const MINI5 = [
   { a: 'constellation', t: 'On a clear night, Jack and Eitan spotted seven bright stars that made the shape of a giant spoon. “Look, a ____!” said Eitan.', h: 'A constellation is a group of stars that makes a shape.' },
   { a: 'astronomer', t: 'Dr. Levi spends every night at a giant telescope, studying planets and faraway stars. Dr. Levi is an ____.', h: 'An astronomer is a scientist who studies space.' },
   { a: 'flee', t: 'The sprinkler suddenly sprayed the whole yard. Sammy and Ben had to ____ from the icy water as fast as they could!', h: 'Flee means run away from danger.' },
@@ -179,15 +188,109 @@ const MINI = [
   { a: 'contrast', t: 'One apple was big and red. The other was tiny and green. Sammy loved to ____ them and spot every difference.', h: 'To contrast is to notice how things are different.' }
 ];
 
+/* List #6 (Quiz Friday #6, "A Journey Through the Universe"). The sheet's word bank misprints orbit as "obit". */
+const WORDS6 = [
+  { w: 'layer', m: 'a part or section of something that lies over or under another part', note: 'Layer = level (like the layers of a cake, or of the Earth)' },
+  { w: 'sacred', m: 'highly valued and important; deserving great respect', note: 'Sacred = holy. Ordinary is the OPPOSITE.' },
+  { w: 'revolve around', m: 'to move in a curved path around a center point', note: 'Revolve around = circle around (the Earth revolves around the Sun)' },
+  { w: 'universe', m: 'everywhere and everything on Earth, in the air, and in space, including all the stars and other planets', note: 'Universe = all of space and everything in it' },
+  { w: 'condemn', m: 'to give someone a severe punishment', note: 'Condemn = punish or criticize. Opposite: pardon' },
+  { w: 'orbit', m: 'the curved path of an object as it travels repeatedly around a star, planet, or moon; to travel repeatedly around a star, planet, or moon in a curved path', note: 'Orbit = the path around a planet or star' },
+  { w: 'pardon', m: 'to free someone from punishment for a crime; to forgive', note: 'Pardon = forgive. Punish is the OPPOSITE.' },
+  { w: 'telescope', m: 'a device or tool used to observe distant objects', note: 'Telescope = a tool to see faraway things' },
+  { w: 'contribution', m: 'an action, invention, or idea a person adds to a mission or body of knowledge', note: 'Contribution = something you add to help' },
+  { w: 'astronaut', m: 'a person who travels in a spacecraft into outer space', note: 'Astronaut = a person who travels into space' }
+];
+/* Same or Opposite. The right answer is first. always: in every round (the ones Jack missed on the synonym page). trap: extra help when he picks that wrong answer. */
+const SAME6 = [
+  { cue: 'layer', a: ['level', 'hole', 'corner'] },
+  { cue: 'sacred', a: ['holy', 'ordinary', 'silly'], always: true, trap: { ordinary: 'Careful! Ordinary is the OPPOSITE of sacred.' } },
+  { cue: 'revolve around', a: ['circle', 'stop', 'disappear'] },
+  { cue: 'universe', a: ['space', 'classroom', 'backyard'] },
+  { cue: 'condemn', a: ['criticize', 'forgive', 'praise'], always: true, trap: { forgive: 'Careful! Forgive is what PARDON means. Condemn is the opposite.', praise: 'Praise means saying something good. Condemn is the opposite.' } },
+  { cue: 'orbit', a: ['path', 'jump', 'pause'] },
+  { cue: 'pardon', a: ['forgive', 'punish', 'blame'], always: true, trap: { punish: 'Careful! Punish is the OPPOSITE of pardon. Punish is what CONDEMN means.', blame: 'Blame is close to condemn, not pardon.' } },
+  { cue: 'telescope', a: ['a tool for seeing far away', 'a tool for hearing', 'a tool for cooking'] },
+  { cue: 'contribution', a: ['something you add to help', 'a punishment', 'a mistake'] },
+  { cue: 'astronaut', a: ['space traveler', 'farmer', 'baker'] }
+];
+const OPP6 = [
+  { cue: 'ordinary', a: 'sacred', always: true }, { cue: 'punish', a: 'pardon', always: true }, { cue: 'forgive', a: 'condemn' },
+  { cue: 'praise', a: 'condemn' }, { cue: 'stand still', a: 'revolve around' }, { cue: 'blame', a: 'pardon' }
+];
+const MINI6 = [
+  { a: 'orbit', t: 'The space station zooms around Earth again and again on the same curved path. That path is called its ____.', h: 'An orbit is the curved path around a planet, star, or moon.' },
+  { a: 'orbit', t: 'Jack spun a ball on a string around and around his head, like a moon going around a planet. “It’s in ____!” laughed Ben.', h: 'Orbit means traveling around and around in a curved path.' },
+  { a: 'contribution', t: 'Ben drew the rocket for the class space poster. Everyone cheered for his great ____ to the project.', h: 'A contribution is something you add to help.' },
+  { a: 'contribution', t: 'Jack’s idea to build a model of the planets was his ____ to the science fair.', h: 'A contribution is an idea or action you add to help.' },
+  { a: 'pardon', t: 'Sammy spilled grape juice on Jack’s new space book. He said sorry right away, so Jack decided to ____ him.', h: 'Pardon means forgive.' },
+  { a: 'pardon', t: 'The king smiled at the prisoner. “You told the truth, so I will ____ you. You are free to go!”', h: 'Pardon means to free someone from punishment.' },
+  { a: 'condemn', t: 'In the old story, the mean king wanted to ____ the brave hero and lock him in the tower forever.', h: 'Condemn means to give someone a severe punishment.' },
+  { a: 'condemn', t: 'Barry’s baseball broke the window. The grumpy neighbor wanted to ____ him with a huge punishment, until Barry explained it was an accident.', h: 'Condemn means to give a severe punishment.' },
+  { a: 'telescope', t: 'Yonatan looked through a long tube with special lenses and saw the craters on the Moon! He was using a ____.', h: 'A telescope is a tool for seeing faraway things.' },
+  { a: 'astronaut', t: 'Eitan put on a big white space suit and a helmet and climbed into the rocket. He wants to be an ____ when he grows up.', h: 'An astronaut is a person who travels into space.' },
+  { a: 'universe', t: 'Every star, every planet, and everything in space, all of it together, is called the ____.', h: 'The universe is everything, everywhere, including all of space.' },
+  { a: 'layer', t: 'Elan’s Chanukah cake had chocolate on the bottom, cream in the middle, and sprinkles on top. Each part was a ____.', h: 'A layer is a part that lies over or under another part.' },
+  { a: 'layer', t: 'When it’s freezing outside, Jack wears a shirt, then a sweater, then a big coat: one ____ on top of another!', h: 'A layer is one part on top of or under another.' },
+  { a: 'revolve around', t: 'It takes the Earth one whole year to ____ the Sun.', h: 'Revolve around means move in a circle around something.' },
+  { a: 'sacred', t: 'Abba lifts the Sefer Torah very carefully, because it is holy and deserves great respect. It is ____.', h: 'Sacred means holy and deserving great respect.' },
+  { a: 'sacred', t: 'The Kosel is a very special, holy place. People pray there quietly because it is ____.', h: 'Sacred means holy. The opposite is ordinary.' }
+];
+/* Context Clue Detective: the word in a sentence; the right meaning is first. */
+const CLUE6 = [
+  { w: 'astronaut', s: 'The <b>astronaut</b> wore a special suit before traveling into space.', a: ['a person who travels into space', 'a person who fixes cars', 'a person who teaches a class'] },
+  { w: 'orbit', s: 'The Moon moves around Earth along a path called an <b>orbit</b>.', a: ['a curved path around a planet or star', 'a big hole in the ground', 'a fast jump'] },
+  { w: 'telescope', s: 'The students used a <b>telescope</b> to see the faraway stars more clearly.', a: ['a tool to see faraway things', 'a tool to hear quiet sounds', 'a kind of space food'] },
+  { w: 'contribution', s: 'The teacher asked each student to make a <b>contribution</b> by sharing an idea.', a: ['something you add to help', 'a punishment', 'a mistake'] },
+  { w: 'pardon', s: 'The class chose to <b>pardon</b> their friend after he apologized for the mistake.', a: ['forgive', 'punish', 'blame'], trap: { punish: 'Careful! Punish is the OPPOSITE of pardon.' } },
+  { w: 'condemn', s: 'The judge decided to <b>condemn</b> the thief and give him a very long punishment.', a: ['give a severe punishment', 'forgive', 'give a prize'], trap: { forgive: 'Careful! Forgive is what PARDON means.' } },
+  { w: 'sacred', s: 'Everyone speaks softly in the shul because it is a <b>sacred</b> place.', a: ['holy and deserving respect', 'ordinary', 'silly'], trap: { ordinary: 'Careful! Ordinary is the OPPOSITE of sacred.' } },
+  { w: 'layer', s: 'Jack peeled the onion one <b>layer</b> at a time.', a: ['one level or section', 'a seed', 'a hole'] },
+  { w: 'universe', s: 'There are more stars in the <b>universe</b> than grains of sand on a beach.', a: ['everything in space and on Earth', 'one small town', 'a classroom'] },
+  { w: 'revolve around', s: 'All eight planets <b>revolve around</b> the Sun, going around and around.', a: ['move in a circle around', 'stop next to', 'hide behind'] }
+];
+/* Pardon or Condemn? (the two words Jack mixed up). a = the right one; h = why. */
+const PH = 'Pardon = forgive and let someone off from punishment.', CH = 'Condemn = give a severe punishment, or say something was very wrong.';
+const PC6 = [
+  { a: 'pardon', t: 'The king says: “You are forgiven. You may go free!”', h: PH },
+  { a: 'condemn', t: 'The judge says: “You did something very bad. Your punishment is ten years in jail.”', h: CH },
+  { a: 'pardon', t: 'Sammy broke Jack’s pencil by accident and said sorry. Jack says, “It’s okay, I forgive you.”', h: PH },
+  { a: 'condemn', t: 'The angry crowd shouted that the villain deserved a terrible punishment.', h: CH },
+  { a: 'pardon', t: 'The president lets a prisoner go free and takes away his punishment.', h: PH },
+  { a: 'condemn', t: 'Everyone in the class said the bully’s mean words were very, very wrong.', h: CH },
+  { a: 'pardon', t: 'Barry forgot to give back Ben’s ball. Ben said, “No problem, I’m not mad at you.”', h: PH },
+  { a: 'condemn', t: 'In the story, the evil queen gave the hero the worst punishment she could think of.', h: CH },
+  { a: 'pardon', t: 'The class was noisy, but Morah said, “I’ll let it go this time. No punishment today.”', h: PH },
+  { a: 'condemn', t: 'The coach said cheating is terrible, and the cheater has to sit out every game this year.', h: CH },
+  { a: 'pardon', t: 'Yonatan’s little brother scribbled on his drawing. Yonatan hugged him and said, “I forgive you.”', h: PH },
+  { a: 'condemn', t: 'The town leaders said the man who started the fire must get a severe punishment.', h: CH }
+];
+
+const CURRENT = 6;
+const LISTS = {
+  6: { hero: 'orbit', words: WORDS6, same: SAME6, opp: OPP6, mini: MINI6, clue: CLUE6, pc: PC6 },
+  5: { hero: 'observe', words: WORDS5, same: SAME5, opp: OPP5, mini: MINI5 }
+};
+/* Which list is open. The pick is saved per CURRENT, so a new list always opens first. */
+let LIST = store.get('pick' + CURRENT, CURRENT); if (!LISTS[LIST]) LIST = CURRENT;
+let WORDS, SAME, OPP, MINI, CLUE, PC;
+function useList(n) {
+  const L = LISTS[n]; LIST = +n;
+  WORDS = L.words; SAME = L.same; OPP = L.opp; MINI = L.mini; CLUE = L.clue || []; PC = L.pc || [];
+  store.set('pick' + CURRENT, LIST);
+}
+const meaning = w => WORDS.find(x => x.w === w);
+const TITLE = { same: 'Same or Opposite', mini: 'Mini-Stories', clue: 'Context Clue Detective', pc: 'Pardon or Condemn?' };
+
 /* High scores: each finished round is logged once in the shared log and ranked against the others of its kind. */
 function logRound(rec) {
   const t = Date.now();
-  try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t, round: true }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {}
+  try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t, round: true, list: LIST }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {}
   return t;
 }
 function rankHTML(game, mode, low, t) {
   let a = []; try { a = JSON.parse(localStorage.getItem('jacklog') || '[]'); } catch (e) {}
-  const rows = a.filter(e => e.round && e.game === game && e.mode === mode)
+  const rows = a.filter(e => e.round && e.game === game && e.mode === mode && (e.list || 5) === LIST)
     .sort((x, y) => (low ? x.score - y.score : y.score - x.score) || x.t - y.t);
   const pos = rows.findIndex(r => r.t === t) + 1;
   return `<div class="rank"><h3>High scores${pos ? ' · your rank #' + pos : ''}</h3>${rows.slice(0, 10).map((r, i) => `<div class="hsrow${r.t === t ? ' me' : ''}"><span>#${i + 1}</span><span>${r.label}</span><span>${new Date(r.t).toLocaleDateString()}</span></div>`).join('')}</div>`;
@@ -197,20 +300,29 @@ function rankHTML(game, mode, low, t) {
 let Q = null;
 function home() {
   Q = null; M = null;
-  const bq = store.get('quiz5', null), bs = store.get('same5', null), bm = store.get('mini5', null);
+  const L = LISTS[LIST];
+  const best = m => { const b = store.get(m + LIST, null); return b != null ? 'Best: ' + b + ' / 10' : ''; };
+  const tile = (id, ico, name, sub, m) => `<button class="mode" id="${id}"><div class="ico">${ico}</div><b>${name}</b><span>${sub}</span>${m ? `<span class="best">${best(m)}</span>` : ''}</button>`;
+  const nums = Object.keys(LISTS).map(Number).sort((a, b) => b - a);
   app.innerHTML = `
     <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a></div>
-    <div class="hero"><div class="word">observe</div><p>Quiz Friday words (#5). Learn them, then play!</p></div>
+    <div class="hero"><div class="word">${L.hero}</div><p>Quiz Friday words (#${LIST}). Learn them, then play!</p></div>
+    <div class="lists">Word list: ${nums.map(n => `<button class="listbtn${n === LIST ? ' on' : ''}" data-n="${n}">#${n}${n === CURRENT ? ' 🆕' : ''}</button>`).join('')}</div>
     <div class="modes">
-      <button class="mode" id="mStudy"><div class="ico">📚</div><b>Study the Words</b><span>All 10 words and what they mean</span></button>
-      <button class="mode" id="mQuiz"><div class="ico">⭐</div><b>Word Quiz</b><span>10 questions, earn 3 stars</span><span class="best">${bq != null ? 'Best: ' + bq + ' / 10' : ''}</span></button>
-      <button class="mode" id="mSame"><div class="ico">🔁</div><b>Same or Opposite</b><span>Synonyms and antonyms</span><span class="best">${bs != null ? 'Best: ' + bs + ' / 10' : ''}</span></button>
-      <button class="mode" id="mMini"><div class="ico">🚀</div><b>Mini-Stories</b><span>Which word fits the story?</span><span class="best">${bm != null ? 'Best: ' + bm + ' / 10' : ''}</span></button>
+      ${tile('mStudy', '📚', 'Study the Words', 'All ' + WORDS.length + ' words and what they mean')}
+      ${tile('mQuiz', '⭐', 'Word Quiz', '10 questions, earn 3 stars', 'quiz')}
+      ${tile('mSame', '🔁', 'Same or Opposite', 'Synonyms and antonyms', 'same')}
+      ${tile('mMini', '🚀', 'Mini-Stories', 'Which word fits the story?', 'mini')}
+      ${CLUE.length ? tile('mClue', '🔍', 'Context Clue Detective', 'Use the clues to find the meaning', 'clue') : ''}
+      ${PC.length ? tile('mPc', '⚖️', 'Pardon or Condemn?', 'Forgive or punish? You decide!', 'pc') : ''}
     </div>`;
+  document.querySelectorAll('.listbtn').forEach(b => b.onclick = () => { useList(+b.dataset.n); home(); });
   $('mStudy').onclick = study;
   $('mQuiz').onclick = startQuiz;
   $('mSame').onclick = () => startMC('same');
   $('mMini').onclick = () => startMC('mini');
+  if ($('mClue')) $('mClue').onclick = () => startMC('clue');
+  if ($('mPc')) $('mPc').onclick = () => startMC('pc');
 }
 
 /* ---------- STUDY ---------- */
@@ -316,9 +428,9 @@ function redraw() {
 function finish() {
   sendLog();
   const stars = Q.right >= 10 ? 3 : Q.right >= 8 ? 2 : Q.right >= 5 ? 1 : 0, total = Q.qs.length;
-  const best = store.get('quiz5', null), isBest = best == null || Q.right > best;
-  if (isBest) store.set('quiz5', Q.right);
-  const rt = logRound({ game: 'vocab', mode: 'quiz', score: Q.right, total: Q.qs.length, label: `${Q.right} / ${Q.qs.length}` });
+  const best = store.get('quiz' + LIST, null), isBest = best == null || Q.right > best;
+  if (isBest) store.set('quiz' + LIST, Q.right);
+  const rt = logRound({ game: 'vocab', mode: 'quiz', score: Q.right, total: Q.qs.length, label: `${Q.right} / ${Q.qs.length} (#${LIST})` });
   const uniq = [...new Set(Q.missed)];
   app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>Word Quiz</h1></div>
     <div class="result">
@@ -342,29 +454,36 @@ let M = null;
 const others = (w, n) => shuffle(WORDS.map(x => x.w).filter(x => x !== w)).slice(0, n);
 function startMC(mode) {
   let qs;
+  const byAlways = (x, y) => (y.always ? 1 : 0) - (x.always ? 1 : 0);
   if (mode === 'same') {
-    const items = shuffle([
-      ...SAME.map(x => ({ item: x.cue, word: x.cue, kind: 'synonym', ask: 'Which means the <b>SAME</b> as', big: x.cue, right: x.a[0], opts: shuffle(x.a), why: `${x.cue} = ${x.a[0]}` })),
-      ...OPP.map(x => ({ item: x.cue, word: x.a, kind: 'antonym', ask: 'Which vocabulary word is the <b>OPPOSITE</b> of', big: x.cue, right: x.a, opts: shuffle([x.a, ...others(x.a, 3)]), why: `${x.a} is the opposite of ${x.cue}. ${meaning(x.a).note}` }))
-    ]);
-    qs = [...items.filter(q => q.kind === 'synonym').slice(0, 5), ...items.filter(q => q.kind === 'antonym').slice(0, 5)];
-    qs = shuffle(qs);
+    const syn = shuffle(SAME).sort(byAlways).slice(0, 5).map(x => ({ item: x.cue, word: x.cue, kind: 'synonym', ask: 'Which means the <b>SAME</b> as', big: x.cue, right: x.a[0], opts: shuffle(x.a), why: `${x.cue} = ${x.a[0]}`, trap: x.trap }));
+    const ant = shuffle(OPP).sort(byAlways).slice(0, 5).map(x => ({ item: x.cue, word: x.a, kind: 'antonym', ask: 'Which vocabulary word is the <b>OPPOSITE</b> of', big: x.cue, right: x.a, opts: shuffle([x.a, ...others(x.a, 3)]), why: `${x.a} is the opposite of ${x.cue}. ${meaning(x.a).note}` }));
+    qs = shuffle([...syn, ...ant]);
+  } else if (mode === 'clue') {
+    qs = shuffle(CLUE).slice(0, 10).map(x => ({ item: x.w, word: x.w, kind: 'context clue', clue: x.s, ask: `What does <b>${x.w}</b> mean?`, right: x.a[0], opts: shuffle(x.a), why: meaning(x.w).note, trap: x.trap }));
+  } else if (mode === 'pc') {
+    qs = shuffle(PC).slice(0, 10).map(x => ({ item: x.a, word: x.a, kind: 'pardon or condemn', pc: x.t, right: x.a, opts: ['pardon', 'condemn'], why: x.h }));
   } else {
     qs = shuffle(MINI).slice(0, 10).map(x => ({ item: x.a, word: x.a, kind: 'mini-story', story: x.t, right: x.a, opts: shuffle([x.a, ...others(x.a, 3)]), why: x.h }));
   }
   M = { mode, qs, i: 0, right: 0, missed: [], marks: [], done: false };
   showMC();
 }
+const optLabel = o => o === 'pardon' && M.mode === 'pc' ? '🤝 Pardon' : o === 'condemn' && M.mode === 'pc' ? '⚖️ Condemn' : o;
 function showMC() {
-  const q = M.qs[M.i], title = M.mode === 'same' ? 'Same or Opposite' : 'Mini-Stories';
-  const top = q.story
+  const q = M.qs[M.i], title = TITLE[M.mode];
+  const top = q.pc
+    ? `<div class="ask">Pardon (forgive) or condemn (punish)?</div><div class="meaning story">${q.pc}</div>`
+    : q.clue
+    ? `<div class="ask">🔍 Look for clues</div><div class="meaning story clue">${q.clue}</div><div class="ask" style="margin-top:12px">${q.ask}</div>`
+    : q.story
     ? `<div class="ask">Which word fits?</div><div class="meaning story">${q.story.replace('____', '<span class="blank" id="blank">______</span>')}</div>`
     : `<div class="ask">${q.ask}</div><div class="word">${q.big}</div>`;
   app.innerHTML = `
     <div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${title}</h1><span class="pill">${M.i + 1} of ${M.qs.length}</span></div>
     <div class="dots">${M.qs.map((_, n) => `<span class="dot ${M.marks[n] === true ? 'g' : M.marks[n] === false ? 'b' : ''}"></span>`).join('')}</div>
     <div class="sheet" id="sheet" style="margin-top:14px">${top}<div class="gloss" id="gloss"></div></div>
-    <div class="opts" id="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
+    <div class="opts${q.pc ? ' two' : ''}" id="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}">${optLabel(o)}</button>`).join('')}</div>
     <div class="actions" id="nextRow" hidden><button class="btnbig" id="mcNext">${M.i + 1 < M.qs.length ? 'Next ›' : 'See my stars ›'}</button></div>`;
   $('quit').onclick = () => { M = null; home(); };
   document.querySelectorAll('#opts .opt').forEach(b => b.onclick = () => pickMC(+b.dataset.k));
@@ -372,27 +491,28 @@ function showMC() {
 }
 function pickMC(k) {
   if (!M || M.done) return;
-  const q = M.qs[M.i], ok = q.opts[k] === q.right;
+  const q = M.qs[M.i], ok = q.opts[k] === q.right, trap = !ok && q.trap && q.trap[q.opts[k]];
   M.done = true; M.marks[M.i] = ok;
   logAnswer({ game: 'vocab', mode: M.mode, item: q.item, kind: q.kind, ok });
   if (ok) M.right++; else M.missed.push(q.word);
   document.querySelectorAll('#opts .opt').forEach((b, n) => { b.disabled = true; if (q.opts[n] === q.right) b.classList.add('right'); else if (n === k) b.classList.add('wrong'); });
   $('sheet').className = 'sheet ' + (ok ? 'ok' : 'no');
   if ($('blank')) $('blank').textContent = q.right;
-  $('gloss').innerHTML = (ok ? '✅ ' : 'The answer is <b>' + q.right + '</b>. ') + q.why;
+  $('gloss').innerHTML = (ok ? '✅ ' : (trap ? '⚠️ ' + trap + ' ' : '') + 'The answer is <b>' + q.right + '</b>. ') + q.why;
   $('nextRow').hidden = false;
 }
+
 function nextMC() {
   if (!M || !M.done) return;
   M.done = false; M.i++;
   if (M.i < M.qs.length) return showMC();
   sendLog();
-  const total = M.qs.length, stars = M.right >= 10 ? 3 : M.right >= 8 ? 2 : M.right >= 5 ? 1 : 0, key = M.mode + '5';
+  const total = M.qs.length, stars = M.right >= 10 ? 3 : M.right >= 8 ? 2 : M.right >= 5 ? 1 : 0, key = M.mode + LIST;
   const best = store.get(key, null), isBest = best == null || M.right > best;
   if (isBest) store.set(key, M.right);
-  const rt = logRound({ game: 'vocab', mode: M.mode, score: M.right, total, label: `${M.right} / ${total}` });
+  const rt = logRound({ game: 'vocab', mode: M.mode, score: M.right, total, label: `${M.right} / ${total} (#${LIST})` });
   const uniq = [...new Set(M.missed)].map(meaning), mode = M.mode;
-  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${mode === 'same' ? 'Same or Opposite' : 'Mini-Stories'}</h1></div>
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${TITLE[mode]}</h1></div>
     <div class="result">
       <div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('')}</div>
       <div class="big">${M.right} / ${total}</div>
@@ -411,7 +531,7 @@ function nextMC() {
 /* keyboard: 1–4 pick an answer, Enter goes to the next question */
 document.addEventListener('keydown', e => {
   if (M && $('sheet')) {
-    if (!M.done && /^[1-4]$/.test(e.key)) { e.preventDefault(); pickMC(+e.key - 1); }
+    if (!M.done && /^[1-4]$/.test(e.key) && +e.key <= M.qs[M.i].opts.length) { e.preventDefault(); pickMC(+e.key - 1); }
     else if (M.done && e.key === 'Enter') { e.preventDefault(); nextMC(); }
     return;
   }
@@ -419,6 +539,7 @@ document.addEventListener('keydown', e => {
   if (Q.phase === 'ask' && /^[1-4]$/.test(e.key)) { e.preventDefault(); pick(+e.key - 1); }
   else if (Q.phase === 'write' && e.key === 'Enter') { e.preventDefault(); next(); }
 });
+useList(LIST);
 home();
 </script>
 <!-- auto-update -->
