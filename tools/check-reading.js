@@ -42,7 +42,39 @@ S.forEach((s, n) => {
     if (!Array.isArray(q.look) || !q.look.length) errs.push(`${qa}: needs at least one "look" sentence`);
     (q.look || []).forEach(l => { if (!text.includes(l)) errs.push(`${qa}: "look" text is not word-for-word in the story: ${l}`); });
   });
+  checkExtras(s, at, text);
 });
+
+// Every story (not adventures) also needs the three report-card activities: a prediction stop,
+// two Clue Detective questions, and a Retell in Order with two detail picks.
+function checkExtras(s, at, text) {
+  const n = (s.paras || []).length, p = s.predict;
+  const three = (a, what) => { if (!Array.isArray(a) || a.length !== 3 || new Set(a).size !== 3 || a.some(x => typeof x !== 'string' || !x.trim())) errs.push(`${at}: ${what} needs exactly 3 different answers, right one first`); };
+  if (!p) errs.push(`${at}: missing "predict" (the prediction stop)`);
+  else {
+    if (!Number.isInteger(p.after) || p.after < 2 || p.after > n - 3) errs.push(`${at}: predict.after must be a paragraph number from 2 to ${n - 3} (the story stops after that paragraph)`);
+    if (!Number.isInteger(p.reveal) || p.reveal <= p.after || p.reveal >= n) errs.push(`${at}: predict.reveal must be a later paragraph number (where the answer happens), below ${n}`);
+    if (typeof p.q !== 'string' || !p.q.trim()) errs.push(`${at}: predict needs q`);
+    three(p.a, 'predict');
+    const before = (s.paras || []).slice(0, (p.after || 0) + 1).join(' ');
+    if (typeof p.clue !== 'string' || !before.includes(p.clue)) errs.push(`${at}: predict.clue must be copied word-for-word from paragraphs 0–${p.after} (before the stop): ${p.clue}`);
+  }
+  if (!Array.isArray(s.clues) || s.clues.length !== 2) errs.push(`${at}: needs exactly 2 "clues" (Clue Detective questions)`);
+  (s.clues || []).forEach((c, i) => {
+    const ca = `${at} clue ${i + 1}`;
+    if (typeof c.q !== 'string' || !c.q.trim()) errs.push(`${ca}: missing q`);
+    if (!Array.isArray(c.a) || c.a.length !== 4 || new Set(c.a).size !== 4) errs.push(`${ca}: needs exactly 4 different answers, right one first`);
+    if (!Array.isArray(c.look) || !c.look.length) errs.push(`${ca}: needs a "look" sentence (the proof)`);
+    (c.look || []).forEach(l => { if (!text.includes(l)) errs.push(`${ca}: "look" text is not word-for-word in the story: ${l}`); });
+    if ((s.qs || []).some(q => q.q === c.q)) errs.push(`${ca}: same as a story question; ask something new`);
+  });
+  if (!Array.isArray(s.retell) || s.retell.length !== 5 || new Set(s.retell).size !== 5 || s.retell.some(e => typeof e !== 'string' || !e.trim())) errs.push(`${at}: "retell" needs exactly 5 different events, in story order`);
+  if (!Array.isArray(s.details) || s.details.length !== 2) errs.push(`${at}: needs exactly 2 "details"`);
+  (s.details || []).forEach((d, i) => {
+    if (!Number.isInteger(d.i) || d.i < 0 || d.i > 4) errs.push(`${at} detail ${i + 1}: i must be 0–4 (which retell event it adds to)`);
+    three(d.a, `detail ${i + 1}`);
+  });
+}
 
 // Choose-your-path adventures: every choice goes to a real page, every page can be reached
 // from the start, every page eventually leads to an ending, and the quick checks are sound.

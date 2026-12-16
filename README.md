@@ -1,6 +1,21 @@
 # Jack's Games
 
-The main page (https://tzirelsmulevitz-wq.github.io/shorashim-game/) is Jack's menu: Shorashim, Times Tables, Reading, Chumash, Vocabulary and Telling Time.
+The main page (https://tzirelsmulevitz-wq.github.io/shorashim-game/) is Jack's menu: his player card (points, rank, avatar), today's mission, and the games: Reading, Build the Pasuk, Writing, Math, Chumash, Shorashim, Vocabulary and Telling Time.
+
+## Report-card goals (since Dec 16, 2026)
+
+After Jack's 1st-trimester report card, the games practice the areas marked 2 (approaching) and the teachers' comments: inferential comprehension and retelling with details (Reading), translating pesukim (Build the Pasuk), grammar and organizing a piece of writing (Writing), and the next math units (division with 6–9, area, fractions). Not tefillah. All answers are tapped: no voice answers. Every answer from these games is logged with a `goal`: `inference`, `retell`, `translate`, `grammar`, `organize`, `division`, `area` or `fractions`. The Progress page's **Report card goals** card shows each one: right / answered in the last 2 weeks, days practiced, and the change from the 2 weeks before.
+
+## Points, avatars and the daily mission
+
+`jack-points.js` (included in every game after `results-sync.js`) counts points from the log, Jack's own entries only, from Dec 16, 2026, and banks them in `jackpts`, so they never go down when the log is trimmed:
+- 10 points for an answer right the first time (5 with English help); each item counts once a day.
+- Goal answers (with a `goal`) count double. Other games earn at most 300 points a day each.
+- A story finished: +30. A round can carry a `bonus` (25 for each new star, 50 for beating a boss the first time, 100 for the daily mission).
+
+Avatars (`AVATARS`) unlock at point totals, for missions and streaks, and for special feats (5 predictions that came true, 10 proofs on the first tap, 3 whole pesukim with no mistakes, 25 Fix-Its, a math boss). Earned ones are never taken away; the one he wears is `jackav`. Tap the avatar on the menu to choose.
+
+**Daily mission** (`PLAN`, by weekday; none on Shabbos): Reading every day, plus two of Build the Pasuk, Writing and Math. A task is done when that game logs a round today (Reading: a finished story). When all are done, a `game: 'mission'` round (+100) is logged. The streak counts mission days in a row, skipping Saturdays. After every round, a toast shows the points earned, mission progress and any new avatar. Once a day the totals go in the log as a `game: 'points'` entry (total, today, missions, streak, avatar), which the Progress page reads.
 
 ## Shorashim
 
@@ -59,11 +74,34 @@ Short stories at reading levels O–P with tap-to-answer comprehension questions
 
 **Choose-your-path adventures** live in the same `STORIES` array with `type: 'adventure'`, a `start` page, and `nodes`: each page has `paras` plus either `choices` (1–3, each `{ text, to }`) or an `ending` (`{ kind: 'super' | 'good' | 'oops', title, tip }`). Most pages also have a `check` quick question (3–4 answers, right one first, `look` copied from that page) that Jack answers before the choices appear. Some choices only work out if he read the clues carefully, and the endings he has found are saved, so he has a reason to read it again. The checker makes sure every choice leads to a real page and every path reaches an ending.
 
+**Report-card steps in every story** (not adventures), for inferential comprehension and retelling:
+- `predict: { after, q, a, clue, reveal }`: the story stops after paragraph `after` (0-based) for a 🔮 prediction (3 answers, what really happens first). `clue` is copied word-for-word from paragraphs 0 to `after` and hints at it. After paragraph `reveal` (where it happens) a banner says whether it came true, or shows the clue. The pick is saved (`reading:pred:<id>`), so reading again doesn't stop.
+- `clues: [2 × { q, a, look }]`: 🕵️ Clue Detective, after the story questions: an inference question (4 answers, right first, not the same as a story question), then "Prove it!": Jack taps the sentence in the story that shows it (any sentence overlapping a `look` text counts; after two wrong taps it's shown).
+- `retell: [5 events in order]` and `details: [2 × { i, a }]`: 🔁 Retell in Order (tap the events first to last), then ➕ Add a Detail: for retell event `i`, pick the detail from the story (3 answers, right first).
+
+These are logged as answers with `kind` (predict, clue, proof, retell, detail) and `goal` (inference or retell). `node tools/check-reading.js` checks them too.
+
 **Reading log.** Each time Jack opens a story is one session. Time counts only while the page is on screen and he has tapped or scrolled in the last 2 minutes, so leaving the iPad on a story doesn't add up: `readSecs` is time on the story or adventure pages, `qSecs` time on the questions (looking back included). When a session ends (questions finished, an ending reached, back to the list, or the page closed) it goes in `jacklog` as a round entry: `game: 'reading'`, `mode: 'story' | 'adventure'`, `sid`, `story` (title), `start`, `readSecs`, `qSecs`, `finished`, `label` (e.g. "6 / 7", "left before the questions", "Super ending: …"), `score`, `total`, and for adventures `ending` and `pages`. Each question and quick check he answers is logged as an answer with `sid` and `story`. A session still open when Safari closed the page is saved on the next visit (`reading:open`). Sessions under 10 seconds with no answers aren't logged.
 
 A scheduled task posts a new story on random days (about 4–5 a week), rotating through many kinds: sports, magic tricks, true stories about real people, fun facts, how-tos, science experiments, cards, building, Lego, places near home, Shabbos and the Jewish holidays. Its commits start with `Reading: add`.
 
 Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/reading/
+
+## Build the Pasuk
+
+Bereishis 18:1–8 (Parshas Vayera), for "Can translate pesukim". Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/pasuk/
+
+A level map of 13 levels: each pasuk (long ones in two parts), and a ⚡ Word Blitz boss after pesukim 2, 5 and 8. Each level shows the pasuk with "what's happening" in English, then:
+1. **Break It Down**: 3 key words. For each, the shoresh (written with dots, like the class's shorashim list), what the letters added at the beginning mean (תְּחִלִּיּוֹת, the class's meanings) or at the end (סוֹפִיּוֹת), and for vav hahipuch words, who did it (הוּא, הִיא, הֵם). Then the word lights up: beginning · shoresh · ending.
+2. **Build the Pasuk**: tap the English for each Hebrew word in order (later levels add 2 tiles that don't belong; after 2 misses the right tile glows).
+
+Stars: 95% right the first time = ⭐⭐⭐, 80% = ⭐⭐, 60% = ⭐. A level opens at ⭐⭐ on the one before. **Word Blitz**: 10 words right in 90 seconds, a wrong answer takes 5 seconds off; stars by seconds left (40+ / 20+ / beaten), with a high-score list. Logged as `game: 'pasuk'`, `goal: 'translate'`, `mode: 'level'` (kind `who` / `beginning` / `ending` / `shoresh` / `word`) or `'blitz'`, with `lvl`. For a new perek, replace `LEVELS` and `PEREK` in `pasuk/index.html` and run `node tools/check-pasuk.js`.
+
+## Writing
+
+For "Language conventions / grammar" and "publishing a writing piece" (a clear opening sentence, details that stay on topic and answer the question). Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/writing/
+
+Levels: Capitals and End Marks, Odd One Out, Verbs That Match, Best Opening Sentence, ⚡ Editor's Desk, Commas and Apostrophes, Answer It and Run-ons, Stay on Topic, ⚡ Final Edit. Item types in `POOLS`: **Fix-It** (`s` with one wrong word, `c` fixed, `o` two wrong fixes: tap the mistake, then pick the fix), **Odd One Out** (`topic`, 4 details with the odd one last), **Best Opening Sentence** (3 details, 3 openings with the best first), **Answer It / Run-ons** (`ask`, optional run-on `s`, 3 answers with the best first). Missed items come first next round. A boss mixes levels, one try each (⭐⭐⭐ = all right). Logged as `game: 'writing'`, `mode` = the level id, `goal` grammar or organize. Check with `node tools/check-writing.js`.
 
 ## Road to 1776
 
@@ -99,7 +137,13 @@ Learning to read a clock, with a real watch as the prize. Play it at https://tzi
 
 **Saved on the iPad** under `jackclock:` (levels `lv`, `bank`, `days`, `seen`, `testDay`, avatars `av`/`avGot`/`avKeep`, `pin`/`pinv`, `cap`, `photo`, `wname`, `openAll`, `watch`, `season`, `s2intro`). **Logged** in `jacklog` with `game: 'clock'`: answers (`mode` x1…x11, xboss3/6/9 or xtest for the harder watch; lv1…, boss…, test for the first one; `item`, `ok`, `typed`, `help`), rounds (`round: true`, `score`, `total`, `label`, `stars`), bank entries (`bank`: + or − minutes, `why`, `kind`: level, practice, streak, cash, adjust or fix), the watch (`watch: true`), the harder watch starting (`season: 2`) and PIN events (`pin`: set, reset or changed). Rounds and bank entries carry `snap` (numbers lit, bank balance, earned, cashed, watch won), so the Progress page shows the watch and the bank from the newest entry. The boss levels and the Watch Test have high-score lists.
 
-## Times Tables
+## Math
+
+The menu tile says Math; the page is still `math/`.
+
+**Next units** (at the bottom, or `math/#next`), the class's next units on the report card, for double points: **Division** (warm-up ÷2–10, ÷6, ÷7, ÷8, ÷9, missing number, ⚡ boss of × and ÷), **Area** (count the squares, rows × columns, side lengths, missing side, two rectangles, ⚡ boss) and **Fractions** (name the shaded part, number line, which is bigger, equal fractions, ⚡ boss). 10 questions a level: 10 = ⭐⭐⭐, 9 = ⭐⭐ (opens the next level), 8 = ⭐. A boss is 10 right in 90 seconds (a wrong answer takes 5 seconds off) and opens the next unit. Wrong answers show the reason. Numbers on the keypad, fractions tapped. Logged as `game: 'math'`, `mode` div / area / frac (or div-boss…), `goal` division / area / fractions, `lvl`.
+
+### Times Tables
 
 Multiplication facts 0-10. Write each answer with a finger or stylus (or switch to a number pad), like a timed test. Beat the Clock (60 seconds) or Star Quiz (10 problems), with practice for missed facts.
 
@@ -113,11 +157,11 @@ Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/math/
 
 Every game logs Jack's answers on the iPad (`jacklog` in the browser's storage) and, at the end of each round, sends the whole log to the private `jack-progress` repo through `results-sync.js`, using the access token saved on the Progress page. The Progress page and the evening brief read it from there.
 
-`results-sync.js` (included by the games, the menu and the Progress page) keeps trying until a send goes through: 15 s, 30 s, 1 min, 2 min, then every 5 minutes while a page is open, and again whenever a page opens, comes back on screen or the iPad goes online. While results are waiting, a small notice shows in the bottom corner ("Results not sent yet · trying again", with Try now). If the token is missing or not accepted it says so and links to the Progress page, where a parent can paste a new one. Only a device that finished a round tries to send (`jackunsent`), so opening the Progress page on a parent's phone never replaces the iPad's results. New games should log with the same `jacklog` format, call `JackSync.send()` when a round ends, and include `<script src="../results-sync.js?v=1">` before `</body>`.
+`results-sync.js` (included by the games, the menu and the Progress page) keeps trying until a send goes through: 15 s, 30 s, 1 min, 2 min, then every 5 minutes while a page is open, and again whenever a page opens, comes back on screen or the iPad goes online. While results are waiting, a small notice shows in the bottom corner ("Results not sent yet · trying again", with Try now). If the token is missing or not accepted it says so and links to the Progress page, where a parent can paste a new one. Only a device that finished a round tries to send (`jackunsent`), so opening the Progress page on a parent's phone never replaces the iPad's results. New games should log with the same `jacklog` format, call `JackSync.send()` when a round ends, and include `<script src="../results-sync.js?v=1">` and then `<script src="../jack-points.js?v=1">` before `</body>`.
 
 ## Progress page
 
-`progress/` is the parents' view of Jack's results (Jack's entries only). A **Telling Time** card shows which of the 12 numbers are lit, whether the watch is won, and the screen time bank with its latest entries (earned and cashed in). **Latest** opens on his most recent day: Reading first (minutes read, each story he opened with how far he got, his score or ending, reading and question time, and the questions he missed), then for each game, when he played, every round's result by mode, what he missed (with his typed answer), anything he got right only with English help, and how the day's % right compares with the last day he played that game; ‹ › step through earlier days. **History** lists every day he played (tap a day to open it), **Trends** has one small chart per game of % right each day (minutes read each day for Reading) (tap a bar to open that day), and **Needs more practice / Doing well** can look at the last 2 weeks or all time. The Chumash readiness card shows only while a test is coming (`CHUMASH_TEST` in `chumash/ready.js`). On a parent's phone with the access token saved, the page loads the iPad's results when it opens, when it comes back on screen, every 2 minutes while open and with ↻ Refresh; Send results on a device with no results of its own only saves the token, so it never replaces the iPad's results. Add it to the Home Screen from Safari's Share menu to use it like an app (`progress/icon-180.png`).
+`progress/` is the parents' view of Jack's results (Jack's entries only). It opens with **Report card goals**: his points, avatar and mission streak, then each goal from the report card with how he did on it in the last 2 weeks. A **Telling Time** card shows which of the 12 numbers are lit, whether the watch is won, and the screen time bank with its latest entries (earned and cashed in). **Latest** opens on his most recent day: Reading first (minutes read, each story he opened with how far he got, his score or ending, reading and question time, and the questions he missed), then for each game, when he played, every round's result by mode, what he missed (with his typed answer), anything he got right only with English help, and how the day's % right compares with the last day he played that game; ‹ › step through earlier days. **History** lists every day he played (tap a day to open it), **Trends** has one small chart per game of % right each day (minutes read each day for Reading) (tap a bar to open that day), and **Needs more practice / Doing well** can look at the last 2 weeks or all time. The Chumash readiness card shows only while a test is coming (`CHUMASH_TEST` in `chumash/ready.js`). On a parent's phone with the access token saved, the page loads the iPad's results when it opens, when it comes back on screen, every 2 minutes while open and with ↻ Refresh; Send results on a device with no results of its own only saves the token, so it never replaces the iPad's results. Add it to the Home Screen from Safari's Share menu to use it like an app (`progress/icon-180.png`).
 
 ## Auto-update
 

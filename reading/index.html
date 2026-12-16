@@ -182,6 +182,36 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
 .found div { background: var(--sky); border-radius: 14px; padding: 10px 14px; font-weight: 600; }
 .found .no { color: var(--muted); font-weight: 500; }
 
+/* ---------- prediction stop, Clue Detective, Retell in Order ---------- */
+.predict .hint { color: var(--muted); font-size: 17px; margin: 6px 0 0; }
+.predict .opts { margin-top: 12px; }
+.opt.picked { border-color: var(--block); background: var(--sky); }
+.opt.picked .let { background: var(--block); color: #fff; }
+.keep { text-align: center; font-weight: 700; color: var(--court-a); margin: 4px 0 0; }
+.reveal { margin: .2em 0 1em; border-radius: 16px; padding: 12px 16px; font-family: var(--f-ui); font-size: 19px; line-height: 1.4; border: 2px solid; }
+.reveal.yes { background: var(--good-bg); border-color: var(--good); }
+.reveal.no { background: var(--court-b); border-color: var(--court-a); }
+.stagehead { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.stagehead .sico { font-size: 34px; line-height: 1; }
+.stagehead b { font-size: 24px; }
+.stagehead .ssub { margin-inline-start: auto; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
+.qhint { display: block; font-size: 16px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+.story.proof { margin-top: 14px; padding: 20px clamp(16px, 4vw, 32px); }
+.sent { cursor: pointer; border-radius: 6px; padding: .05em .1em; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background .15s; }
+.sent.good, .sent.show { background: var(--mark); color: var(--mark-ink); }
+.sent.good { box-shadow: 0 0 0 3px var(--good); }
+.sent.bad { background: var(--bad-bg); color: var(--ink); }
+.try { color: var(--bad); font-weight: 700; text-align: center; min-height: 1.4em; margin: 10px 0 0; }
+.slots { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
+.slot { display: flex; gap: 12px; align-items: center; min-height: 56px; border: 2px dashed var(--line); border-radius: 16px; padding: 8px 14px; font-weight: 600; }
+.slot .ow { flex: none; width: 96px; font-weight: 700; color: var(--muted); }
+.slot.done { border-style: solid; border-color: var(--good); background: var(--good-bg); }
+.slot.done .ow { color: var(--good); }
+.xrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+.xchip { padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 16px; }
+.xchip.y { background: var(--good-bg); color: var(--good); }
+.xchip.n { background: var(--court-b); color: var(--court-a); }
+
 @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -220,6 +250,22 @@ const STORIES = [
       'The judge walked over, holding the trophy. It was a giant golden rubber duck.',
       '“First to touch the wall wins,” she said. “Even if you take a swim afterward.”',
       'Jack hugged the duck. *SQUEEEEAK!*'
+    ],
+    predict: { after: 5, q: 'What do you think Jack will use to save the boat?',
+      a: ['The plastic tablecloth', 'A bigger cardboard box', 'A bucket to scoop out the water'],
+      clue: 'On the snack table sat a huge plastic tablecloth covered in yellow stars.', reveal: 6 },
+    clues: [
+      { q: 'How did Elan feel when the boat started sinking?',
+        a: ['Worried', 'Bored', 'Sleepy', 'Proud'],
+        look: ['Elan flapped his arms.'] },
+      { q: 'How did the boys feel when they fell into the water at the end?',
+        a: ['Happy and silly', 'Scared', 'Angry at the judge', 'Cold and sad'],
+        look: ['laughing so hard they couldn’t stand'] }
+    ],
+    retell: ['The Red Rocket started sinking before the race', 'Jack had the idea to wrap the boat in a plastic tablecloth', 'Sammy taped pool noodles on the sides', 'Jack told Elan and Sammy to paddle together', 'They touched the wall first and won a golden rubber duck'],
+    details: [
+      { i: 0, a: ['The cardboard bottom turned soft and mushy', 'A fish bit a hole in it', 'Elan forgot the paddles'] },
+      { i: 4, a: ['Then the boat folded in half and they splashed into the water', 'Then the Blue team won a second race', 'Then Jack fell asleep holding the duck'] }
     ],
     qs: [
       { q: 'What was the Red Rocket made from?',
@@ -278,6 +324,22 @@ const STORIES = [
       'Ben pointed at Noam’s feet. “Your sneakers told me.”',
       'Noam stared at his shoes. “Traitors,” he said, and everyone laughed, Noam loudest of all.'
     ],
+    predict: { after: 10, q: 'What do you think Ben will watch: Noam’s eyes or his sneakers?',
+      a: ['His sneakers', 'His eyes', 'The ref'],
+      clue: 'His toes always point where the ball is going.', reveal: 12 },
+    clues: [
+      { q: 'Was Noam a good sport after he lost?',
+        a: ['Yes, he shook Ben’s hand and laughed', 'No, he stomped off', 'No, he yelled at the ref', 'He went home right away'],
+        look: ['Noam walked over, grinning, and shook Ben’s hand.', 'everyone laughed, Noam loudest of all'] },
+      { q: 'Why didn’t Ben dive at all?',
+        a: ['Noam’s toes pointed at the middle of the goal', 'Ben was too tired to move', 'The ref told him to stand still', 'He forgot what Jack said'],
+        look: ['Noam’s toes were pointing straight ahead, right at the middle of the goal!'] }
+    ],
+    retell: ['Blue got a penalty kick with ten seconds left', 'Jack said to watch Noam’s eyes', 'Barry said to watch Noam’s sneakers', 'Ben watched the sneakers and caught the ball', 'Red scored at the last second and won 3 to 2'],
+    details: [
+      { i: 0, a: ['The score was tied, 2 to 2', 'Red was winning by ten', 'Ben was eating lunch'] },
+      { i: 3, a: ['Noam’s toes pointed at the middle, so Ben didn’t dive', 'Ben dove to the left corner', 'The ball went over the goal'] }
+    ],
     qs: [
       { q: 'Who was the goalie for the Red team?',
         a: ['Ben', 'Jack', 'Barry', 'Noam'],
@@ -331,6 +393,22 @@ const STORIES = [
       'The twisty braid had made two loops, one on top of the other. It was a perfect number 8.',
       '“Eight!” Jack shouted. “For the eighth night of Chanukah!”',
       'That night, all eight candles glowed. The golden number-8 challah sat on the Shabbos table. It was the first challah to disappear.'
+    ],
+    predict: { after: 13, q: 'What do you think Ima will say about Eitan’s twisty challah?',
+      a: ['It looks like a number 8', 'It is ruined', 'It needs more flour'],
+      clue: 'Eitan’s braid twisted around and around until the two ends bumped together.', reveal: 16 },
+    clues: [
+      { q: 'How did everyone feel about the number-8 challah?',
+        a: ['They loved it', 'They didn’t want to eat it', 'They were upset it was twisted', 'They threw it away'],
+        look: ['It was the first challah to disappear.'] },
+      { q: 'Why were Eitan’s fingers gooey?',
+        a: ['He pushed the sticky dough with his hands', 'He ate a jelly donut', 'He played with glue', 'He touched the candles'],
+        look: ['Now the dough was stuck to his fingers like bubble gum.'] }
+    ],
+    retell: ['Ima left and told the boys not to touch the rising dough', 'The dough puffed up and slid toward the edge of the counter', 'Jack punched the dough to let the air out, like Nana did', 'The boys braided the dough to surprise Ima', 'Eitan’s twisty challah looked like a number 8 for the eighth night'],
+    details: [
+      { i: 1, a: ['Elan put a pot lid on it, but the lid slid off', 'The dough jumped into the oven', 'Yonatan ate half of it'] },
+      { i: 3, a: ['Elan’s braid looked like a sleepy snake', 'Jack’s braid won a prize', 'They used chocolate dough'] }
     ],
     qs: [
       { q: 'What did Ima ask the boys to do before she left?',
@@ -542,6 +620,22 @@ const STORIES = [
       '*DING!* went the timer.',
       'The boys cheered so loudly that Zaide opened one eye. “Finally,” he said with a grin. “You boys ran right past me four times!”'
     ],
+    predict: { after: 13, q: 'Where do you think the next clue is hiding?',
+      a: ['In the piano', 'At the front door', 'In the car'],
+      clue: 'It opens no locks. So it can’t be a door.', reveal: 14 },
+    clues: [
+      { q: 'Was Zaide really asleep the whole time?',
+        a: ['No, he was pretending so he wouldn’t give away the prize', 'Yes, he slept through everything', 'No, he was reading the newspaper', 'Yes, and he missed the whole race'],
+        look: ['You boys ran right past me four times!'] },
+      { q: 'Why did Jack tiptoe to the couch?',
+        a: ['He didn’t want to wake up Zaide', 'His socks were wet', 'His foot hurt', 'He was playing hide-and-seek'],
+        look: ['Zaide was snoring on the couch right next to the piano'] }
+    ],
+    retell: ['Nana set a timer for ten minutes and gave the first clue', 'The clock clue led to the sponge clue', 'The sponge clue led to the laundry room', 'Sammy figured out the piano riddle', 'Jack found the gelt under sleeping Zaide’s hat'],
+    details: [
+      { i: 2, a: ['Yonatan dove into the laundry basket and came up with a towel cape', 'They found the prize in the dryer', 'Ben fell into the washing machine'] },
+      { i: 4, a: ['The timer rang right after he found it', 'Zaide gave them a second hunt', 'Nana hid more gelt in the oven'] }
+    ],
     qs: [
       { q: 'How long did the boys have to find the prize?',
         a: ['Ten minutes', 'One hour', 'Four minutes', 'Until dinner'],
@@ -595,6 +689,22 @@ const STORIES = [
       'Jack gently scooped Professor Nibbles into the cage and clicked the door shut. Twice.',
       '“Mission accomplished,” said Ben.',
       'Barry shook the crumbs out of his hood. “Next time,” he said, “I’m charging him for the ride.”'
+    ],
+    predict: { after: 12, q: 'Where do you think Professor Nibbles is?',
+      a: ['Inside Barry’s hoodie', 'Under Jack’s bed', 'Back at school'],
+      clue: 'Barry got chilly and pulled his hoodie back on.', reveal: 14 },
+    clues: [
+      { q: 'Why were Professor Nibbles’s cheeks so round?',
+        a: ['He had stuffed them with pretzel crumbs', 'He was sick', 'He was blowing up a balloon', 'He was holding his breath'],
+        look: ['He ate my pretzel crumbs!'] },
+      { q: 'Why did Jack click the cage door shut twice?',
+        a: ['To be sure Nibbles couldn’t get out again', 'The door was broken', 'He liked the clicking sound', 'Ben told him to'],
+        look: ['The hamster cage door hung wide open.'] }
+    ],
+    retell: ['Jack found the hamster cage open and Professor Nibbles gone', 'The boys searched the whole house in a wild hurry', 'Jack had everyone get quiet and sprinkled flour in the doorways', 'Tiny footprints led to the couch where Barry sat', 'Professor Nibbles popped out of Barry’s hood'],
+    details: [
+      { i: 0, a: ['Jack had to bring the class hamster back to school on Monday', 'The hamster belonged to Barry', 'It was the first day of summer'] },
+      { i: 4, a: ['He had been eating Barry’s pretzel crumbs', 'He was wearing a tiny hat', 'He had built a nest of flour'] }
     ],
     qs: [
       { q: 'Why did Jack need to find Professor Nibbles fast?',
@@ -790,6 +900,22 @@ const STORIES = [
       'The boys shared the box of donuts with the Rockets. Barry took a big bite, and jelly dripped down his chin.',
       '“Best Chanukah sport ever,” he mumbled.'
     ],
+    predict: { after: 12, q: 'What do you think Barry will do now?',
+      a: ['Stop and carefully save the donut', 'Run as fast as he can to the finish', 'Grab the donut with his hand'],
+      clue: 'Slow and steady beats fast and splatty,', reveal: 13 },
+    clues: [
+      { q: 'Were the boys good sports after they won?',
+        a: ['Yes, they shared their prize with the Rockets', 'No, they teased the Rockets', 'No, they ate all the donuts alone', 'They left without saying goodbye'],
+        look: ['The boys shared the box of donuts with the Rockets.'] },
+      { q: 'Why did the Rockets’ donuts keep flying off?',
+        a: ['They were running too fast', 'Their spatulas were broken', 'Rabbi Gold bumped them', 'The donuts were too small'],
+        look: ['The donuts only fell when people ran.'] }
+    ],
+    retell: ['Elan’s donut fell and he had to start over', 'Jack noticed the donuts only fell when people ran', 'Jack told his team to glide like waiters at a wedding', 'Barry saved his slipping donut and won the race', 'Elan caught the flying donut and the boys shared their prize'],
+    details: [
+      { i: 2, a: ['Two hands on the spatula and eyes on the donut', 'Run as fast as you can', 'Hold the donut with your teeth'] },
+      { i: 3, a: ['He tilted the spatula back a tiny bit', 'He threw the donut over the line', 'He used his hand when no one looked'] }
+    ],
     qs: [
       { q: 'What did each runner have to do in the relay?',
         a: ['Carry a jelly donut on a spatula, no hands', 'Eat a donut as fast as possible', 'Spin a dreidel across the gym', 'Throw a donut into a basket'],
@@ -843,6 +969,22 @@ const STORIES = [
       'Zaide lit the tall candles: one for the first night, plus the shamash, the helper candle. *Fwoosh!* Then the moms lit the Shabbos candles, right on time.',
       'Then Yonatan spotted something else in the box: a bag of chocolate coins and a note. *I knew you’d find these. Happy Chanukah, detectives! —Nana*',
       'Barry bit into a coin. *CRUNCH!* “Frozen gelt,” he mumbled happily. “Even better.”'
+    ],
+    predict: { after: 12, q: 'Where do you think the big candles are?',
+      a: ['In the freezer', 'In the garage', 'Under the couch'],
+      clue: 'Moved them somewhere cool so they won’t get soft!', reveal: 14 },
+    clues: [
+      { q: 'Did Nana plan for the boys to find the chocolate coins?',
+        a: ['Yes, she left a note for her detectives', 'No, it was a mistake', 'No, the coins were for Zaide', 'She forgot about them'],
+        look: ['I knew you’d find these.'] },
+      { q: 'Why was Jack worried about the time?',
+        a: ['Nobody can light anything once Shabbos starts', 'Dinner was getting cold', 'Nana would be upset', 'The store was closing'],
+        look: ['once Shabbos starts, nobody can light anything'] }
+    ],
+    retell: ['Zaide found that the big Chanukah candles were missing', 'The boys searched the whole house', 'Jack found Nana’s note saying she moved them somewhere cool', 'They checked the garage and the fridge', 'Jack found the candles in the freezer just in time'],
+    details: [
+      { i: 1, a: ['Eitan found a dreidel, a sock and an old pretzel under the couch', 'Yonatan found the candles in the closet', 'Barry baked latkes'] },
+      { i: 4, a: ['Nana also left them frozen chocolate gelt', 'The candles had melted', 'Zaide lit the rainbow candles instead'] }
     ],
     qs: [
       { q: 'When does this story happen?',
@@ -1048,6 +1190,22 @@ const STORIES = [
       '*SPLOOSH!* A wave of mud flew up and landed all over Jack.',
       'Jack wiped mud off his nose and laughed. “Operation Runaway Racer is complete,” he said. “Now it’s time for Operation Clean Jack.”'
     ],
+    predict: { after: 12, q: 'What do you think Yonatan will do?',
+      a: ['Ask the boy to press the stop button', 'Grab the remote out of the boy’s hand', 'Jump into the mud puddle'],
+      clue: 'His remote is driving Ben’s car!', reveal: 13 },
+    clues: [
+      { q: 'Why was the little boy pressing buttons on his remote?',
+        a: ['He was trying to drive his own truck', 'He wanted to wreck Ben’s car', 'He was playing a video game', 'Ben asked him to'],
+        look: ['His own truck sat stuck in the sandbox.'] },
+      { q: 'How did Jack feel about getting splashed with mud?',
+        a: ['He thought it was funny', 'He was furious', 'He cried', 'He went home'],
+        look: ['Jack wiped mud off his nose and laughed.'] }
+    ],
+    retell: ['Ben’s new car Thunderbolt raced off by itself', 'The boys made a wall, but the car zipped through Sammy’s legs', 'Yonatan noticed a little boy’s remote was driving Ben’s car', 'The boy pressed the button and Thunderbolt stopped just before the mud', 'Ben drove the boy’s truck into the puddle and mud splashed Jack'],
+    details: [
+      { i: 0, a: ['It was heading for a giant mud puddle', 'It was heading for the parking lot', 'It was raining hard'] },
+      { i: 2, a: ['Both remotes sent the same signal', 'The boy had taken Ben’s remote', 'The car’s battery was dead'] }
+    ],
     qs: [
       { q: 'What did Ben name his new car?',
         a: ['Thunderbolt', 'Lightning', 'Speedy', 'The Mud Monster'],
@@ -1102,6 +1260,22 @@ const STORIES = [
       'Ms. Rosen burst out laughing and handed them the tub. “Your tower passed the Shake Test,” she said. “It just didn’t pass the Barry Test.”',
       'Barry grinned. “Good thing we just won more bricks!”'
     ],
+    predict: { after: 15, q: 'Barry just landed right next to the table. What do you think will happen?',
+      a: ['The tower will fall over', 'The tower will grow taller', 'Nothing, it won’t move at all'],
+      clue: 'He came down with a giant *THUMP* right next to the table.', reveal: 16 },
+    clues: [
+      { q: 'Why did Elan think they couldn’t win?',
+        a: ['The fifth graders’ tower was much taller', 'Their tower was missing a brick', 'Ms. Rosen didn’t like them', 'The contest was over'],
+        look: ['some fifth graders were building a tower so tall they needed a step stool'] },
+      { q: 'Was Barry upset that the tower broke at the end?',
+        a: ['No, he was happy they won more bricks', 'Yes, he cried', 'Yes, he wanted to quit', 'He didn’t notice'],
+        look: ['Good thing we just won more bricks!'] }
+    ],
+    retell: ['The boys’ tall, skinny tower fell over with one tiny bump', 'Jack saw a poster of a bridge with triangles', 'They built a wide, sturdy tower with triangles', 'Their tower was the only one standing after the Shake Test', 'Barry jumped for joy and knocked the tower over'],
+    details: [
+      { i: 2, a: ['Elan built a wide, flat base', 'They glued the bricks together', 'They made it taller than the fifth graders’ tower'] },
+      { i: 4, a: ['They still won the giant tub of bricks', 'Ms. Rosen took the prize away', 'The fifth graders won instead'] }
+    ],
     qs: [
       { q: 'What prize did the winning team get?',
         a: ['A giant tub of bricks', 'A gold trophy', 'A new step stool', 'A trip to a real bridge'],
@@ -1154,6 +1328,22 @@ const STORIES = [
       'He let go. The cap slid right down over his nose. *Flop.*',
       '“Next season,” Max said, “I’m getting a cap that fits.”',
       'Jack and Sammy looked at each other. *Uh-oh.*'
+    ],
+    predict: { after: 7, q: 'What do you think will happen when Sammy bats?',
+      a: ['He will hit the slow pitch', 'He will strike out again', 'He will walk off the field'],
+      clue: 'When he taps his cap, the slow one is coming.', reveal: 10 },
+    clues: [
+      { q: 'How did Max act after his team lost?',
+        a: ['He was a good sport about it', 'He was very angry', 'He wouldn’t talk to anyone', 'He threw his glove'],
+        look: ['“Great hit,” he said with a smile.'] },
+      { q: 'Why did Jack and Sammy think “Uh-oh” at the end?',
+        a: ['Their trick won’t work next season', 'They lost the trophy', 'Max was angry at them', 'Sammy hurt his knee'],
+        look: ['I’m getting a cap that fits.'] }
+    ],
+    retell: ['The Comets were losing to the Hawks, 4 to 3', 'Jack noticed Max tapped his cap before every slow pitch', 'Sammy was nervous because he had struck out twice', 'Sammy waited for the tap, counted two, and hit the ball', 'The Comets won, and Max said his cap was just too big'],
+    details: [
+      { i: 0, a: ['It was the last game, and the winners got a gold trophy', 'It was the first practice of the year', 'It was raining hard'] },
+      { i: 3, a: ['Ben and Eitan both ran home', 'The ball flew over the fence', 'Sammy tripped on the bat'] }
     ],
     qs: [
       { q: 'What was the score before the last inning?',
@@ -1358,6 +1548,22 @@ const STORIES = [
       'The class went wild. Mrs. Levy laughed. “Nobody touched it,” she said. “So that sneeze counts as step seventeen. You win!”',
       'The next day, Mrs. Levy wrote a new contest rule on the board: *No sneezing allowed.* Under it, in tiny letters: *Except for Ben.*'
     ],
+    predict: { after: 13, q: 'What do you think is about to happen?',
+      a: ['Ben is going to sneeze', 'Ben is going to fall asleep', 'Ben is going to start crying'],
+      clue: 'A gray cloud floated right into Ben’s face.', reveal: 14 },
+    clues: [
+      { q: 'Why did Mrs. Levy write “Except for Ben” on the board?',
+        a: ['As a joke, because his sneeze helped them win', 'Ben is her helper', 'Ben was sick that week', 'Ben broke the rule'],
+        look: ['So that sneeze counts as step seventeen.'] },
+      { q: 'How did Ben feel after his sneaker knocked over the dominoes?',
+        a: ['Embarrassed', 'Proud', 'Sleepy', 'Angry at Jack'],
+        look: ['“Sorry!” he squeaked.'] }
+    ],
+    retell: ['Ben’s sneaker slipped and knocked over the dominoes', 'In the test runs, the car, the marble and the duck kept going wrong', 'The team measured every gap, and test four worked', 'At school, the duck stopped one inch from the bell', 'Ben sneezed, the duck rang the bell, and they won'],
+    details: [
+      { i: 1, a: ['The rubber duck flew into a mop bucket', 'The bell broke in half', 'Elan’s dog ate the marble'] },
+      { i: 3, a: ['Fifteen steps had worked perfectly', 'The dominoes never fell', 'Mrs. Levy pushed the duck'] }
+    ],
     qs: [
       { q: 'What would the winning team get?',
         a: ['A giant Lego set', 'A shiny brass bell', 'A new toy car', 'A box of dominoes'],
@@ -1411,6 +1617,22 @@ const STORIES = [
       'Then Rabbi Stein took down the old sign. Jack read the small words at the bottom: *Record set by Shmuel Katz, age 8, 1974.*',
       'Jack’s mouth dropped open. He turned around. Zaide was standing by the latkes, grinning.',
       '“Fifty-two years I held that record,” Zaide said, rolling up his sleeves. “Next Chanukah, I want a rematch.”'
+    ],
+    predict: { after: 8, q: 'Do you think Jack will break the record?',
+      a: ['Yes, he figured out the best way to spin', 'No, his dreidel will fly off the table', 'No, he will give up'],
+      clue: 'The gentle, straight-up twists lasted the longest.', reveal: 13 },
+    clues: [
+      { q: 'How did Sammy feel when his dreidel rolled away?',
+        a: ['He thought it was funny', 'He was very upset', 'He was scared', 'He was angry at Barry'],
+        look: ['Everyone laughed, Sammy loudest of all.'] },
+      { q: 'Was Jack a good friend when he won?',
+        a: ['Yes, he shared the Golden Gelt with his friends', 'No, he kept it all', 'No, he teased his friends', 'He gave it back to Rabbi Stein'],
+        look: ['Jack broke the Golden Gelt into four pieces, one for each friend.'] }
+    ],
+    retell: ['Rabbi Stein said whoever beat the 12-second record would win the Golden Gelt', 'Barry, Sammy and Elan all tried but fell short', 'Jack watched and figured out the best technique', 'Jack’s dreidel spun for thirteen seconds and broke the record', 'Jack found out the old record was Zaide’s'],
+    details: [
+      { i: 1, a: ['Sammy’s dreidel rolled under the latke cart', 'Barry spun for twenty seconds', 'Elan dropped his dreidel in the latkes'] },
+      { i: 4, a: ['Zaide asked for a rematch next Chanukah', 'Zaide took the Golden Gelt', 'Zaide was upset'] }
     ],
     qs: [
       { q: 'What did the winner of the contest get?',
@@ -1612,6 +1834,22 @@ const STORIES = [
       'The next Sunday, the Sharks walked into the park and stopped. Every single Thunder player was holding a tiny stick.',
       'Max grinned. “We improvised,” he said.'
     ],
+    predict: { after: 11, q: 'How do you think Jack will try to score?',
+      a: ['Hit the ball low on the ground', 'Hit the ball high over Max’s head', 'Pass it back to Ben'],
+      clue: 'A short stick could stay low, right on the ground.', reveal: 13 },
+    clues: [
+      { q: 'Why do you think Jack giggled when he got the pink stick?',
+        a: ['The tiny sparkly stick looked silly', 'He was being mean to Maya', 'Someone tickled him', 'He heard a joke'],
+        look: ['It was bright pink, covered in sparkly stickers'] },
+      { q: 'Why did the Thunder players all have tiny sticks the next Sunday?',
+        a: ['They copied Jack’s trick', 'Their big sticks broke', 'Maya gave them sticks', 'It was a new rule'],
+        look: ['Every single Thunder player was holding a tiny stick.', 'We improvised,'] }
+    ],
+    retell: ['Jack’s stick snapped with one minute left', 'He borrowed Maya’s tiny pink lucky stick', 'Jack dribbled low past the tall players, and Yonatan scored', 'Jack faked a high shot and tapped the ball low into the net', 'The next week, the Thunder all showed up with tiny sticks'],
+    details: [
+      { i: 0, a: ['The Sharks were losing, 2 to 1', 'The Sharks were winning by five', 'It was pouring rain'] },
+      { i: 2, a: ['That tied the game, 2 to 2', 'That put the Thunder ahead', 'That ended the game'] }
+    ],
     qs: [
       { q: 'What problem did Jack have with one minute left?',
         a: ['His hockey stick snapped in half', 'He lost his sneaker', 'The ball rolled into the street', 'He hurt his ankle'],
@@ -1663,6 +1901,22 @@ const STORIES = [
       'Sammy ran in from the bikes. “That one says SAMMY! I lost it in first grade!”',
       'Eitan grinned and pressed his walkie-talkie button. “Eitan to lookout. Mission accomplished,” he said. “And Tank wants to play goalie.”'
     ],
+    predict: { after: 11, q: 'What do you think Mr. Gold will bring out?',
+      a: ['Lots of balls that flew over the fence', 'A bag of dog food', 'A bill for the broken fence'],
+      clue: 'landed in the one yard on the block where nobody ever went', reveal: 12 },
+    clues: [
+      { q: 'Was Tank really scary?',
+        a: ['No, he was friendly and wanted to play', 'Yes, he bit Eitan', 'Yes, he chased everyone away', 'No, because he was asleep'],
+        look: ['he wagged his tail so hard his whole body wiggled'] },
+      { q: 'Why had Mr. Gold kept all the balls?',
+        a: ['He hoped the kids would come get them', 'He collected balls for fun', 'He wanted to sell them', 'Tank liked to chew them'],
+        look: ['I always hoped someone would be brave enough to come get them.'] }
+    ],
+    retell: ['Barry kicked his new ball into Mr. Gold’s yard', 'Eitan made a plan called Operation Ball Rescue', 'Tank burst out and ran at Eitan', 'Tank dropped the ball at Eitan’s feet and wagged his tail', 'Mr. Gold brought out a basket of balls that had come over the fence'],
+    details: [
+      { i: 1, a: ['Yonatan was the lookout up in the maple tree', 'They planned to dig a tunnel', 'They asked a grown-up to go instead'] },
+      { i: 4, a: ['One ball had Sammy’s name on it from first grade', 'All the balls were flat', 'Mr. Gold wanted money for them'] }
+    ],
     qs: [
       { q: 'Why didn’t the friends want to go into Mr. Gold’s yard?',
         a: ['They heard his dog Tank was as big as a horse', 'The fence was too tall to climb', 'Mr. Gold was away on a trip', 'It was starting to rain'],
@@ -1711,6 +1965,22 @@ const STORIES = [
       '“There’s our thief!” Jack laughed, writing it in his notebook. “Case closed.”',
       'That afternoon, they helped Nana spread a net over the tomato plants. Then Nana set a little dish of sunflower seeds under the oak tree.',
       '“Everyone deserves a snack,” she said with a wink. “Even a thief.”'
+    ],
+    predict: { after: 9, q: 'Who do you think the tomato thief is?',
+      a: ['A squirrel', 'Biscuit the dog', 'Mr. Levi'],
+      clue: 'small footprints in the flour, each one with tiny claw marks', reveal: 10 },
+    clues: [
+      { q: 'How does Nana feel about the squirrel at the end?',
+        a: ['She is kind and isn’t angry', 'She is very angry', 'She wants to trap it', 'She is scared of it'],
+        look: ['Everyone deserves a snack,'] },
+      { q: 'Why were Jack and Barry outside in their pajamas?',
+        a: ['They couldn’t wait to see if there were footprints', 'They forgot to get dressed', 'It was a pajama party', 'Nana told them to'],
+        look: ['The next morning, Jack and Barry raced outside in their pajamas.'] }
+    ],
+    retell: ['Someone kept stealing Nana’s tomatoes', 'Jack and Barry looked for clues in the garden', 'Jack sprinkled flour on the path to catch footprints', 'Tiny footprints with claw marks led to the oak tree', 'They found a squirrel eating a tomato and put a net over the plants'],
+    details: [
+      { i: 1, a: ['Jack found a tomato with tiny bite marks', 'Barry found a dog collar', 'They found a ladder by the fence'] },
+      { i: 4, a: ['Nana left sunflower seeds for the squirrel', 'They chased the squirrel away with a broom', 'Nana stopped growing tomatoes'] }
     ],
     qs: [
       { q: 'What did Jack find under the fence?',
@@ -1761,6 +2031,22 @@ const STORIES = [
       'After the show, his friend Yonatan ran up to him. “How did you do that?”',
       'Sammy grinned, just like Zaide. “A magician never tells his secrets.”'
     ],
+    predict: { after: 9, q: 'What do you think will happen when Sammy opens his hand?',
+      a: ['It will be empty', 'The quarter will be in it', 'The quarter will fall on the floor'],
+      clue: 'It stays hidden in my right hand the whole time.', reveal: 10 },
+    clues: [
+      { q: 'Why did Sammy grin “just like Zaide” at the end?',
+        a: ['He was keeping the secret, the way Zaide always did', 'He wanted another quarter', 'He forgot how the trick works', 'Zaide was on the stage'],
+        look: ['Zaide would just smile and pull the quarter out from behind Sammy’s ear.', 'Sammy grinned, just like Zaide.'] },
+      { q: 'How did the audience feel about Sammy’s trick?',
+        a: ['Amazed', 'Bored', 'Angry', 'Sleepy'],
+        look: ['The audience gasped.', 'The room exploded with clapping.'] }
+    ],
+    retell: ['Zaide did the same coin trick for Sammy every Sunday', 'Sammy asked Zaide to teach him for the talent show', 'Zaide told him the coin stays hidden in his right hand', 'Sammy practiced in front of the mirror for two weeks', 'At the talent show, Sammy made the coin vanish and found it behind his teacher’s ear'],
+    details: [
+      { i: 2, a: ['People’s eyes follow the magician’s eyes', 'The quarter is made of chocolate', 'Zaide uses a magic wand'] },
+      { i: 3, a: ['At first the quarter kept falling into the sink', 'He practiced on the school bus', 'Yonatan did it for him'] }
+    ],
     qs: [
       { q: 'What trick did Zaide do every Sunday?',
         a: ['He made a quarter disappear, then found it behind Sammy’s ear', 'He pulled a rabbit out of a hat', 'He made a card float in the air', 'He turned a quarter into a dollar'],
@@ -1809,6 +2095,22 @@ const STORIES = [
       'The buzzer blared. The Hawks had won by one point! The whole team piled onto Ben, cheering and jumping.',
       'Later, Coach patted Elan on the back. “I told you to take the last shot,” she said with a smile. “Why didn’t you?”',
       'Elan shrugged. “Ben was ready,” he said. “I’ve seen him practice.”'
+    ],
+    predict: { after: 6, q: 'What do you think Elan will do?',
+      a: ['Pass the ball to Ben', 'Take the shot himself', 'Call another time-out'],
+      clue: 'Elan watched him from the swings.', reveal: 7 },
+    clues: [
+      { q: 'How did the team feel about Ben at the end?',
+        a: ['Proud and happy', 'Angry', 'Jealous', 'Disappointed'],
+        look: ['The whole team piled onto Ben, cheering and jumping.'] },
+      { q: 'Was Coach angry that Elan didn’t take the shot?',
+        a: ['No, she was smiling', 'Yes, she yelled at him', 'Yes, she took him out of the game', 'She didn’t notice'],
+        look: ['she said with a smile.'] }
+    ],
+    retell: ['Ben practiced alone at recess every day', 'The Hawks were losing by one with ten seconds left', 'Coach told Elan to take the last shot', 'Two Tigers blocked Elan, so he passed to Ben', 'Ben made the shot and the Hawks won'],
+    details: [
+      { i: 0, a: ['Little by little, more of his shots went in', 'He played tag with everyone', 'He never missed a single shot'] },
+      { i: 4, a: ['He shot the same way he had practiced a hundred times', 'He closed his eyes and threw it backward', 'It bounced off the rim three times'] }
     ],
     qs: [
       { q: 'Why didn’t anyone expect Ben to score?',
@@ -1908,13 +2210,13 @@ window.addEventListener('pagehide', () => { paused = S ? { sid: S.sid, phase: S.
 window.addEventListener('pageshow', e => { if (e.persisted && paused && !S) { const st = STORIES.find(x => x.id === paused.sid); if (st) sessStart(st, paused.phase); } paused = null; });
 /* a session left open when Safari closed the page last time */
 try { const old = JSON.parse(localStorage.getItem('reading:open') || 'null'); if (old && old.sid) { S = old; sessEnd(); } } catch (e) {}
-function prose(s, marks = []) {
-  return s.paras.map(p => {
+function prose(s, marks = [], from = 0, to = s.paras.length, extra = {}) {
+  return s.paras.slice(from, to).map((p, k) => {
     const head = p.startsWith('## ');
     let h = esc(head ? p.slice(3) : p);
     marks.forEach(m => { const e = esc(m); h = h.split(e).join('<mark>' + e + '</mark>'); });
     h = h.replace(/\*(.+?)\*/g, '<em>$1</em>');
-    return head ? '<h3>' + h + '</h3>' : '<p>' + h + '</p>';
+    return (head ? '<h3>' + h + '</h3>' : '<p>' + h + '</p>') + (extra[from + k] || '');
   }).join('');
 }
 const starsFor = (s, n) => s === n ? 3 : s >= n - 1 ? 2 : s >= n - 2 ? 1 : 0;
@@ -1978,16 +2280,55 @@ function read(s) {
   const seen = store.get('seen', []);
   if (!seen.includes(s.id)) { seen.push(s.id); store.set('seen', seen); }
   sessStart(s, 'read');
+  const P = s.predict, prev = P ? store.get('pred:' + s.id, null) : null, stop = P && !prev;
   $app.innerHTML = topbar('Stories', '') + `
     <article class="story">
       <span class="tag">${s.emoji} ${esc(s.topic)}</span>
       <h2>${esc(s.title)}</h2>
-      <div class="prose">${prose(s)}</div>
+      <div class="prose">${stop ? prose(s, [], 0, P.after + 1) : prose(s, [], 0, s.paras.length, P ? { [P.reveal]: revealHTML(P, prev) } : {})}</div>
+      <div id="predStop">${stop ? predictHTML(P) : ''}</div>
+      <div class="prose" id="rest"></div>
     </article>
-    <button class="go wide" id="toQs">I’m done reading · Answer the questions ›</button>`;
+    <button class="go wide" id="toQs" ${stop ? 'hidden' : ''}>I’m done reading · Answer the questions ›</button>`;
   wireTop(home);
   document.getElementById('toQs').onclick = () => startQs(s);
+  if (stop) document.querySelectorAll('#predStop .opt').forEach(b => b.onclick = () => predicted(s, b));
   top0();
+}
+
+/* ---------- PREDICTION STOP (in the middle of a story) ----------
+   The story stops after paragraph predict.after. Jack picks what he thinks will happen next (a[0] is what
+   really happens, and predict.clue is a sentence before the stop that hints at it). The rest of the story
+   then appears, and after paragraph predict.reveal a banner says whether his prediction came true.
+   His pick is saved ('pred:<id>'), so reading the story again doesn't stop there. */
+const plain = t => String(t).replace(/\*/g, '');
+function predictHTML(P) {
+  const opts = shuffle(P.a.map((t, k) => ({ t, ok: k === 0 })));
+  return `<div class="check predict popin"><div class="label">🔮 Prediction stop!</div>
+    <div class="cq">${esc(P.q)}</div><p class="hint">Think about the clues in the story so far. Then pick one and keep reading to find out!</p>
+    <div class="opts">${opts.map((o, k) => `<button class="opt" data-ok="${o.ok ? 1 : 0}"><span class="let">${'ABC'[k]}</span><span>${esc(o.t)}</span></button>`).join('')}</div></div>`;
+}
+function revealHTML(P, r) {
+  if (!r) return '';
+  return r.ok
+    ? `<div class="reveal yes">🔮 <b>Your prediction came true!</b> You said: “${esc(r.pick)}”.</div>`
+    : `<div class="reveal no">🌀 <b>Plot twist!</b> You said: “${esc(r.pick)}”. The clue was: “${esc(plain(P.clue))}”</div>`;
+}
+function predicted(s, btn) {
+  const P = s.predict, ok = btn.dataset.ok === '1', pick = btn.querySelector('span:last-child').textContent;
+  const r = { pick, ok }; store.set('pred:' + s.id, r);
+  logEntry({ game: 'reading', mode: 'story', kind: 'predict', goal: 'inference', item: 'Prediction: ' + P.q, ok, typed: pick, sid: s.id, story: s.title });
+  document.querySelectorAll('#predStop .opt').forEach(b => { b.disabled = true; });
+  btn.classList.add('picked');
+  btn.insertAdjacentHTML('afterend', '<p class="keep">Your prediction is in! Keep reading ↓</p>');
+  tone([440, 554]);
+  document.getElementById('rest').innerHTML = prose(s, [], P.after + 1, s.paras.length, { [P.reveal]: revealHTML(P, r) });
+  document.getElementById('toQs').hidden = false;
+  const rv = document.querySelector('#rest .reveal');
+  if (rv && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); rv.classList.add('popin'); ok ? yay() : nope(); } }, { threshold: .9 });
+    io.observe(rv);
+  }
 }
 
 /* ---------- CHOOSE YOUR PATH ---------- */
@@ -2114,10 +2455,171 @@ function answer(btn) {
       <p>${ok ? '' : `The answer is: <b>${esc(q.a[0])}</b>. `}${esc(q.why)}</p>
       <blockquote>${q.look.map(esc).join(' … ')}</blockquote>
     </div>
-    <div class="row"><button class="ghost" id="show">📖 Show me in the story</button><button class="go" id="next">${last ? 'See my score ›' : 'Next ›'}</button></div>`;
+    <div class="row"><button class="ghost" id="show">📖 Show me in the story</button><button class="go" id="next">${last ? (s.clues ? 'Next: Clue Detective ›' : 'See my score ›') : 'Next ›'}</button></div>`;
   document.getElementById('show').onclick = () => openSheet(s, q.look);
-  document.getElementById('next').onclick = () => { R.i++; R.i < s.qs.length ? ask() : done(); };
+  document.getElementById('next').onclick = () => { R.i++; R.i < s.qs.length ? ask() : extras(); };
   document.getElementById('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* ---------- CLUE DETECTIVE, RETELL IN ORDER and ADD A DETAIL (after the story questions) ----------
+   For Jack's report-card goals (inferential comprehension, and retelling with details).
+   Clue Detective: an inference question (a[0] is right), then "Prove it!": he taps the sentence in the story
+   that shows it. Any sentence that overlaps a "look" text counts; after two wrong taps the proof is shown.
+   Retell in Order: tap the 5 retell events in story order. Add a Detail: pick the detail from the story
+   that goes with an event. Everything is logged with goal 'inference' or 'retell' (double points). */
+function extras() {
+  R.x = { clue: [], proof: [], retell: null, det: [] };
+  if (R.s.clues && R.s.clues.length) return clueQ(0);
+  if (R.s.retell) return retellStep();
+  done();
+}
+const stageHead = (ico, name, sub) => `<div class="stagehead"><span class="sico" aria-hidden="true">${ico}</span><b>${name}</b>${sub ? `<span class="ssub">${sub}</span>` : ''}</div>`;
+const optsHTML = (list, letters) => list.map((o, k) => `<button class="opt" data-ok="${o.ok ? 1 : 0}"><span class="let">${letters[k]}</span><span>${esc(o.t)}</span></button>`).join('');
+function clueQ(j) {
+  const s = R.s, c = s.clues[j];
+  $app.innerHTML = topbar('Stories', '', `<span class="pill">⭐ ${R.score}</span>`) + stageHead('🕵️', 'Clue Detective', `${j + 1} of ${s.clues.length}`) + `
+    <div class="qcard popin">${esc(c.q)}<span class="qhint">The story doesn’t say it in so many words. Use the clues!</span></div>
+    <div class="opts">${optsHTML(shuffle(c.a.map((t, k) => ({ t, ok: k === 0 }))), 'ABCD')}</div>
+    <div id="after"></div>`;
+  wireTop(home);
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = b.dataset.ok === '1';
+    document.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('right'); });
+    if (!ok) b.classList.add('wrong');
+    ok ? yay() : nope();
+    R.x.clue[j] = ok;
+    logEntry({ game: 'reading', mode: 'story', kind: 'clue', goal: 'inference', item: 'Clue Detective: ' + c.q, ok, sid: s.id, story: s.title });
+    proveIt(j, ok);
+  });
+  top0();
+}
+/* the story as tappable sentences; data-ok marks the ones that overlap a "look" text */
+const ABBR = /\b(Mr|Mrs|Ms|Dr|St)\.$/;
+function sentenceRanges(p) {
+  const out = []; let st = 0;
+  for (let i = 0; i < p.length; i++) {
+    if (!/[.!?…]/.test(p[i])) continue;
+    let e = i + 1;
+    while (e < p.length && /[.!?…”’*)]/.test(p[e])) e++;
+    if (e < p.length && p[e] !== ' ') continue;
+    if (ABBR.test(p.slice(st, i + 1))) continue;
+    out.push([st, e]); st = e;
+    while (st < p.length && p[st] === ' ') st++;
+    i = st - 1;
+  }
+  if (st < p.length && p.slice(st).trim()) out.push([st, p.length]);
+  return out;
+}
+function sentencesHTML(s, look) {
+  return s.paras.map(p => {
+    if (p.startsWith('## ')) return '<h3>' + esc(plain(p.slice(3))) + '</h3>';
+    const hits = [];
+    look.forEach(L => { for (let k = p.indexOf(L); k >= 0; k = p.indexOf(L, k + 1)) hits.push([k, k + L.length]); });
+    return '<p>' + sentenceRanges(p).map(([a, b]) => {
+      const ok = hits.some(([x, y]) => x < b && y > a);
+      const h = esc(p.slice(a, b).trim()).replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/\*/g, '');
+      return `<span class="sent" role="button" tabindex="0" data-ok="${ok ? 1 : 0}">${h}</span>`;
+    }).join(' ') + '</p>';
+  }).join('');
+}
+function proveIt(j, ok) {
+  const s = R.s, c = s.clues[j], el = document.getElementById('after');
+  let tries = 0, over = false;
+  el.innerHTML = `<div class="fb ${ok ? 'yes' : 'no'} popin"><h3>${ok ? 'Good thinking!' : 'Not quite.'}</h3>
+      <p>${ok ? '' : `The answer is: <b>${esc(c.a[0])}</b>. `}Now <b>prove it</b> 🔎 Tap the sentence in the story that shows it.</p></div>
+    <div class="story proof"><div class="prose" id="proofText">${sentencesHTML(s, c.look)}</div></div>
+    <div id="proofMsg" aria-live="polite"></div>`;
+  setTimeout(() => el.querySelector('.fb').scrollIntoView({ block: 'start', behavior: 'smooth' }), 400);
+  const finish = (first, found) => {
+    over = true; R.x.proof[j] = first;
+    logEntry({ game: 'reading', mode: 'story', kind: 'proof', goal: 'inference', item: 'Proof: ' + c.q, ok: first, sid: s.id, story: s.title });
+    if (found) yay();
+    const last = j === s.clues.length - 1;
+    document.getElementById('proofMsg').innerHTML = `<div class="fb ${first ? 'yes' : 'no'} popin"><h3>${first ? '🔎 Case closed!' : found ? 'You found it!' : 'Here’s the proof.'}</h3>
+        <p>${first ? 'That sentence proves it. Great detective work!' : found ? 'Next time, try to find it on the first tap.' : 'The highlighted sentence shows it.'}</p></div>
+      <div class="row"><span></span><button class="go" id="next">${last ? (s.retell ? 'Next: Retell in Order ›' : 'See my score ›') : 'Next clue ›'}</button></div>`;
+    document.getElementById('next').onclick = () => last ? (s.retell ? retellStep() : done()) : clueQ(j + 1);
+    document.getElementById('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  document.querySelectorAll('#proofText .sent').forEach(sp => sp.onclick = () => {
+    if (over) return;
+    if (sp.dataset.ok === '1') { sp.classList.add('good'); return finish(tries === 0, true); }
+    tries++; nope();
+    sp.classList.add('bad'); setTimeout(() => sp.classList.remove('bad'), 800);
+    if (tries >= 2) { document.querySelectorAll('#proofText .sent[data-ok="1"]').forEach(x => x.classList.add('show')); finish(false, false); }
+    else document.getElementById('proofMsg').innerHTML = '<p class="try">Hmm, that sentence doesn’t prove it. Look again!</p>';
+  });
+}
+const ORDER_WORDS = ['First', 'Next', 'Then', 'After that', 'Last'];
+function retellStep() {
+  const s = R.s, ev = s.retell;
+  let at = 0, miss = 0;
+  $app.innerHTML = topbar('Stories', '', `<span class="pill">⭐ ${R.score}</span>`) + stageHead('🔁', 'Retell in Order') + `
+    <div class="qcard popin">What happened in the story? Tap the events in order, from first to last.</div>
+    <ol class="slots">${ev.map((_, k) => `<li class="slot" id="slot${k}"><span class="ow">${ORDER_WORDS[k]}</span><span class="st"></span></li>`).join('')}</ol>
+    <p class="try" id="rtMsg" aria-live="polite"></p>
+    <div class="opts" id="evs">${shuffle(ev.map((t, k) => ({ t, k }))).map(c => `<button class="opt ev" data-k="${c.k}"><span>${esc(c.t)}</span></button>`).join('')}</div>
+    <div id="after"></div>`;
+  wireTop(home);
+  document.querySelectorAll('.ev').forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    if (k !== at) {
+      miss++; nope();
+      b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 700);
+      document.getElementById('rtMsg').textContent = at === 0 ? 'Not yet! What happened first?' : 'Not yet! What happened right after that?';
+      return;
+    }
+    tone([660, 880], .08);
+    document.getElementById('rtMsg').textContent = '';
+    const sl = document.getElementById('slot' + at); sl.classList.add('done'); sl.querySelector('.st').textContent = ev[k];
+    b.remove(); at++;
+    if (at === ev.length) retellDone(miss);
+  });
+  top0();
+}
+function retellDone(miss) {
+  const s = R.s; R.x.retell = miss;
+  logEntry({ game: 'reading', mode: 'story', kind: 'retell', goal: 'retell', item: 'Retell in order: ' + s.title, ok: miss === 0,
+             typed: miss ? miss + (miss === 1 ? ' mix-up' : ' mix-ups') : '', sid: s.id, story: s.title });
+  miss ? nope() : yay();
+  document.getElementById('after').innerHTML = `<div class="fb ${miss ? 'no' : 'yes'} popin"><h3>${miss ? 'You got the whole story in order!' : 'Perfect retell!'}</h3>
+      <p>${miss ? `It took ${miss} ${miss === 1 ? 'try' : 'tries'} to get the order right. ` : 'Every event in the right order on the first try. '}A great retell also has details…</p></div>
+    <div class="row"><span></span><button class="go" id="next">${s.details && s.details.length ? 'Next: Add the details ›' : 'See my score ›'}</button></div>`;
+  document.getElementById('next').onclick = () => s.details && s.details.length ? detailQ(0) : done();
+  document.getElementById('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function detailQ(j) {
+  const s = R.s, d = s.details[j], ev = s.retell[d.i];
+  $app.innerHTML = topbar('Stories', '', `<span class="pill">⭐ ${R.score}</span>`) + stageHead('➕', 'Add a Detail', `${j + 1} of ${s.details.length}`) + `
+    <div class="qcard popin"><span class="qnum">Which detail from the story makes this part of your retell better?</span>${esc(ORDER_WORDS[d.i])}: ${esc(ev)}…</div>
+    <div class="opts">${optsHTML(shuffle(d.a.map((t, k) => ({ t, ok: k === 0 }))), 'ABC')}</div>
+    <div id="after"></div>`;
+  wireTop(home);
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = b.dataset.ok === '1', last = j === s.details.length - 1;
+    document.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('right'); });
+    if (!ok) b.classList.add('wrong');
+    ok ? yay() : nope();
+    R.x.det[j] = ok;
+    logEntry({ game: 'reading', mode: 'story', kind: 'detail', goal: 'retell', item: 'Detail: ' + ev, ok, sid: s.id, story: s.title });
+    document.getElementById('after').innerHTML = `<div class="fb ${ok ? 'yes' : 'no'} popin"><h3>${ok ? 'Yes! That detail is in the story.' : 'Not quite.'}</h3>
+        <p>${ok ? '' : `The detail from the story is: <b>${esc(d.a[0])}</b>.`}</p></div>
+      <div class="row"><span></span><button class="go" id="next">${last ? 'See my score ›' : 'Next ›'}</button></div>`;
+    document.getElementById('next').onclick = () => last ? done() : detailQ(j + 1);
+    document.getElementById('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  top0();
+}
+function extrasHTML() {
+  const x = R.x, s = R.s; if (!x) return '';
+  const cnt = a => a.filter(Boolean).length, chip = (ok, t) => `<span class="xchip ${ok ? 'y' : 'n'}">${t}</span>`, parts = [];
+  const pr = s.predict ? store.get('pred:' + s.id, null) : null;
+  if (pr) parts.push(chip(pr.ok, `🔮 Prediction ${pr.ok ? 'came true' : 'plot twist'}`));
+  if (x.clue.length) parts.push(chip(cnt(x.clue) === x.clue.length, `🕵️ Clues ${cnt(x.clue)} / ${x.clue.length}`));
+  if (x.proof.length) parts.push(chip(cnt(x.proof) === x.proof.length, `🔎 Proof on the first tap ${cnt(x.proof)} / ${x.proof.length}`));
+  if (x.retell != null) parts.push(chip(!x.retell, `🔁 Retell ${x.retell ? x.retell + (x.retell === 1 ? ' mix-up' : ' mix-ups') : 'perfect'}`));
+  if (x.det.length) parts.push(chip(cnt(x.det) === x.det.length, `➕ Details ${cnt(x.det)} / ${x.det.length}`));
+  return parts.length ? `<div class="xrow">${parts.join('')}</div>` : '';
 }
 
 /* ---------- RESULTS ---------- */
@@ -2131,6 +2633,7 @@ function done() {
       ${starRow(k)}
       <div class="big">${score} / ${n}</div>
       <div>${score === n ? 'Perfect! You understood the whole story.' : k >= 2 ? 'Great reading!' : 'Good try! Read it again and try once more.'}${isBest && best != null ? ' New best score!' : ''}</div>
+      ${extrasHTML()}
       ${R.missed.length ? `<div class="review"><h3>Let’s look at these again</h3>${R.missed.map(q => `<div class="rv"><b>${esc(q.q)}</b><span>${esc(q.a[0])}</span></div>`).join('')}</div>` : ''}
       <div class="actions">
         <button class="go" id="again">Try the questions again</button>
@@ -2183,5 +2686,6 @@ home();
 })();
 </script>
 <script src="../results-sync.js?v=1" charset="utf-8"></script>
+<script src="../jack-points.js?v=1" charset="utf-8"></script>
 </body>
 </html>

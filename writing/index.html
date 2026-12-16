@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Writing">
+<title>Jack's Writing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one centered column (max 760px). A level map, then one item at a time: a sentence of tappable words
+   (Fix-It), a paragraph of tappable details (Odd One Out), or answer cards (openings, run-ons). Pink stripe. */
+:root {
+  --sky: #eaf4f6; --sand: #fffaf0; --ink: #1d2b45; --muted: #5d6b82; --line: #cfdce3;
+  --block: #2f63c9; --block-edge: #1d4596; --block-ink: #ffffff; --sun: #f2b544;
+  --pink: #d0478a; --pink-bg: #f8dcea;
+  --good: #2b9a68; --good-bg: #dff3e8; --bad: #d9534f; --bad-bg: #fbe3e2; --btn: #ffffff; --mark: #ffe08a; --mark-ink: #1d2b45;
+  --shadow: 0 2px 0 rgba(29,43,69,.12), 0 8px 24px rgba(29,43,69,.08);
+  --f-ui: ui-rounded, "SF Pro Rounded", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  --f-read: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+    --block: #4d7fe0; --block-edge: #2c58b0; --sun: #f5c35f; --pink: #e879b0; --pink-bg: #3d1f30;
+    --good: #4cc48d; --good-bg: #173a2c; --bad: #ef7a76; --bad-bg: #44201f; --btn: #22304d; --mark: #6b5414; --mark-ink: #fff6dc;
+    --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+  --block: #4d7fe0; --block-edge: #2c58b0; --sun: #f5c35f; --pink: #e879b0; --pink-bg: #3d1f30;
+  --good: #4cc48d; --good-bg: #173a2c; --bad: #ef7a76; --bad-bg: #44201f; --btn: #22304d; --mark: #6b5414; --mark-ink: #fff6dc;
+  --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--sky); color: var(--ink); }
+body { margin: 0; font-family: var(--f-ui); font-size: 18px; line-height: 1.4; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button, a { font: inherit; color: inherit; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.band { height: 14px; background: repeating-linear-gradient(90deg, var(--pink) 0 28px, var(--pink-bg) 28px 56px); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 18px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.topbar { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 14px; }
+.topbar h1 { font-size: 22px; font-weight: 600; margin: 0; flex: 1; text-wrap: balance; }
+.iconbtn { min-width: 48px; height: 48px; padding: 0 14px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--line); background: var(--btn); cursor: pointer; font-weight: 600; text-decoration: none; color: var(--ink); }
+.pill { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+.hero { text-align: center; padding: 6px 0 4px; }
+.hero .sign { font-size: 60px; line-height: 1.1; }
+.hero h2 { font-size: clamp(32px, 6vw, 44px); margin: 4px 0 2px; }
+.hero p { color: var(--muted); margin: 0 auto; max-width: 42ch; }
+.map { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+@media (max-width: 560px) { .map { grid-template-columns: 1fr 1fr; } }
+.lvl { position: relative; text-align: center; background: var(--sand); border: 3px solid var(--line); border-radius: 22px; padding: 14px 8px 12px; cursor: pointer; box-shadow: var(--shadow); display: grid; gap: 2px; justify-items: center; min-height: 150px; align-content: center; }
+.lvl .num { font-size: 15px; font-weight: 800; color: var(--muted); }
+.lvl .ico { font-size: 34px; line-height: 1.2; }
+.lvl .nm { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.lvl .st { font-size: 22px; letter-spacing: 2px; color: var(--line); }
+.lvl .st .on { color: var(--sun); }
+.lvl.boss { background: linear-gradient(160deg, var(--sand), var(--pink-bg)); border-color: var(--pink); }
+.lvl.next { border-color: var(--block); animation: glow 1.6s ease-in-out infinite; }
+.lvl.locked { cursor: default; opacity: .55; box-shadow: none; }
+.lvl .newtag { position: absolute; top: -10px; right: -6px; background: var(--block); color: #fff; font-size: 13px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(47,99,201,0), var(--shadow); } 50% { box-shadow: 0 0 0 6px rgba(47,99,201,.25), var(--shadow); } }
+.note { color: var(--muted); text-align: center; font-size: 15px; margin-top: 18px; }
+
+.card { background: var(--sand); border: 2px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 20px 20px 22px; }
+.stage { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; }
+.stage .sico { font-size: 32px; line-height: 1; }
+.stage b { font-size: 23px; flex: 1; }
+.stage span { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.dots { display: flex; gap: 7px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.dot.g { background: var(--good); } .dot.b { background: var(--bad); } .dot.cur { outline: 3px solid var(--sun); outline-offset: 2px; }
+.ask { font-size: clamp(21px, 3vw, 24px); font-weight: 700; margin: 0 0 12px; }
+.ask small { display: block; font-size: 16px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+/* fix-it sentence: each word is a button */
+.sent { font-family: var(--f-read); font-size: clamp(26px, 4.4vw, 34px); line-height: 1.9; text-align: center; }
+.wd { display: inline-block; border: 0; background: transparent; padding: 0 .14em; margin: 0 .02em; border-radius: 10px; cursor: pointer; font: inherit; color: var(--ink); border-bottom: 3px dotted var(--line); }
+.wd.bad { background: var(--bad-bg); animation: shake .35s; }
+.wd.found { background: var(--mark); color: var(--mark-ink); border-bottom-color: transparent; }
+.wd.fixed { background: var(--good-bg); color: var(--good); font-weight: 700; border-bottom-color: transparent; }
+.wd[disabled] { cursor: default; }
+/* paragraph of details */
+.topic { font-family: var(--f-read); font-size: 22px; font-weight: 700; padding: 12px 16px; border-radius: 16px; background: var(--pink-bg); margin-bottom: 10px; }
+.topic small { display: block; font-family: var(--f-ui); font-size: 14px; font-weight: 800; color: var(--pink); text-transform: uppercase; letter-spacing: .06em; }
+.det { display: block; width: 100%; text-align: start; font-family: var(--f-read); font-size: 21px; line-height: 1.35; padding: 14px 16px; margin-top: 10px; border-radius: 16px; border: 3px solid var(--line); background: var(--btn); cursor: pointer; box-shadow: 0 2px 0 var(--line); }
+.det.plain { cursor: default; box-shadow: none; border-style: dashed; }
+.blank { font-family: var(--f-read); font-size: 21px; padding: 14px 16px; border-radius: 16px; border: 3px dashed var(--pink); color: var(--muted); text-align: center; font-weight: 700; }
+.blank.filled { border-style: solid; border-color: var(--good); background: var(--good-bg); color: var(--ink); text-align: start; }
+.opts { display: grid; gap: 12px; margin-top: 16px; }
+.opts.two { grid-template-columns: 1fr 1fr; }
+.opt { min-height: 64px; width: 100%; text-align: start; padding: 12px 16px; border-radius: 18px; border: 3px solid var(--line); background: var(--btn); cursor: pointer; font-size: 21px; font-weight: 700; box-shadow: 0 2px 0 var(--line); line-height: 1.3; }
+.opts.two .opt { text-align: center; font-family: var(--f-read); font-size: 26px; }
+.opt:active, .det:active { transform: translateY(2px); box-shadow: none; }
+.opt.right, .det.right { border-color: var(--good); background: var(--good-bg); }
+.opt.wrong, .det.wrong { border-color: var(--bad); background: var(--bad-bg); animation: shake .35s; }
+.opt[disabled], .det[disabled] { cursor: default; }
+.opt[disabled]:not(.right):not(.wrong) { opacity: .5; }
+.fb { margin-top: 14px; border-radius: 18px; padding: 12px 16px; border: 2px solid; font-size: 19px; }
+.fb.yes { background: var(--good-bg); border-color: var(--good); }
+.fb.no { background: var(--bad-bg); border-color: var(--bad); }
+.fb b { font-size: 21px; }
+.try { color: var(--bad); font-weight: 700; text-align: center; min-height: 1.4em; margin: 8px 0 0; }
+.row { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+.go { min-height: 60px; padding: 0 28px; border-radius: 16px; border: none; background: var(--block); color: var(--block-ink); font-size: 21px; font-weight: 700; cursor: pointer; box-shadow: inset 0 -4px 0 var(--block-edge); }
+.go:active { transform: translateY(2px); }
+.go.wide { width: 100%; margin-top: 18px; }
+.ghost { min-height: 56px; padding: 0 22px; border-radius: 16px; border: 2px solid var(--line); background: var(--btn); font-size: 19px; font-weight: 700; cursor: pointer; }
+.result { text-align: center; }
+.stars { font-size: 56px; letter-spacing: 6px; line-height: 1; }
+.stars .on { color: var(--sun); } .stars .off { color: var(--line); }
+.big { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 8px 0 2px; }
+.unlock { margin-top: 12px; font-weight: 800; color: var(--block); font-size: 20px; }
+.review { margin-top: 16px; display: grid; gap: 8px; text-align: start; }
+.rv { background: var(--sky); border-radius: 14px; padding: 10px 14px; font-family: var(--f-read); }
+.rv span { color: var(--good); font-weight: 700; }
+.actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+.rank { margin-top: 16px; text-align: left; }
+.rank h3 { font-size: 18px; color: var(--muted); margin: 0 0 8px; text-align: center; }
+.hsrow { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; padding: 8px 10px; border-radius: 12px; font-variant-numeric: tabular-nums; }
+.hsrow:nth-child(odd) { background: rgba(127,127,127,.08); }
+.hsrow.me { background: var(--good-bg); font-weight: 800; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.popin { animation: pop .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .opt.wrong, .det.wrong, .wd.bad, .popin, .lvl.next { animation: none; } }
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+/* ============================================================
+   WRITING, for Jack's report-card goals in writing: "Language conventions / grammar" and "Able to publish a
+   grade-level writing piece" (his teacher: a clear opening sentence, and details that stay on the topic
+   and answer the question).
+   Item types:
+   - fix:  { s: sentence with ONE wrong word, c: the same sentence fixed, o: [2 wrong fixes], why }.
+           The word that differs between s and c is the mistake. Jack taps it, then picks the fix.
+   - odd:  { topic, d: [details…, the one that doesn't belong LAST], why }. He taps the one that doesn't belong.
+   - open: { d: [3 details], a: [best opening sentence first, 2 others], why }.
+   - pick: { ask, s?, a: [best first, 2 others], why } (answer the question; fix a run-on).
+   Each level deals a round from its pool; a ⚡ boss mixes items from other levels, one try each.
+   A level opens when the one before has ⭐⭐ (a boss: when it was beaten). Check with: node tools/check-writing.js
+   ============================================================ */
+const POOLS = {
+  caps: [
+    { s: 'on Sunday, Jack played hockey at the park.', c: 'On Sunday, Jack played hockey at the park.', o: ['ON', 'On,'], why: 'Every sentence starts with a capital letter.' },
+    { s: 'Jack and barry built a fort out of snow.', c: 'Jack and Barry built a fort out of snow.', o: ['barry.', 'BARRY'], why: 'A person’s name starts with a capital letter.' },
+    { s: 'Did you see my new sneakers.', c: 'Did you see my new sneakers?', o: ['sneakers!', 'sneakers,'], why: 'It asks a question, so it ends with a question mark.' },
+    { s: 'We drove to cedarhurst to buy a dreidel.', c: 'We drove to Cedarhurst to buy a dreidel.', o: ['CEDARHURST', 'cedarhurst.'], why: 'The name of a place starts with a capital letter.' },
+    { s: 'my favorite holiday is Chanukah.', c: 'My favorite holiday is Chanukah.', o: ['MY', 'My,'], why: 'Every sentence starts with a capital letter.' },
+    { s: 'Is it time for recess yet.', c: 'Is it time for recess yet?', o: ['yet!', 'yet,'], why: 'It asks a question, so it ends with a question mark.' },
+    { s: 'Ms. Rosen gave Elan a sticker on monday.', c: 'Ms. Rosen gave Elan a sticker on Monday.', o: ['MONDAY.', 'monday!'], why: 'The days of the week start with a capital letter.' },
+    { s: 'Eitan has a big dog named tank.', c: 'Eitan has a big dog named Tank.', o: ['tank!', 'TANK.'], why: 'A pet’s name is a name, so it starts with a capital letter.' },
+    { s: 'Yonatan and i made a volcano for the science fair.', c: 'Yonatan and I made a volcano for the science fair.', o: ['i,', 'I.'], why: 'The word “I” is always a capital letter.' },
+    { s: 'What a huge snowstorm that was,', c: 'What a huge snowstorm that was!', o: ['was?', 'was'], why: 'It shows a big feeling, so it ends with an exclamation point.' },
+    { s: 'We flew to israel for Pesach.', c: 'We flew to Israel for Pesach.', o: ['ISRAEL', 'israel.'], why: 'The name of a country starts with a capital letter.' },
+    { s: 'Ben and his sister went to the library', c: 'Ben and his sister went to the library.', o: ['library?', 'library,'], why: 'A telling sentence ends with a period.' }
+  ],
+  verbs: [
+    { s: 'Sammy and Elan was late for the bus.', c: 'Sammy and Elan were late for the bus.', o: ['is', 'be'], why: 'Sammy and Elan are two people, so we use “were.”' },
+    { s: 'Yesterday, Jack runned all the way home.', c: 'Yesterday, Jack ran all the way home.', o: ['runs', 'running'], why: '“Ran” is the past of “run.” “Runned” isn’t a word.' },
+    { s: 'The dogs barks at the mailman every day.', c: 'The dogs bark at the mailman every day.', o: ['barking', 'barkes'], why: '“The dogs” is more than one, so we say “bark.”' },
+    { s: 'Last night, Barry eated three latkes.', c: 'Last night, Barry ate three latkes.', o: ['eats', 'eating'], why: 'The past of “eat” is “ate.”' },
+    { s: 'Ben have a new hockey stick.', c: 'Ben has a new hockey stick.', o: ['having', 'are'], why: 'For one person, we say “has.”' },
+    { s: 'We goed to the Lego store on Sunday.', c: 'We went to the Lego store on Sunday.', o: ['go', 'going'], why: 'The past of “go” is “went.”' },
+    { s: 'Eitan and I is best friends.', c: 'Eitan and I are best friends.', o: ['am', 'be'], why: '“Eitan and I” means two people, so we use “are.”' },
+    { s: 'Yesterday, Nana bringed us a cake.', c: 'Yesterday, Nana brought us a cake.', o: ['brings', 'bring'], why: 'The past of “bring” is “brought.”' },
+    { s: 'The boys was cheering for the Comets.', c: 'The boys were cheering for the Comets.', o: ['is', 'been'], why: '“The boys” is more than one, so we use “were.”' },
+    { s: 'Elan catched the ball with one hand.', c: 'Elan caught the ball with one hand.', o: ['catching', 'catch'], why: 'The past of “catch” is “caught.”' },
+    { s: 'My sister sing in the school play.', c: 'My sister sings in the school play.', o: ['singing', 'singed'], why: 'For one person, we add an “s”: she sings.' },
+    { s: 'Last week, Yonatan buyed a new book.', c: 'Last week, Yonatan bought a new book.', o: ['buys', 'buying'], why: 'The past of “buy” is “bought.”' }
+  ],
+  commas: [
+    { s: 'We packed apples bananas, and grapes for the trip.', c: 'We packed apples, bananas, and grapes for the trip.', o: ['apples.', 'apple’s'], why: 'Put a comma between the things in a list.' },
+    { s: 'Barrys bike has a flat tire.', c: 'Barry’s bike has a flat tire.', o: ['Barrys’', 'Barry,s'], why: 'The bike belongs to Barry, so we write Barry’s.' },
+    { s: 'I cant find my other sneaker.', c: 'I can’t find my other sneaker.', o: ['cant’', 'ca’nt'], why: '“Can’t” is short for “cannot.” The apostrophe takes the place of the missing letters.' },
+    { s: 'Jack invited Ben Sammy, and Elan to his party.', c: 'Jack invited Ben, Sammy, and Elan to his party.', o: ['Ben.', 'Ben’s'], why: 'Put a comma between the things in a list.' },
+    { s: 'The dogs bone is under the couch.', c: 'The dog’s bone is under the couch.', o: ['dogs,', 'do’gs'], why: 'The bone belongs to the dog, so we write dog’s.' },
+    { s: 'Its time to light the menorah!', c: 'It’s time to light the menorah!', o: ['Its’', 'It,s'], why: '“It’s” means “it is.” The apostrophe shows where the letter is missing.' },
+    { s: 'Dont forget your lunch!', c: 'Don’t forget your lunch!', o: ['Dont’', 'Do’nt'], why: '“Don’t” is short for “do not.”' },
+    { s: 'Sammys magic trick fooled everyone.', c: 'Sammy’s magic trick fooled everyone.', o: ['Sammys’', 'Sammy,s'], why: 'The trick belongs to Sammy, so we write Sammy’s.' },
+    { s: 'We saw lions tigers, and bears at the zoo.', c: 'We saw lions, tigers, and bears at the zoo.', o: ['lions.', 'lion’s'], why: 'Put a comma between the things in a list.' },
+    { s: 'Theyre coming over after school.', c: 'They’re coming over after school.', o: ['Their', 'Theyr’e'], why: '“They’re” is short for “they are.”' },
+    { s: 'Nanas cookies are the best.', c: 'Nana’s cookies are the best.', o: ['Nanas’', 'Nana,s'], why: 'The cookies belong to Nana, so we write Nana’s.' },
+    { s: 'Yes I will help you clean up.', c: 'Yes, I will help you clean up.', o: ['Yes.', 'Yes’'], why: 'Put a comma after “yes” or “no” at the start of a sentence.' }
+  ],
+  odd: [
+    { topic: 'Chanukah is a fun holiday.', d: ['We light the menorah every night.', 'We eat hot, crispy latkes.', 'We play dreidel with our friends.', 'My bike has a shiny bell.'], why: 'The bike has nothing to do with Chanukah.' },
+    { topic: 'Hockey is my favorite sport.', d: ['I love racing down the rink with the puck.', 'Scoring a goal makes me feel like a superstar.', 'My team practices every Sunday.', 'Pancakes taste great with syrup.'], why: 'Pancakes aren’t about hockey.' },
+    { topic: 'Dogs make great pets.', d: ['They are loyal and friendly.', 'They love to play fetch.', 'They help keep your house safe.', 'My cousin lives in Florida.'], why: 'Where your cousin lives isn’t about dogs.' },
+    { topic: 'Winter is a great time to play outside.', d: ['You can build a snowman.', 'You can go sledding down a big hill.', 'You can have a snowball fight.', 'Summer camp starts in July.'], why: 'Summer camp isn’t about playing outside in winter.' },
+    { topic: 'Shabbos is a special day.', d: ['We eat a big meal with our family.', 'We go to shul and hear the Torah reading.', 'We rest from our work.', 'My favorite color is green.'], why: 'Your favorite color isn’t about Shabbos.' },
+    { topic: 'Our class trip to the zoo was exciting.', d: ['We saw a lion nap in the sun.', 'A monkey swung right over our heads.', 'The penguins waddled to their pool.', 'My math homework is due tomorrow.'], why: 'Math homework isn’t about the zoo trip.' },
+    { topic: 'Lego is fun to build with.', d: ['You can make castles, cars, and spaceships.', 'You can follow the instructions or make your own design.', 'Some sets have hundreds of pieces.', 'Grapes grow on vines.'], why: 'Grapes aren’t about Lego.' },
+    { topic: 'It is important to brush your teeth.', d: ['Brushing keeps your teeth clean.', 'It helps stop cavities.', 'It makes your breath smell fresh.', 'Basketball is played with an orange ball.'], why: 'Basketball isn’t about brushing your teeth.' },
+    { topic: 'The library is a great place to visit.', d: ['You can borrow books for free.', 'There are quiet places to read.', 'The librarian helps you find good books.', 'My brother is scared of thunder.'], why: 'Thunder isn’t about the library.' },
+    { topic: 'Purim is a happy holiday.', d: ['We dress up in costumes.', 'We give mishloach manos to our friends.', 'We listen to the Megillah.', 'Our car needs gas.'], why: 'The car isn’t about Purim.' }
+  ],
+  odd2: [
+    { topic: 'Cats are easy pets to take care of.', d: ['They clean themselves.', 'They can stay home alone during the day.', 'They use a litter box.', 'Dogs need to go for a walk every day.'], why: 'This one is about dogs, not about why cats are easy to take care of.' },
+    { topic: 'Basketball is a great way to exercise.', d: ['You run up and down the court.', 'Jumping for rebounds makes your legs strong.', 'Dribbling keeps you moving the whole game.', 'Some basketball players are very famous.'], why: 'Being famous isn’t about exercise.' },
+    { topic: 'Latkes are easy to make.', d: ['You grate some potatoes.', 'You mix in eggs and a little flour.', 'You fry them in hot oil until they are crispy.', 'Sufganiyot are filled with jelly.'], why: 'Sufganiyot aren’t part of making latkes.' },
+    { topic: 'Snow days are fun.', d: ['There is no school.', 'You can sleep late.', 'You can build a snow fort with your friends.', 'Snow is made of tiny ice crystals.'], why: 'That’s true about snow, but it doesn’t tell why snow days are fun.' },
+    { topic: 'Our garden needs a lot of care.', d: ['We water the plants every morning.', 'We pull out the weeds.', 'We put a net over the tomatoes to keep animals away.', 'Tomatoes taste great in a salad.'], why: 'How tomatoes taste isn’t about taking care of the garden.' },
+    { topic: 'Reading before bed is a good habit.', d: ['It helps you calm down after a busy day.', 'You learn new words.', 'It helps you fall asleep.', 'Comic books have lots of pictures.'], why: 'Pictures in comic books don’t tell why reading before bed is good.' },
+    { topic: 'A good friend is kind.', d: ['A good friend shares with you.', 'A good friend helps you up when you fall.', 'A good friend cheers you up when you are sad.', 'A good friend lives on your street.'], why: 'Living nearby isn’t about being kind.' },
+    { topic: 'Penguins are amazing swimmers.', d: ['They use their wings like flippers.', 'They can dive deep to catch fish.', 'Some penguins can swim very fast.', 'Penguins live where it is very cold.'], why: 'Where penguins live doesn’t tell how they swim.' }
+  ],
+  open: [
+    { d: ['First, we sprinkle flour on the table.', 'Next, we braid the dough.', 'Last, we bake it until it is golden.'], a: ['Making challah is fun and easy.', 'Last, we bake it until it is golden.', 'I have a dog named Max.'], why: 'A good opening sentence tells what the whole paragraph is about.' },
+    { d: ['It has a red roof and a big yard.', 'My room is upstairs, next to my sister’s room.', 'We have a swing set in the back.'], a: ['My house is a great place to live.', 'We have a swing set in the back.', 'Pizza is my favorite food.'], why: 'A good opening sentence tells what the whole paragraph is about.' },
+    { d: ['Bring warm boots and gloves.', 'Find a big hill with lots of snow.', 'Hold on tight and zoom down!'], a: ['Here is how to go sledding.', 'Hold on tight and zoom down!', 'Summer is very hot.'], why: 'All the details are steps for sledding, so the opening sentence says that.' },
+    { d: ['They can carry food fifty times heavier than they are.', 'They work together to dig tunnels.', 'Some ants can even swim.'], a: ['Ants are amazing little bugs.', 'Some ants can even swim.', 'I like to eat ice cream.'], why: 'Every detail is something amazing about ants.' },
+    { d: ['We eat matzah.', 'We ask the Four Questions at the Seder.', 'We search for the afikoman.'], a: ['Pesach is a special holiday.', 'We search for the afikoman.', 'My shoes are too small.'], why: 'Every detail is about Pesach.' },
+    { d: ['You can ride your bike to school.', 'Biking makes your legs strong.', 'It is fun to race your friends.'], a: ['There are lots of good reasons to ride a bike.', 'It is fun to race your friends.', 'This paragraph is about some stuff.'], why: 'A good opening sentence tells what the paragraph is about. “Some stuff” doesn’t tell us anything.' },
+    { d: ['Ben is a great goalie.', 'Eitan is our fastest skater.', 'Jack is the team captain.'], a: ['Our hockey team has great players.', 'Jack is the team captain.', 'I went to the dentist today.'], why: 'Every detail is about a player on the team.' },
+    { d: ['Bring a flashlight.', 'Pack a sleeping bag.', 'Don’t forget the marshmallows!'], a: ['Here is what to pack for a camping trip.', 'Don’t forget the marshmallows!', 'I am going to write about some things.'], why: 'All the details are things to pack for camping.' },
+    { d: ['Sharks have rows of sharp teeth.', 'They can smell food from far away.', 'Some sharks swim very fast.'], a: ['Sharks are powerful hunters.', 'Some sharks swim very fast.', 'My cousin has a pet hamster.'], why: 'Every detail shows how sharks hunt.' },
+    { d: ['We light candles on Friday night.', 'We eat challah and fish.', 'We sing zemiros at the table.'], a: ['Friday night dinner is special in my house.', 'We eat challah and fish.', 'I like to play video games.'], why: 'Every detail is about Friday night dinner.' }
+  ],
+  pick: [
+    { ask: 'Question: Why should kids eat breakfast? Pick the best first sentence for the answer.', a: ['Kids should eat breakfast because it gives them energy for the day.', 'Because it is good.', 'Breakfast.'], why: 'A great answer turns the question into a sentence and gives a reason.' },
+    { ask: 'Question: What is your favorite holiday, and why? Pick the best first sentence.', a: ['My favorite holiday is Sukkos because I love eating in the sukkah.', 'Sukkos.', 'Because of the sukkah.'], why: 'A great answer turns the question into a sentence and gives a reason.' },
+    { ask: 'Question: How did Jack save the boat in the story? Pick the best first sentence.', a: ['Jack saved the boat by wrapping it in a plastic tablecloth.', 'With a tablecloth.', 'The boat was red.'], why: 'A great answer uses the words of the question and answers it in a full sentence.' },
+    { ask: 'Question: Why is it important to be kind? Pick the best first sentence.', a: ['It is important to be kind because kindness makes people feel good.', 'Because.', 'Some people are kind.'], why: 'A great answer turns the question into a sentence and gives a reason.' },
+    { ask: 'Question: What makes a good friend? Pick the best first sentence.', a: ['A good friend is someone who is kind and helps you.', 'Helping.', 'I have a lot of friends.'], why: 'A great answer uses the words of the question and answers it in a full sentence.' },
+    { ask: 'This is a run-on sentence. What’s the best way to fix it?', s: 'Jack kicked the ball it flew over the fence.', a: ['Jack kicked the ball. It flew over the fence.', 'Jack kicked the ball, it flew over the fence.', 'Jack kicked. The ball it flew over the fence.'], why: 'A run-on is two sentences squished together. Split it with a period and a capital letter.' },
+    { ask: 'This is a run-on sentence. What’s the best way to fix it?', s: 'Barry was hungry he ate three latkes.', a: ['Barry was hungry. He ate three latkes.', 'Barry was hungry, he ate three latkes.', 'Barry was. Hungry he ate three latkes.'], why: 'A run-on is two sentences squished together. Split it with a period and a capital letter.' },
+    { ask: 'This is a run-on sentence. What’s the best way to fix it?', s: 'It snowed all night the school was closed.', a: ['It snowed all night, so the school was closed.', 'It snowed all night the school, was closed.', 'It snowed. All night the school was closed.'], why: 'You can join two sentences with a comma and a word like “so” or “and.”' },
+    { ask: 'This is a run-on sentence. What’s the best way to fix it?', s: 'Sammy did a magic trick everyone clapped.', a: ['Sammy did a magic trick. Everyone clapped.', 'Sammy did a magic trick, everyone clapped.', 'Sammy did. A magic trick everyone clapped.'], why: 'A run-on is two sentences squished together. Split it with a period and a capital letter.' },
+    { ask: 'This is a run-on sentence. What’s the best way to fix it?', s: 'The dough kept growing Jack punched it.', a: ['The dough kept growing, so Jack punched it.', 'The dough kept growing Jack, punched it.', 'The dough kept. Growing Jack punched it.'], why: 'You can join two sentences with a comma and a word like “so” or “and.”' }
+  ]
+};
+const KIND = { caps: 'fix', verbs: 'fix', commas: 'fix', odd: 'odd', odd2: 'odd', open: 'open', pick: 'pick' };
+const GOAL = { fix: 'grammar', pick: 'grammar', odd: 'organize', open: 'organize' };
+const LEVELS = [
+  { id: 'w1', ico: '🔠', nm: 'Capitals and End Marks', pools: ['caps'], n: 8 },
+  { id: 'w2', ico: '🚫', nm: 'Odd One Out', pools: ['odd'], n: 6 },
+  { id: 'w3', ico: '🏃', nm: 'Verbs That Match', pools: ['verbs'], n: 8 },
+  { id: 'w4', ico: '🚪', nm: 'Best Opening Sentence', pools: ['open'], n: 6 },
+  { id: 'wb1', boss: true, ico: '⚡', nm: 'Boss: Editor’s Desk', pools: ['caps', 'verbs', 'odd', 'open'], n: 10 },
+  { id: 'w5', ico: '✂️', nm: 'Commas and Apostrophes', pools: ['commas'], n: 8 },
+  { id: 'w6', ico: '❓', nm: 'Answer It and Run-ons', pools: ['pick'], n: 6 },
+  { id: 'w7', ico: '🎯', nm: 'Stay on Topic', pools: ['odd2'], n: 6 },
+  { id: 'wb2', boss: true, ico: '⚡', nm: 'Boss: Final Edit', pools: ['caps', 'verbs', 'commas', 'odd2', 'open', 'pick'], n: 12 }
+];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id), app = $('app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem('jackwrite:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('jackwrite:' + k, JSON.stringify(v)); } catch (e) {} } };
+function logEntry(rec) { try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t: Date.now(), game: 'writing' }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} }
+function sendLog() { if (window.JackSync) JackSync.send(); else { try { localStorage.setItem('jackunsent', '1'); } catch (e) {} } }
+let actx = null;
+function tone(fs, d = .1) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); let t = actx.currentTime;
+  fs.forEach(f => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02); t += d * .9; }); } catch (e) {} }
+const yay = () => tone([523, 659, 784], .11), nope = () => tone([220, 196], .14);
+const top0 = () => window.scrollTo(0, 0);
+const starRow = k => '<div class="stars">' + [0, 1, 2].map(i => `<span class="${i < k ? 'on' : 'off'}">★</span>`).join('') + '</div>';
+const miniStars = k => [0, 1, 2].map(i => `<span class="${i < k ? 'on' : ''}">★</span>`).join('');
+const best = () => store.get('best', {});
+function isOpen(i) {
+  if (i === 0 || store.get('openAll', false)) return true;
+  const b = best(), prev = LEVELS[i - 1];
+  if (b[LEVELS[i].id] != null) return true;
+  return (b[prev.id] || 0) >= (prev.boss ? 1 : 2);
+}
+const diffAt = it => { const a = it.s.split(' '), b = it.c.split(' '); return a.findIndex((w, k) => w !== b[k]); };
+
+/* ---------- MAP ---------- */
+function home() {
+  const b = best(); let nextI = -1;
+  LEVELS.forEach((l, i) => { if (nextI < 0 && isOpen(i) && b[l.id] == null) nextI = i; });
+  app.innerHTML = `<div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1></h1><span class="pill">⚡ 2× points</span></div>
+    <div class="hero"><div class="sign">✏️</div><h2>Writing</h2><p>Be the editor! Fix the mistakes, keep every detail on the topic, and start with a great opening sentence.</p></div>
+    <div class="map">${LEVELS.map((l, i) => {
+      const open = isOpen(i);
+      return `<button class="lvl ${l.boss ? 'boss' : ''} ${open ? '' : 'locked'} ${i === nextI ? 'next' : ''}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
+        ${i === nextI ? '<span class="newtag">NEW</span>' : ''}
+        <span class="num">${l.boss ? '⚡ Boss' : 'Level ' + (LEVELS.filter((x, k) => !x.boss && k <= i).length)}</span>
+        <span class="ico">${open ? l.ico : '🔒'}</span><span class="nm">${esc(l.nm.replace('Boss: ', ''))}</span>
+        <span class="st">${l.boss && b[l.id] == null ? '' : miniStars(b[l.id] || 0)}</span></button>`;
+    }).join('')}</div>
+    <p class="note">A level opens when you get ⭐⭐ on the one before it. Beat each ⚡ boss to go on.</p>`;
+  document.querySelectorAll('.lvl:not(.locked)').forEach(btn => btn.onclick = () => start(LEVELS[+btn.dataset.i]));
+  top0();
+}
+
+/* ---------- a round ---------- */
+let G = null;
+function start(l) {
+  /* missed items from last time come first, then the rest of the pool */
+  const missed = store.get('missed:' + l.id, []);
+  const all = l.pools.flatMap(p => POOLS[p].map((it, k) => ({ it, pool: p, key: p + k })));
+  const first = shuffle(all.filter(x => missed.includes(x.key))), rest = shuffle(all.filter(x => !missed.includes(x.key)));
+  let deck = first.concat(rest).slice(0, l.n);
+  if (l.boss) deck = shuffle(l.pools.flatMap(p => shuffle(all.filter(x => x.pool === p)).slice(0, Math.ceil(l.n / l.pools.length) + 1))).slice(0, l.n);
+  G = { l, deck: shuffle(deck), i: 0, right: 0, total: 0, res: [], missedKeys: [], review: [], t0: Date.now() };
+  next();
+}
+function header(title, sub) {
+  const l = G.l, dots = G.deck.map((_, k) => `<span class="dot ${G.res[k] === true ? 'g' : G.res[k] === false ? 'b' : ''} ${k === G.i ? 'cur' : ''}"></span>`).join('');
+  return `<div class="topbar"><button class="iconbtn" id="back">‹ Map</button><h1>${esc(l.nm)}</h1><span class="pill">⭐ ${G.right}</span></div>
+    <div class="dots">${dots}</div><div class="stage"><span class="sico">${title[0]}</span><b>${title[1]}</b><span>${sub || ''}</span></div>`;
+}
+function next() {
+  if (G.i >= G.deck.length) return finish();
+  const x = G.deck[G.i], k = KIND[x.pool];
+  ({ fix: fixIt, odd: oddOne, open: opening, pick: pickOne })[k](x);
+  $('back').onclick = home;
+  top0();
+}
+/* one item done: ok = right on the first try */
+function itemDone(x, ok, fbHTML) {
+  G.res[G.i] = ok; G.total++; if (ok) G.right++; else { G.missedKeys.push(x.key); G.review.push(x); }
+  const last = G.i === G.deck.length - 1;
+  $('after').innerHTML = fbHTML + `<div class="row"><button class="go" id="next">${last ? 'See my score ›' : 'Next ›'}</button></div>`;
+  document.querySelector('.pill').textContent = '⭐ ' + G.right;
+  $('next').onclick = () => { G.i++; next(); };
+  $('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+const boss = () => G.l.boss;
+
+/* Fix-It: tap the word with the mistake, then pick the fix */
+function fixIt(x) {
+  const it = x.it, words = it.s.split(' '), bad = diffAt(it), fix = it.c.split(' ')[bad];
+  let tries = 0;
+  app.innerHTML = header(['🔍', 'Fix-It Sentence'], `${G.i + 1} of ${G.deck.length}`) + `
+    <div class="card popin"><p class="ask">Find the mistake! Tap the word that needs fixing.<small>Look at capitals, end marks, commas, apostrophes and verbs.</small></p>
+      <div class="sent">${words.map((w, k) => `<button class="wd" data-k="${k}">${esc(w)}</button>`).join(' ')}</div>
+      <p class="try" id="msg" aria-live="polite"></p><div id="fixArea"></div><div id="after"></div></div>`;
+  const found = (firstTap, shown) => {
+    document.querySelectorAll('.wd').forEach(b => b.disabled = true);
+    document.querySelector(`.wd[data-k="${bad}"]`).classList.add('found');
+    logEntry({ mode: G.l.id, kind: 'find', goal: 'grammar', item: it.s, ok: firstTap });
+    $('msg').textContent = '';
+    const opts = shuffle([fix, ...it.o]);
+    $('fixArea').innerHTML = `<p class="ask" style="margin-top:14px">${shown ? 'Here’s the mistake. ' : 'You found it! '}How should it be written?</p>
+      <div class="opts two">${opts.map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    document.querySelectorAll('#fixArea .opt').forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === fix;
+      document.querySelectorAll('#fixArea .opt').forEach(y => { y.disabled = true; if (y.dataset.o === fix) y.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      ok ? yay() : nope();
+      logEntry({ mode: G.l.id, kind: 'fix', goal: 'grammar', item: it.s, ok, typed: ok ? undefined : b.dataset.o, ...(ok && firstTap ? { spec: 'fixit' } : {}) });
+      const w = document.querySelector(`.wd[data-k="${bad}"]`); w.textContent = fix; w.classList.remove('found'); w.classList.add('fixed');
+      itemDone(x, ok && firstTap, `<div class="fb ${ok ? 'yes' : 'no'} popin"><b>${ok ? (firstTap ? 'Perfect edit!' : 'Fixed!') : 'Not quite.'}</b> ${esc(it.why)}</div>`);
+    });
+  };
+  document.querySelectorAll('.wd').forEach(b => b.onclick = () => {
+    if (+b.dataset.k === bad) return found(tries === 0);
+    tries++; nope();
+    b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 600);
+    if (tries >= (boss() ? 1 : 2)) return found(false, true);
+    $('msg').textContent = 'That word is fine. Look again!';
+  });
+}
+
+/* Odd One Out: tap the detail that doesn't belong */
+function oddOne(x) {
+  const it = x.it, odd = it.d[it.d.length - 1], ds = shuffle(it.d);
+  app.innerHTML = header(['🚫', 'Odd One Out'], `${G.i + 1} of ${G.deck.length}`) + `
+    <div class="card popin"><p class="ask">Which detail does NOT belong in this paragraph?<small>Every detail should be about the topic sentence.</small></p>
+      <div class="topic"><small>Topic sentence</small>${esc(it.topic)}</div>
+      ${ds.map(d => `<button class="det" data-d="${esc(d)}">${esc(d)}</button>`).join('')}
+      <div id="after"></div></div>`;
+  document.querySelectorAll('.det').forEach(b => b.onclick = () => {
+    const ok = b.dataset.d === odd;
+    document.querySelectorAll('.det').forEach(y => { y.disabled = true; if (y.dataset.d === odd) y.classList.add('right'); });
+    if (!ok) b.classList.add('wrong');
+    ok ? yay() : nope();
+    logEntry({ mode: G.l.id, kind: 'odd', goal: 'organize', item: it.topic, ok, typed: ok ? undefined : b.dataset.d });
+    itemDone(x, ok, `<div class="fb ${ok ? 'yes' : 'no'} popin"><b>${ok ? 'You caught it!' : 'Not quite.'}</b> “${esc(odd)}” doesn’t belong. ${esc(it.why)}</div>`);
+  });
+}
+
+/* Best Opening Sentence: pick the sentence that tells what the whole paragraph is about */
+function opening(x) {
+  const it = x.it, right = it.a[0];
+  app.innerHTML = header(['🚪', 'Best Opening Sentence'], `${G.i + 1} of ${G.deck.length}`) + `
+    <div class="card popin"><p class="ask">This paragraph needs an opening sentence. Which one is best?<small>A good opening sentence tells what the whole paragraph is about.</small></p>
+      <div class="blank" id="blank">? ? ?</div>
+      ${it.d.map(d => `<div class="det plain">${esc(d)}</div>`).join('')}
+      <div class="opts">${shuffle(it.a).map(a => `<button class="opt" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+      <div id="after"></div></div>`;
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = b.dataset.a === right;
+    document.querySelectorAll('.opt').forEach(y => { y.disabled = true; if (y.dataset.a === right) y.classList.add('right'); });
+    if (!ok) b.classList.add('wrong');
+    ok ? yay() : nope();
+    $('blank').textContent = right; $('blank').classList.add('filled');
+    logEntry({ mode: G.l.id, kind: 'open', goal: 'organize', item: it.d[0], ok, typed: ok ? undefined : b.dataset.a });
+    itemDone(x, ok, `<div class="fb ${ok ? 'yes' : 'no'} popin"><b>${ok ? 'Great opening!' : 'Not quite.'}</b> ${esc(it.why)}</div>`);
+  });
+}
+
+/* Answer the question / fix a run-on */
+function pickOne(x) {
+  const it = x.it, right = it.a[0], runon = !!it.s;
+  app.innerHTML = header([runon ? '🛑' : '❓', runon ? 'Fix the Run-on' : 'Answer the Question'], `${G.i + 1} of ${G.deck.length}`) + `
+    <div class="card popin"><p class="ask">${esc(it.ask)}</p>
+      ${runon ? `<div class="topic"><small>Run-on sentence</small>${esc(it.s)}</div>` : ''}
+      <div class="opts">${shuffle(it.a).map(a => `<button class="opt" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+      <div id="after"></div></div>`;
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = b.dataset.a === right;
+    document.querySelectorAll('.opt').forEach(y => { y.disabled = true; if (y.dataset.a === right) y.classList.add('right'); });
+    if (!ok) b.classList.add('wrong');
+    ok ? yay() : nope();
+    logEntry({ mode: G.l.id, kind: runon ? 'runon' : 'answer', goal: runon ? 'grammar' : 'organize', item: it.s || it.ask, ok, typed: ok ? undefined : b.dataset.a });
+    itemDone(x, ok, `<div class="fb ${ok ? 'yes' : 'no'} popin"><b>${ok ? 'Yes!' : 'Not quite.'}</b> ${esc(it.why)}</div>`);
+  });
+}
+
+/* ---------- results ---------- */
+function starsFor(r, n, isBoss) { if (isBoss) return r >= n ? 3 : r >= n - 1 ? 2 : r >= n - 2 ? 1 : 0; const p = r / n; return p >= .95 ? 3 : p >= .8 ? 2 : p >= .6 ? 1 : 0; }
+function finish() {
+  const l = G.l, i = LEVELS.indexOf(l), stars = starsFor(G.right, G.total, l.boss), b = best(), had = b[l.id] || 0;
+  const wasOpen = LEVELS[i + 1] ? isOpen(i + 1) : true, secs = Math.round((Date.now() - G.t0) / 1000);
+  if (b[l.id] == null || stars > had) { b[l.id] = Math.max(stars, had); store.set('best', b); }
+  store.set('missed:' + l.id, G.missedKeys);
+  const t = Date.now();
+  logEntry({ t, round: true, mode: l.id, lvl: l.id, score: G.right, total: G.total, stars, secs,
+             label: `${l.nm}: ${G.right} / ${G.total}`, bonus: Math.max(0, stars - had) * 25 + (l.boss && stars && !had ? 50 : 0) });
+  sendLog();
+  const unlocked = LEVELS[i + 1] && !wasOpen && isOpen(i + 1);
+  if (stars >= 2) yay();
+  let rank = '';
+  if (l.boss) {
+    let rows = []; try { rows = JSON.parse(localStorage.getItem('jacklog') || '[]').filter(e => e.round && e.game === 'writing' && e.lvl === l.id && (!e.who || e.who === 'Jack')).sort((x, y) => y.score - x.score || (x.secs || 999) - (y.secs || 999) || x.t - y.t); } catch (e) {}
+    const pos = rows.findIndex(r => r.t === t) + 1;
+    rank = `<div class="rank"><h3>High scores${pos ? ' · your rank #' + pos : ''}</h3>${rows.slice(0, 5).map((r, k) => `<div class="hsrow${r.t === t ? ' me' : ''}"><span>#${k + 1}</span><span>${r.score} / ${r.total}${r.secs ? ' in ' + Math.floor(r.secs / 60) + ':' + String(r.secs % 60).padStart(2, '0') : ''}</span><span>${new Date(r.t).toLocaleDateString()}</span></div>`).join('')}</div>`;
+  }
+  const rv = it => it.c ? `${esc(it.c)}` : it.topic ? `Doesn’t belong: <span>${esc(it.d[it.d.length - 1])}</span>` : `<span>${esc(it.a[0])}</span>`;
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="back">‹ Map</button><h1>${esc(l.nm)}</h1></div>
+    <div class="card result popin">${starRow(stars)}<div class="big">${G.right} / ${G.total}</div>
+      <div>${stars === 3 ? 'Amazing editing!' : stars === 2 ? 'Great job!' : l.boss ? 'So close! Try the boss again.' : 'Good try! Play again to get ⭐⭐.'}${stars > had && had ? ' New best!' : ''}</div>
+      ${unlocked ? `<div class="unlock">🔓 You unlocked ${LEVELS[i + 1].boss ? 'a ⚡ Boss level' : 'the next level'}!</div>` : ''}
+      ${rank}
+      ${G.review.length ? `<div class="review"><b style="text-align:center">Let’s look at these again</b>${G.review.map(x => `<div class="rv">${rv(x.it)}</div>`).join('')}</div>` : ''}
+      <div class="actions">${unlocked ? '<button class="go" id="nextLvl">Next level ›</button>' : ''}<button class="${unlocked ? 'ghost' : 'go'}" id="again">Play again</button><button class="ghost" id="map">Map</button></div></div>`;
+  $('back').onclick = home; $('map').onclick = home; $('again').onclick = () => start(l);
+  if (unlocked) $('nextLvl').onclick = () => start(LEVELS[i + 1]);
+  top0();
+}
+
+home();
+</script>
+<!-- auto-update -->
+<script>
+/* Auto-update. Safari can keep showing an old copy of a page for up to 10 minutes after it changes.
+   On load: compare this copy with the live one and switch to the new version if they differ.
+   If a newer version appears while the page is open, show a tap-to-update button instead,
+   so a game in progress isn't lost. The ?v= check means it can never reload in a loop. */
+(function () {
+  if (!window.fetch || !window.Promise) return;
+  var path = location.pathname, busy = false;
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function text(url, mode) { return fetch(url, { cache: mode }).then(function (r) { return r.ok ? r.text() : null; }); }
+  function go(v) { location.replace(path + '?v=' + v + location.hash); }
+  function offer(v) {
+    if (document.getElementById('autoUpd')) return;
+    var b = document.createElement('button');
+    b.id = 'autoUpd'; b.type = 'button'; b.textContent = '✨ New update! Tap to get it';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:99;border:none;border-radius:999px;padding:14px 26px;font:600 19px system-ui,sans-serif;background:#2f63c9;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap';
+    b.onclick = function () { go(v); };
+    document.body.appendChild(b);
+  }
+  function check(onLoad) {
+    if (busy) return; busy = true;
+    Promise.all([text(location.href, 'force-cache'), text(path + '?t=' + Date.now(), 'no-store')]).then(function (r) {
+      var mine = r[0], live = r[1];
+      if (!mine || !live || mine === live) return;
+      var v = hash(live);
+      if (new URLSearchParams(location.search).get('v') === v) return;
+      if (onLoad) go(v); else offer(v);
+    }).catch(function () {}).then(function () { busy = false; });
+  }
+  check(true);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
+})();
+</script>
+<script src="../results-sync.js?v=1" charset="utf-8"></script>
+<script src="../jack-points.js?v=1" charset="utf-8"></script>
+</body>
+</html>

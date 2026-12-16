@@ -62,32 +62,86 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
 .text b { display: block; font-size: 28px; }
 .text span { color: var(--muted); font-size: 16px; }
 .testbadge { display: inline-block; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; background: #f2b544; color: #1d2b45 !important; font-weight: 800; font-size: 16px; }
+.goalbadge { display: inline-block; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; background: #2f63c9; color: #fff !important; font-weight: 800; font-size: 15px; }
+.write .stripe { background: repeating-linear-gradient(90deg, #d0478a 0 28px, #f8dcea 28px 56px); }
+.pasuk .stripe { background: repeating-linear-gradient(90deg, #b8860b 0 28px, #f6e7bf 28px 56px); }
+
+/* player card and daily mission */
+.player { display: flex; align-items: center; gap: 16px; background: var(--sand); border: 2px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); padding: 14px 18px; margin: 18px 0 14px; }
+.avbtn { flex: none; width: 84px; height: 84px; border-radius: 24px; border: 3px solid var(--block); background: var(--sky); font-size: 52px; line-height: 1; cursor: pointer; display: grid; place-items: center; position: relative; }
+.avbtn::after { content: "✎"; position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; background: var(--block); color: #fff; font-size: 15px; display: grid; place-items: center; }
+.pinfo { flex: 1; min-width: 0; }
+.pname { font-size: 15px; font-weight: 700; color: var(--muted); }
+.pts { font-size: 34px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pts small { font-size: 18px; color: var(--muted); font-weight: 700; }
+.pbar { height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+.pbar i { display: block; height: 100%; background: linear-gradient(90deg, #f2b544, #e07a2e); border-radius: 99px; }
+.pnext { font-size: 15px; color: var(--muted); }
+.mission { background: var(--sand); border: 2px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); padding: 14px 18px; margin: 0 0 22px; }
+.mission.done { border-color: #2b9a68; }
+.mhead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.mhead b { font-size: 22px; flex: 1; }
+.streak { font-weight: 800; color: #e07a2e; white-space: nowrap; }
+.task { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.task:first-of-type { border-top: 0; }
+.task .ti { font-size: 28px; width: 36px; text-align: center; }
+.task .tt { flex: 1; font-weight: 600; }
+.task .tg { flex: none; min-width: 64px; text-align: center; padding: 8px 12px; border-radius: 14px; background: var(--block); color: #fff; font-weight: 800; }
+.task.ok .tt { color: var(--muted); text-decoration: line-through; }
+.task.ok .tg { background: #2b9a68; }
+.mnote { color: var(--muted); font-size: 15px; margin: 6px 0 0; }
+.avsheet { position: fixed; inset: 0; background: rgba(10,16,30,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.avpanel { width: min(760px, 100%); max-height: 88vh; overflow-y: auto; background: var(--sand); border-radius: 26px 26px 0 0; padding: 16px 18px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.avtop { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; position: sticky; top: -16px; background: var(--sand); padding: 6px 0; }
+.avtop b { flex: 1; font-size: 22px; }
+.avclose { min-height: 48px; padding: 0 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--sky); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.avgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.av { border: 3px solid var(--line); border-radius: 18px; background: var(--sky); padding: 10px 6px; text-align: center; cursor: pointer; font: inherit; color: var(--ink); }
+.av .ae { font-size: 40px; line-height: 1.1; display: block; }
+.av .an { font-size: 14px; font-weight: 700; display: block; }
+.av .aw { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+.av.on { border-color: var(--block); background: var(--sand); }
+.av.locked { cursor: default; opacity: .55; }
+.av.locked .ae { filter: grayscale(1); }
+.avh { font-size: 15px; color: var(--muted); font-weight: 700; margin: 14px 0 6px; }
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1>Jack's Games</h1>
+  <section class="player" id="player" aria-label="Jack's points"></section>
+  <section class="mission" id="mission" aria-label="Today's mission"></section>
   <p class="sub">Pick a game to play.</p>
   <div class="games">
+    <a class="game read" href="reading/">
+      <div class="stripe"></div>
+      <div class="art"><div class="book">📖</div></div>
+      <div class="text"><span class="goalbadge">🕵️ Clue Detective</span><b>Reading</b><span>Read, predict, prove it, retell</span></div>
+    </a>
+    <a class="game pasuk" href="pasuk/">
+      <div class="stripe"></div>
+      <div class="art"><div class="times" style="color:#b8860b;font-size:44px;font-family:var(--f-heb)">וַיֵּרָא</div></div>
+      <div class="text"><span class="goalbadge">⚡ 2× points</span><b>Build the Pasuk</b><span>Break the words apart, then translate</span></div>
+    </a>
+    <a class="game write" href="writing/">
+      <div class="stripe"></div>
+      <div class="art"><div class="book">✏️</div></div>
+      <div class="text"><span class="goalbadge">⚡ 2× points</span><b>Writing</b><span>Fix-it sentences, odd one out, openings</span></div>
+    </a>
+    <a class="game math" href="math/">
+      <div class="stripe"></div>
+      <div class="art"><div class="times">56 <span>÷</span> 7</div></div>
+      <div class="text"><span class="goalbadge">⚡ 2× points</span><b>Math</b><span>Times tables, division, area, fractions</span></div>
+    </a>
+    <a class="game chumash" href="chumash/">
+      <div class="stripe"></div>
+      <div class="art"><div class="times" style="color:#2f9e8f;font-size:44px;font-family:var(--f-heb)">חֻמָּשׁ</div></div>
+      <div class="text"><span class="testbadge" id="chumashTest" hidden></span><b>Chumash</b><span>Vayera: the story, the words, the worksheet</span></div>
+    </a>
     <a class="game heb" href="shorashim/">
       <div class="stripe"></div>
       <div class="art"><div class="blocks"><span class="blk">ש</span><span class="blk">ר</span><span class="blk">ש</span></div></div>
       <div class="text"><b>Shorashim</b><span>36 shorashim from Parshas Vayera</span></div>
-    </a>
-    <a class="game math" href="math/">
-      <div class="stripe"></div>
-      <div class="art"><div class="times">6 <span>×</span> 7</div></div>
-      <div class="text"><b>Times Tables</b><span>Beat the clock or earn 3 stars</span></div>
-    </a>
-    <a class="game read" href="reading/">
-      <div class="stripe"></div>
-      <div class="art"><div class="book">📖</div></div>
-      <div class="text"><b>Reading</b><span>Read a story, answer the questions</span></div>
-    </a>
-    <a class="game chumash" href="chumash/">
-      <div class="stripe"></div>
-      <div class="art"><div class="times" style="color:#2f9e8f;font-size:44px;font-family:var(--f-heb)">וַיֵּרָא</div></div>
-      <div class="text"><span class="testbadge" id="chumashTest" hidden></span><b>Chumash</b><span>Vayera: the story, the words, the worksheet</span></div>
     </a>
     <a class="game vocab" href="vocab/">
       <div class="stripe"></div>
@@ -176,5 +230,56 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
 })();
 </script>
 <script src="results-sync.js?v=1" charset="utf-8"></script>
+<script src="jack-points.js?v=1" charset="utf-8"></script>
+<script>
+/* Jack's player card (points, rank, avatar), today's mission, and the avatar collection. Data: jack-points.js. */
+(function () {
+  if (!window.JackPoints) return;
+  var P = window.JackPoints, $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function render() {
+    var r = P.update(), B = r.bank, rank = P.rankOf(B.total), M = r.mission, streak = P.streakOf(B.missions);
+    var next = P.AVATARS.filter(function (a) { return a.pts && a.pts > B.total; })[0];
+    var prevPts = P.AVATARS.filter(function (a) { return a.pts && a.pts <= B.total; }).map(function (a) { return a.pts; }).pop() || 0;
+    var pct = next ? Math.round(100 * (B.total - prevPts) / (next.pts - prevPts)) : 100;
+    $('player').innerHTML = '<button class="avbtn" id="avBtn" type="button" aria-label="Change avatar">' + P.worn() + '</button>' +
+      '<div class="pinfo"><div class="pname">Jack · ' + rank[1] + ' ' + rank[2] + (B.hist[P.dayKey(Date.now())] ? ' · +' + B.hist[P.dayKey(Date.now())] + ' today' : '') + '</div>' +
+      '<div class="pts">' + B.total.toLocaleString() + ' <small>points</small></div>' +
+      '<div class="pbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="pnext">' + (next ? (next.pts - B.total).toLocaleString() + ' more to unlock ' + next.e + ' ' + esc(next.n) : 'Every points avatar unlocked!') + '</div></div>';
+    $('avBtn').onclick = openAv;
+    var mEl = $('mission');
+    if (M.shabbos) { mEl.hidden = true; return; }
+    var all = M.done === M.tasks.length;
+    mEl.className = 'mission' + (all ? ' done' : '');
+    mEl.innerHTML = '<div class="mhead"><b>🎯 Today’s Mission</b>' + (streak ? '<span class="streak">🔥 ' + streak + (streak === 1 ? ' day' : ' days') + '</span>' : '') + '</div>' +
+      M.tasks.map(function (t) { return '<a class="task' + (t.done ? ' ok' : '') + '" href="' + t.href + '"><span class="ti">' + t.ico + '</span><span class="tt">' + esc(t.txt) + '</span><span class="tg">' + (t.done ? '✓' : 'Go ›') + '</span></a>'; }).join('') +
+      '<p class="mnote">' + (all ? '🎉 Mission complete! +100 points. Come back tomorrow for a new one.' : 'Finish all ' + M.tasks.length + ' for a +100 bonus. Report-card games earn ⚡ double points.') + '</p>';
+  }
+  function openAv() {
+    var B = P.bank(), w = P.worn();
+    var cell = function (a) {
+      var ok = P.earned(a, B), n = P.need(a, B);
+      return '<button type="button" class="av' + (a.e === w ? ' on' : '') + (ok ? '' : ' locked') + '" data-e="' + a.e + '"' + (ok ? '' : ' aria-disabled="true"') + '>' +
+        '<span class="ae">' + a.e + '</span><span class="an">' + esc(a.n) + '</span>' +
+        '<span class="aw">' + (a.e === w ? 'Wearing' : ok ? 'Tap to wear' : esc(n.txt) + (n.need > 1 ? ' (' + Math.min(n.have, n.need).toLocaleString() + '/' + n.need.toLocaleString() + ')' : '')) + '</span></button>';
+    };
+    var groups = [['Free', function (a) { return !P.need(a, B); }], ['Points', function (a) { return a.pts; }],
+                  ['Daily missions', function (a) { return a.missions || a.streak; }], ['Special', function (a) { return a.spec; }]];
+    var d = document.createElement('div');
+    d.className = 'avsheet'; d.id = 'avSheet';
+    d.innerHTML = '<div class="avpanel" role="dialog" aria-label="Avatars"><div class="avtop"><b>Your avatars</b><button class="avclose" type="button" id="avClose">Done</button></div>' +
+      groups.map(function (g) { return '<div class="avh">' + g[0] + '</div><div class="avgrid">' + P.AVATARS.filter(g[1]).map(cell).join('') + '</div>'; }).join('') + '</div>';
+    document.body.appendChild(d);
+    var close = function () { d.remove(); render(); };
+    $('avClose').onclick = close;
+    d.onclick = function (e) { if (e.target === d) close(); };
+    d.querySelectorAll('.av:not(.locked)').forEach(function (b) { b.onclick = function () { P.wear(b.dataset.e); d.remove(); openAv(); }; });
+  }
+  render();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && !$('avSheet')) render(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) render(); });
+})();
+</script>
 </body>
 </html>

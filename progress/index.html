@@ -112,6 +112,17 @@ h3 { font-size: 17px; margin: 16px 0 6px; }
 .seg button { border: 0; background: var(--btn); color: var(--ink); padding: 6px 12px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 36px; }
 .seg button.on { background: var(--block); color: var(--block-ink); }
 h2 .seg { font-size: 15px; }
+.ptop { display: flex; align-items: center; gap: 14px; padding: 4px 0 12px; border-bottom: 1px solid var(--line); }
+.ptop .av { font-size: 44px; line-height: 1; }
+.ptop .big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ptop .gm { color: var(--muted); font-size: 15px; }
+.garea { font-size: 14px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 2px; }
+.goal { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.goal:last-child { border-bottom: 0; }
+.goal .gt { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.goal .gn { font-weight: 700; }
+.mark { display: inline-block; font-size: 13px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: #fdf0d2; color: #1d2b45; margin-left: 6px; vertical-align: 2px; }
+.mark.next { background: var(--good-bg); color: var(--good); }
 </style>
 </head>
 <body>
@@ -119,7 +130,10 @@ h2 .seg { font-size: 15px; }
   <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1>Jack's Progress</h1></div>
   <div class="srcrow"><p class="sub" id="src"></p><button class="ghost small" id="refresh" type="button" hidden>↻ Refresh</button></div>
 
-  <h2 style="margin-top:14px">Latest</h2>
+  <h2 style="margin-top:14px">Report card goals</h2>
+  <div class="card" id="goals"></div>
+
+  <h2>Latest</h2>
   <div class="card" id="day"></div>
 
   <section id="readyWrap" hidden>
@@ -165,8 +179,9 @@ h2 .seg { font-size: 15px; }
 </main>
 <script src="../chumash/ready.js?v=2" charset="utf-8"></script>
 <script>
-const NAMES = { reading: 'Reading', shorashim: 'Shorashim', vocab: 'Vocabulary', times: 'Times Tables', chumash: 'Chumash', clock: 'Telling Time' };
-const GAME_ORDER = ['reading', 'clock', 'shorashim', 'vocab', 'times', 'chumash'];
+const NAMES = { reading: 'Reading', shorashim: 'Shorashim', vocab: 'Vocabulary', times: 'Times Tables', chumash: 'Chumash', clock: 'Telling Time',
+  pasuk: 'Build the Pasuk', writing: 'Writing', math: 'Math: next units', mission: 'Daily mission' };
+const GAME_ORDER = ['mission', 'reading', 'pasuk', 'writing', 'math', 'clock', 'shorashim', 'vocab', 'times', 'chumash'];
 const MODES = {
   reading: { story: 'Story', adventure: 'Choose your path' },
   times: { clock: 'Beat the Clock', quiz: 'Star Quiz' },
@@ -176,6 +191,11 @@ const MODES = {
     x1: '1. Quarters', x2: '2. Count by 5s', xboss3: '3. Boss: 5-minute times', x4: '4. To the minute', x5: '5. Time words', xboss6: '6. Boss: any time',
     x7: '7. Real watch (lines)', x8: '8. Roman numerals', xboss9: '9. Boss: all the faces', x10: '10. AM, PM and noon', x11: '11. How long?', xtest: '12. The Watch Test (harder)' },
   shorashim: { quiz: 'Quiz', match: 'Match' },
+  pasuk: { level: 'Levels', blitz: 'Word Blitz (boss)' },
+  writing: { w1: 'Capitals and End Marks', w2: 'Odd One Out', w3: 'Verbs That Match', w4: 'Best Opening Sentence', wb1: 'Boss: Editor’s Desk',
+    w5: 'Commas and Apostrophes', w6: 'Answer It and Run-ons', w7: 'Stay on Topic', wb2: 'Boss: Final Edit' },
+  math: { div: 'Division', area: 'Area', frac: 'Fractions', 'div-boss': 'Division boss', 'area-boss': 'Area boss', 'frac-boss': 'Fractions boss' },
+  mission: { daily: 'Daily mission' },
   vocab: { quiz: 'Quiz', same: 'Same or Opposite', mini: 'Mini-Stories', clue: 'Context Clue Detective', pc: 'Pardon or Condemn?' },
   chumash: { story: 'The Story', words: 'Word Match', cross: 'Cross It Out', match: 'Malach Match', build: 'Build the Answer', quiz: 'Word Quiz',
     'sp-bank': 'Spelling: Letter Bank', 'sp-keys': 'Spelling: Aleph-Bet Keys', 'sp-write': 'Spelling: Look, Cover, Write',
@@ -503,9 +523,44 @@ $('refresh').onclick = () => fetchRemote(true);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fetchRemote(false); });
 setInterval(() => { if (document.visibilityState === 'visible') fetchRemote(false); }, 120000);
 
+
+/* ---------- Report card goals (Dec 2026 report card) ----------
+   The new games log each answer with a `goal`. For each goal: the last 14 days (right / answered, days
+   practiced) and the change from the 14 days before. Points, avatar and missions come from the newest
+   `game: 'points'` entry, which the iPad keeps up to date (jack-points.js). */
+const GOALS = [
+  { id: 'inference', area: 'Reading', name: 'Inferential comprehension', mark: '2', how: 'Prediction stops, Clue Detective and “prove it” in Reading' },
+  { id: 'retell', area: 'Reading', name: 'Retelling with details', mark: 'goal', how: 'Retell in Order and Add a Detail in Reading' },
+  { id: 'translate', area: 'Chumash', name: 'Can translate pesukim', mark: '2', how: 'Build the Pasuk' },
+  { id: 'grammar', area: 'Writing', name: 'Language conventions / grammar', mark: '2', how: 'Fix-It sentences and run-ons in Writing' },
+  { id: 'organize', area: 'Writing', name: 'Publishing a writing piece: clear opening, details on topic', mark: '2', how: 'Odd One Out, Best Opening Sentence and Answer the Question in Writing' },
+  { id: 'division', area: 'Math', name: 'Multiplication and division with 0, 1, 6, 7, 8 and 9', mark: 'next', how: 'Math: Division' },
+  { id: 'area', area: 'Math', name: 'Multiplication and area', mark: 'next', how: 'Math: Area' },
+  { id: 'fractions', area: 'Math', name: 'Fractions as numbers', mark: 'next', how: 'Math: Fractions' }
+];
+function renderGoals(entries) {
+  const el = $('goals'), now = Date.now(), D = 86400000;
+  const ans = entries.filter(e => e.goal && isAnswer(e));
+  const pts = entries.filter(e => e.game === 'points').sort((a, b) => a.t - b.t).pop();
+  const missions = entries.filter(e => e.game === 'mission' && e.round).length;
+  let top = '';
+  if (pts) top = `<div class="ptop"><span class="av">${esc(pts.avatar || '🧢')}</span><div><div class="big">${(pts.total || 0).toLocaleString()} points</div>
+    <div class="gm">${pts.day === dayKey(now) ? '+' + (pts.today || 0) + ' today · ' : ''}${pts.streak ? '🔥 ' + pts.streak + '-day mission streak · ' : ''}${pts.missions || missions} daily mission${(pts.missions || missions) === 1 ? '' : 's'} done · ${pts.avatars || 0} avatars</div></div></div>`;
+  let lastArea = '';
+  const rows = GOALS.map(g => {
+    const mine = ans.filter(e => e.goal === g.id), recent = mine.filter(e => e.t > now - 14 * D), before = mine.filter(e => e.t <= now - 14 * D && e.t > now - 28 * D);
+    const st = stat(recent), pv = stat(before), days = new Set(recent.map(e => dayKey(e.t))).size, last = mine.length ? mine[mine.length - 1].t : 0;
+    const head = g.area !== lastArea ? `<div class="garea">${g.area}</div>` : ''; lastArea = g.area;
+    const mark = g.mark === '2' ? '<span class="mark">report card: 2</span>' : g.mark === 'next' ? '<span class="mark next">next unit</span>' : '<span class="mark">teacher’s goal</span>';
+    const trend = st.n >= 5 && pv.n >= 5 ? ` · ${st.pct > pv.pct ? '▲ up' : st.pct < pv.pct ? '▼ down' : 'same as'} from ${pv.pct}% the 2 weeks before` : '';
+    return head + `<div class="goal"><div class="gt"><span class="gn">${esc(g.name)}${mark}</span>${st.n ? `<span class="score ${cls(st.pct)}">${st.pct}%</span>` : ''}</div>
+      <div class="line">${st.n ? `${st.right} of ${st.n} right in the last 2 weeks, on ${days} day${days === 1 ? '' : 's'}${trend}` : last ? 'Nothing in the last 2 weeks · last practiced ' + esc(whenStr(last)) : 'Not started yet'} · ${esc(g.how)}</div></div>`;
+  }).join('');
+  el.innerHTML = top + rows;
+}
 function renderAll() {
   const entries = jackOnly(current()), ix = buildIndex(entries);
-  renderDay(ix); renderReady(entries); renderClock(entries); renderHistory(ix); renderTrends(ix); renderLists(entries); renderTotals(entries);
+  renderGoals(entries); renderDay(ix); renderReady(entries); renderClock(entries); renderHistory(ix); renderTrends(ix); renderLists(entries); renderTotals(entries);
   window.__IX = ix;
 }
 let rsz = null;

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Times Tables">
-<title>Jack's Times Tables</title>
+<meta name="apple-mobile-web-app-title" content="Math">
+<title>Jack's Math</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: one centered column (max 620px). Problem written like a worksheet line, big number pad underneath. Same palette as Jack's other games. */
@@ -114,6 +114,45 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-o
 .hsrow { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; padding: 8px 10px; border-radius: 12px; font-variant-numeric: tabular-nums; }
 .hsrow:nth-child(odd) { background: rgba(127,127,127,.08); }
 .hsrow.me { background: var(--good-bg, #dff3e8); font-weight: 800; }
+/* next units: division, area, fractions */
+.units { margin-top: 30px; }
+.units .label { margin-top: 0; }
+.unit { background: var(--sand); border: 2px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 14px; margin-top: 12px; }
+.unit.locked { opacity: .6; box-shadow: none; }
+.uhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.uhead .ui { font-size: 30px; }
+.uhead b { font-size: 21px; flex: 1; }
+.uhead span { color: var(--muted); font-size: 15px; font-weight: 600; }
+.lvls { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ulv { position: relative; min-height: 86px; border-radius: 16px; border: 3px solid var(--line); background: var(--btn); cursor: pointer; display: grid; place-items: center; align-content: center; gap: 2px; padding: 6px 4px; font-weight: 800; }
+.ulv .t { font-size: 20px; line-height: 1.1; }
+.ulv .s { font-size: 12px; color: var(--muted); font-weight: 700; text-align: center; line-height: 1.15; }
+.ulv .st { font-size: 15px; letter-spacing: 1px; color: var(--line); }
+.ulv .st .on { color: var(--sun); }
+.ulv.boss { border-color: var(--sun); background: linear-gradient(160deg, var(--btn), rgba(242,181,68,.25)); }
+.ulv.next { border-color: var(--block); box-shadow: 0 0 0 4px rgba(47,99,201,.2); }
+.ulv.locked { cursor: default; opacity: .5; }
+.ulv .newtag { position: absolute; top: -9px; right: -6px; background: var(--block); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.qtext { font-size: 22px; font-weight: 700; text-align: center; margin: 0 0 10px; }
+.pic { display: flex; flex-direction: column; align-items: center; margin: 4px 0 8px; }
+.pic svg { max-width: 100%; height: auto; }
+.pic svg text { font-family: var(--f-ui); font-weight: 800; fill: var(--ink); }
+.eq.small { font-size: clamp(44px, 11vw, 68px); }
+.unit-ans { font-size: clamp(40px, 9vw, 60px); }
+.frac { display: inline-grid; grid-template-rows: auto auto; justify-items: center; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; vertical-align: middle; }
+.frac span:first-child { border-bottom: 4px solid currentColor; padding: 0 .12em .06em; }
+.frac span:last-child { padding-top: .06em; }
+.chs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.ch { min-height: 96px; border-radius: 18px; border: 3px solid var(--line); background: var(--btn); cursor: pointer; font-size: 36px; box-shadow: 0 3px 0 var(--line); color: var(--ink); }
+.ch .frac span:first-child { border-bottom-width: 3px; }
+.ch.txt { font-size: 22px; font-weight: 800; }
+.ch.right { border-color: var(--good); background: var(--good-bg); }
+.ch.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.ch[disabled] { cursor: default; }
+.ch[disabled]:not(.right):not(.wrong) { opacity: .5; }
+.why { min-height: 28px; margin-top: 10px; font-size: 19px; font-weight: 700; text-align: center; }
+.why.no { color: var(--bad); } .why.yes { color: var(--good); }
+.unlock { margin-top: 12px; font-weight: 800; color: var(--block); font-size: 20px; }
 </style>
 </head>
 <body>
@@ -171,7 +210,7 @@ function rankHTML(game, mode, low, t) {
 
 /* ---------- HOME ---------- */
 function home(msg = '') {
-  stopClock(); G = null;
+  stopClock(); G = null; U = null; stopUClock();
   const bc = store.get('clock:' + key(), null), bq = store.get('quiz:' + key(), null);
   app.innerHTML = `
     <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a></div>
@@ -185,12 +224,15 @@ function home(msg = '') {
       <button class="mode" id="mClock"><div class="ico">⏱️</div><b>Beat the Clock</b><span>As many as you can in 1:30</span><span class="best">${bc != null ? 'Best: ' + bc : ''}</span></button>
       <button class="mode" id="mQuiz"><div class="ico">⭐</div><b>Star Quiz</b><span>20 problems, earn 3 stars</span><span class="best">${bq != null ? 'Best: ' + bq + ' / 20' : ''}</span></button>
     </div>
-    <div class="warn" id="warn">${msg}</div>`;
+    <div class="warn" id="warn">${msg}</div>
+    <section class="units" id="next"></section>`;
+  renderUnits();
   document.querySelectorAll('.tbl[data-t]').forEach(b => b.onclick = () => { const t = +b.dataset.t; tables.has(t) ? tables.delete(t) : tables.add(t); saveTables(); home(); });
   $('allBtn').onclick = () => { tables = tables.size === 11 ? new Set() : new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); saveTables(); home(); };
   const need = () => tables.size ? true : ($('warn').textContent = 'Pick at least one table first.', false);
   $('mClock').onclick = () => need() && play('clock');
   $('mQuiz').onclick = () => need() && play('quiz');
+  if (location.hash === '#next' && !home.scrolled) { home.scrolled = true; setTimeout(() => $('next').scrollIntoView({ block: 'start' }), 50); }
 }
 
 /* ---------- PLAY (both modes) ----------
@@ -315,6 +357,283 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { e.preventDefault(); press('del'); }
   else if (e.key === 'Enter') { e.preventDefault(); press('ok'); }
 });
+/* ============================================================
+   NEXT UNITS: the math Jack's class does next (report card, 3rd grade): division with 6, 7, 8 and 9,
+   multiplication and area, and fractions as numbers. For his report-card goals: double points.
+   Each unit is a row of levels; a level opens when the one before has ⭐⭐ (9 of 10). The ⚡ boss of a unit
+   is 10 right in 90 seconds (a wrong answer takes 5 seconds off) and opens the next unit.
+   Number answers use the keypad; fractions are tapped. Logged as game 'math' with mode div / area / frac.
+   ============================================================ */
+const UNITS = [
+  { id: 'div', ico: '➗', nm: 'Division', goal: 'division', sub: 'Divide by 6, 7, 8 and 9',
+    levels: [{ id: 'd1', t: 'Warm-up', s: '÷ 2, 3, 4, 5, 10' }, { id: 'd2', t: '÷ 6', s: 'Divide by 6' }, { id: 'd3', t: '÷ 7', s: 'Divide by 7' },
+             { id: 'd4', t: '÷ 8', s: 'Divide by 8' }, { id: 'd5', t: '÷ 9', s: 'Divide by 9' }, { id: 'd6', t: '? ×', s: 'Missing number' },
+             { id: 'db', t: '⚡', s: 'Boss: × and ÷', boss: true }] },
+  { id: 'area', ico: '🟦', nm: 'Area', goal: 'area', sub: 'Multiplication and area',
+    levels: [{ id: 'a1', t: '▦', s: 'Count the squares' }, { id: 'a2', t: 'r × c', s: 'Rows times columns' }, { id: 'a3', t: '▭', s: 'Side lengths' },
+             { id: 'a4', t: '? cm', s: 'Missing side' }, { id: 'a5', t: '▙', s: 'Two rectangles' }, { id: 'ab', t: '⚡', s: 'Boss: Area', boss: true }] },
+  { id: 'frac', ico: '🍕', nm: 'Fractions', goal: 'fractions', sub: 'Fractions as numbers',
+    levels: [{ id: 'f1', t: '◔', s: 'Name the part' }, { id: 'f2', t: '0—1', s: 'Number line' }, { id: 'f3', t: '>', s: 'Which is bigger?' },
+             { id: 'f4', t: '=', s: 'Equal fractions' }, { id: 'fb', t: '⚡', s: 'Boss: Fractions', boss: true }] }
+];
+const U_N = 10, U_BOSS_MS = 90000;
+let U = null, uTimer = null;
+function stopUClock() { clearInterval(uTimer); uTimer = null; }
+const ubest = () => store.get('ubest', {});
+const unitOpen = ui => ui === 0 || store.get('uopenAll', false) || (ubest()[UNITS[ui - 1].levels.slice(-1)[0].id] || 0) >= 1 || UNITS[ui].levels.some(l => ubest()[l.id] != null);
+function levelOpen(ui, li) {
+  if (!unitOpen(ui)) return false;
+  if (li === 0 || store.get('uopenAll', false)) return true;
+  const b = ubest(), L = UNITS[ui].levels, prev = L[li - 1];
+  return b[L[li].id] != null || (b[prev.id] || 0) >= (prev.boss ? 1 : 2);
+}
+function renderUnits() {
+  const el = $('next'); if (!el) return;
+  const b = ubest(); let nextId = null;
+  UNITS.forEach((u, ui) => u.levels.forEach((l, li) => { if (!nextId && levelOpen(ui, li) && b[l.id] == null) nextId = l.id; }));
+  const ms = k => [0, 1, 2].map(i => `<span class="${i < k ? 'on' : ''}">★</span>`).join('');
+  el.innerHTML = `<div class="label">Next units <small>⚡ 2× points</small></div>` + UNITS.map((u, ui) => {
+    const open = unitOpen(ui);
+    return `<div class="unit ${open ? '' : 'locked'}"><div class="uhead"><span class="ui">${open ? u.ico : '🔒'}</span><b>${u.nm}</b><span>${open ? u.sub : 'Beat the ' + UNITS[ui - 1].nm + ' boss to open'}</span></div>
+      <div class="lvls">${u.levels.map((l, li) => { const o = levelOpen(ui, li);
+        return `<button class="ulv ${l.boss ? 'boss' : ''} ${o ? '' : 'locked'} ${l.id === nextId ? 'next' : ''}" data-u="${ui}" data-l="${li}" ${o ? '' : 'aria-disabled="true"'}>${l.id === nextId ? '<span class="newtag">NEW</span>' : ''}
+          <span class="t">${o ? l.t : '🔒'}</span><span class="s">${l.s}</span><span class="st">${l.boss && b[l.id] == null ? '' : ms(b[l.id] || 0)}</span></button>`; }).join('')}</div></div>`;
+  }).join('');
+  el.querySelectorAll('.ulv:not(.locked)').forEach(btn => btn.onclick = () => uStart(+btn.dataset.u, +btn.dataset.l));
+}
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const fr = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+
+/* ---------- question makers: { kind: 'num', eq: [parts], ans } or { kind: 'pick', html, opts: [{h, ok}], why } ---------- */
+function divQ(divs, k0 = 1) { const d = pick(divs), k = rnd(k0, 10); return { kind: 'num', eq: [String(d * k), '÷', String(d), '=', '?'], ans: k, item: `${d * k} ÷ ${d}`, why: `${d} × ${k} = ${d * k}, so ${d * k} ÷ ${d} = ${k}` }; }
+function missQ() {
+  const a = rnd(2, 9), b = pick([6, 7, 8, 9]), c = a * b, f = rnd(0, 2);
+  if (f === 0) return { kind: 'num', eq: ['?', '×', String(b), '=', String(c)], ans: a, item: `? × ${b} = ${c}`, why: `${a} × ${b} = ${c}` };
+  if (f === 1) return { kind: 'num', eq: [String(b), '×', '?', '=', String(c)], ans: a, item: `${b} × ? = ${c}`, why: `${b} × ${a} = ${c}` };
+  return { kind: 'num', eq: [String(c), '÷', '?', '=', String(a)], ans: b, item: `${c} ÷ ? = ${a}`, why: `${c} ÷ ${b} = ${a}, because ${a} × ${b} = ${c}` };
+}
+function mixQ() { return Math.random() < .5 ? divQ([6, 7, 8, 9]) : (() => { const a = rnd(2, 9), b = pick([6, 7, 8, 9]); return { kind: 'num', eq: [String(a), '×', String(b), '=', '?'], ans: a * b, item: `${a} × ${b}`, why: `${a} × ${b} = ${a * b}` }; })(); }
+const C = { fill: '#7fb3e6', fill2: '#f2b544', line: '#1d4596' };
+function gridSVG(r, c, size, labels) {
+  const u = size, W = c * u, H = r * u, pad = labels ? 40 : 6;
+  let g = '';
+  for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) g += `<rect x="${pad + j * u}" y="${6 + i * u}" width="${u}" height="${u}" fill="${C.fill}" stroke="${C.line}" stroke-width="2"/>`;
+  const lab = labels ? `<text x="${pad + W / 2}" y="${H + 36}" text-anchor="middle" font-size="22">${c} units</text><text x="${pad - 10}" y="${6 + H / 2}" text-anchor="end" dominant-baseline="middle" font-size="22">${r}</text>` : '';
+  return `<svg viewBox="0 0 ${W + pad + 10} ${H + (labels ? 46 : 12)}" width="${W + pad + 10}">${g}${lab}</svg>`;
+}
+function rectSVG(w, h, wl, hl, inside) {
+  const sc = Math.min(36, 300 / Math.max(w, h)), W = w * sc, H = h * sc;
+  return `<svg viewBox="0 0 ${W + 90} ${H + 56}" width="${W + 90}"><rect x="60" y="8" width="${W}" height="${H}" fill="${C.fill}" stroke="${C.line}" stroke-width="3" rx="4"/>
+    <text x="${60 + W / 2}" y="${H + 40}" text-anchor="middle" font-size="22">${wl}</text>
+    <text x="50" y="${8 + H / 2}" text-anchor="end" dominant-baseline="middle" font-size="22">${hl}</text>
+    ${inside ? `<text x="${60 + W / 2}" y="${8 + H / 2}" text-anchor="middle" dominant-baseline="middle" font-size="22">${inside}</text>` : ''}</svg>`;
+}
+function twoRectSVG(a, b, c, d) {   /* rectangle a wide × b tall, and next to it c wide × d tall, bottoms lined up */
+  const sc = Math.min(32, 300 / Math.max(a + c, b, d)), H = Math.max(b, d) * sc, x0 = 70, y0 = 10;
+  const r1 = `<rect x="${x0}" y="${y0 + H - b * sc}" width="${a * sc}" height="${b * sc}" fill="${C.fill}" stroke="${C.line}" stroke-width="3"/>`;
+  const r2 = `<rect x="${x0 + a * sc}" y="${y0 + H - d * sc}" width="${c * sc}" height="${d * sc}" fill="${C.fill2}" stroke="${C.line}" stroke-width="3"/>`;
+  const t = (x, y, s, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" font-size="20">${s}</text>`;
+  return `<svg viewBox="0 0 ${x0 + (a + c) * sc + 74} ${H + 50}" width="${x0 + (a + c) * sc + 74}">${r1}${r2}
+    ${t(x0 + a * sc / 2, y0 + H + 22, a + ' cm')}${t(x0 + a * sc + c * sc / 2, y0 + H + 22, c + ' cm')}
+    ${t(x0 - 8, y0 + H - b * sc / 2, b + ' cm', 'end')}${t(x0 + (a + c) * sc + 8, y0 + H - d * sc / 2, d + ' cm', 'start')}</svg>`;
+}
+function areaQ(lv) {
+  if (lv === 'a1') { const r = rnd(2, 5), c = rnd(2, 6); return { kind: 'num', pic: gridSVG(r, c, 40), q: 'How many square units are in this rectangle?', ans: r * c, unit: 'square units', item: `count ${r} by ${c}`, why: `${r} rows of ${c} = ${r * c} square units` }; }
+  if (lv === 'a2') { const r = rnd(3, 8), c = rnd(3, 9); return { kind: 'num', pic: gridSVG(r, c, Math.min(34, 330 / c), true), q: `${r} rows of ${c} squares. What is the area?`, ans: r * c, unit: 'square units', item: `${r} rows × ${c}`, why: `${r} × ${c} = ${r * c} square units` }; }
+  if (lv === 'a3') { const w = rnd(2, 10), h = rnd(2, 9); return { kind: 'num', pic: rectSVG(w, h, w + ' cm', h + ' cm'), q: 'What is the area of this rectangle?', ans: w * h, unit: 'square cm', item: `area ${w} cm × ${h} cm`, why: `${w} × ${h} = ${w * h} square cm` }; }
+  if (lv === 'a4') { const w = rnd(3, 9), h = rnd(2, 9); return { kind: 'num', pic: rectSVG(w, h, w + ' cm', '? cm', 'Area = ' + w * h + ' sq cm'), q: 'What is the missing side?', ans: h, unit: 'cm', item: `missing side ${w * h} ÷ ${w}`, why: `${w} × ${h} = ${w * h}, so the missing side is ${h} cm` }; }
+  const a = rnd(2, 5), b = rnd(3, 7), c = rnd(2, 5), d = rnd(2, b - 1);
+  return { kind: 'num', pic: twoRectSVG(a, b, c, d), q: 'What is the area of the whole shape?', ans: a * b + c * d, unit: 'square cm', item: `two rectangles ${a}×${b} + ${c}×${d}`, why: `${a} × ${b} = ${a * b}, ${c} × ${d} = ${c * d}, and ${a * b} + ${c * d} = ${a * b + c * d}` };
+}
+function barSVG(n, d, color = C.fill2) {
+  const W = 360, w = W / d; let g = '';
+  for (let i = 0; i < d; i++) g += `<rect x="${4 + i * w}" y="4" width="${w}" height="70" fill="${i < n ? color : '#fffdf7'}" stroke="${C.line}" stroke-width="3"/>`;
+  return `<svg viewBox="0 0 ${W + 8} 78" width="${W + 8}">${g}</svg>`;
+}
+function pieSVG(n, d) {
+  const r = 80, cx = 90, cy = 90; let g = '';
+  for (let i = 0; i < d; i++) {
+    const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d;
+    g += `<path d="M${cx},${cy} L${cx + r * Math.cos(a0)},${cy + r * Math.sin(a0)} A${r},${r} 0 0 1 ${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} Z" fill="${i < n ? C.fill2 : '#fffdf7'}" stroke="${C.line}" stroke-width="3"/>`;
+  }
+  return `<svg viewBox="0 0 180 180" width="180">${g}</svg>`;
+}
+function lineSVG(n, d) {
+  const W = 400, x0 = 30, L = W - 60; let g = `<line x1="${x0}" y1="40" x2="${x0 + L}" y2="40" stroke="${C.line}" stroke-width="4"/>`;
+  for (let i = 0; i <= d; i++) { const x = x0 + i * L / d; g += `<line x1="${x}" y1="28" x2="${x}" y2="52" stroke="${C.line}" stroke-width="${i % d === 0 ? 4 : 3}"/>`; }
+  g += `<text x="${x0}" y="80" text-anchor="middle" font-size="22">0</text><text x="${x0 + L}" y="80" text-anchor="middle" font-size="22">1</text>`;
+  g += `<circle cx="${x0 + n * L / d}" cy="40" r="11" fill="#e07a2e" stroke="#1d2b45" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} 92" width="${W}">${g}</svg>`;
+}
+function fracOpts(right, wrongs) {
+  const seen = new Set([right.join('/')]), opts = [{ h: fr(...right), ok: true }];
+  for (const w of wrongs) { const k = w.join('/'); if (!seen.has(k) && w[1] > 0 && opts.length < 4) { seen.add(k); opts.push({ h: fr(...w), ok: false }); } }
+  return shuffle(opts);
+}
+function fracQ(lv) {
+  if (lv === 'f1') {
+    const d = pick([2, 3, 4, 6, 8]), n = rnd(1, d - 1), pie = d <= 4 && Math.random() < .5;
+    return { kind: 'pick', pic: pie ? pieSVG(n, d) : barSVG(n, d), q: 'What fraction is shaded?', item: `shaded ${n}/${d}`,
+      opts: fracOpts([n, d], [[d - n, d], [n, d + 1], [d, n], [1, d], [n, d * 2]]), why: `${d} equal parts, ${n} shaded: ${n}/${d}` };
+  }
+  if (lv === 'f2') {
+    const d = pick([2, 3, 4, 6, 8]), n = rnd(1, d - 1);
+    return { kind: 'pick', pic: lineSVG(n, d), q: 'What fraction is the dot at?', item: `number line ${n}/${d}`,
+      opts: fracOpts([n, d], [[n, d + 1], [n + 1, d], [n - 1 || n + 2, d], [d - n, d], [1, n + 1]]), why: `From 0 to 1 is cut into ${d} equal parts. The dot is ${n} part${n > 1 ? 's' : ''} from 0: ${n}/${d}` };
+  }
+  if (lv === 'f3') {
+    if (Math.random() < .5) {   /* same bottom number: more parts is bigger */
+      const d = pick([3, 4, 6, 8]), a = rnd(1, d - 1); let b = rnd(1, d - 1); while (b === a) b = rnd(1, d - 1);
+      const big = Math.max(a, b);
+      return { kind: 'pick', q: 'Which fraction is bigger?', item: `compare ${a}/${d} and ${b}/${d}`,
+        opts: [{ h: fr(a, d), ok: a === big }, { h: fr(b, d), ok: b === big }],
+        why: `Same size parts (${d}ths), so more parts is bigger: ${big}/${d}` };
+    }
+    const n = pick([1, 2, 3]), d1 = pick([2, 3, 4]); let d2 = pick([4, 6, 8]); if (d2 === d1) d2 = 8;   /* same top number: smaller pieces are smaller */
+    const big = d1 < d2 ? d1 : d2;
+    if (n >= Math.min(d1, d2)) return fracQ('f3');
+    return { kind: 'pick', q: 'Which fraction is bigger?', item: `compare ${n}/${d1} and ${n}/${d2}`,
+      opts: [{ h: fr(n, d1), ok: d1 === big }, { h: fr(n, d2), ok: d2 === big }],
+      why: `Both have ${n} part${n > 1 ? 's' : ''}, but ${big}ths are bigger pieces than ${d1 === big ? d2 : d1}ths. So ${n}/${big} is bigger.` };
+  }
+  if (lv === 'f4') {
+    const t = rnd(0, 2);
+    if (t === 0) { const d = pick([2, 3, 4, 5, 6, 8]); return { kind: 'pick', q: 'Which fraction is equal to 1 whole?', item: `${d}/${d} = 1`,
+      opts: fracOpts([d, d], [[1, d], [d - 1, d], [d, 1], [d + 1, d], [d - 1, d + 1]]), why: `${d}/${d} means all ${d} parts out of ${d}: one whole` }; }
+    if (t === 1) { const w = pick([2, 3]), d = pick([2, 3, 4]); return { kind: 'pick', q: `Which fraction is equal to ${w}?`, item: `${w * d}/${d} = ${w}`,
+      opts: fracOpts([w * d, d], [[d, w * d], [w, d], [d, d], [w, w * d], [w * d, w * d]]), why: `${w * d}/${d} is ${w * d} parts, and every ${d} parts make 1 whole, so it equals ${w}` }; }
+    const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]]), m = 2;
+    return { kind: 'pick', pic: barSVG(a, b) + '<div style="height:8px"></div>' + barSVG(a * m, b * m), q: `Which fraction is the same as ${a}/${b}?`, item: `${a}/${b} = ${a * m}/${b * m}`,
+      opts: fracOpts([a * m, b * m], [[a, b * m], [a * m, b], [a + 1, b * m], [a, b + 1]]),
+      why: `The bars show it: ${a}/${b} covers the same amount as ${a * m}/${b * m}` };
+  }
+  return fracQ(pick(['f1', 'f2', 'f3', 'f4']));
+}
+function makeQ(ui, l) {
+  const id = l.id;
+  if (ui === 0) return id === 'd1' ? divQ([2, 3, 4, 5, 10]) : id === 'd2' ? divQ([6], 0) : id === 'd3' ? divQ([7], 0) : id === 'd4' ? divQ([8], 0) : id === 'd5' ? divQ([9], 0) : id === 'd6' ? missQ() : (Math.random() < .3 ? missQ() : mixQ());
+  if (ui === 1) return areaQ(l.boss ? pick(['a2', 'a3', 'a4', 'a5']) : id);
+  return fracQ(l.boss ? pick(['f1', 'f2', 'f3', 'f4']) : id);
+}
+
+/* ---------- play a level ---------- */
+function uStart(ui, li) {
+  stopUClock();
+  const u = UNITS[ui], l = u.levels[li];
+  U = { ui, li, u, l, i: 0, right: 0, done: 0, marks: [], missed: [], typed: '', locked: false, last: '', boss: !!l.boss, end: 0 };
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${u.ico} ${u.nm}: ${l.s}</h1></div>
+    ${U.boss ? `<div class="status"><span class="clock" id="clk">1:30</span><span class="pill" id="sc">0 / ${U_N}</span></div><div class="timebar"><i id="tb" style="width:100%"></i></div>`
+             : `<div class="status"><div class="dots" id="dots"></div><span class="pill" id="sc"></span></div>`}
+    <div class="sheet" id="sheet"><div id="qa"></div><div class="why" id="why"></div></div><div id="input"></div>`;
+  $('quit').onclick = () => { stopUClock(); U = null; home(); };
+  if (U.boss) { U.end = Date.now() + U_BOSS_MS; uTimer = setInterval(uTick, 200); }
+  uNext();
+}
+function uTick() {
+  if (!U || !$('clk')) return stopUClock();
+  const left = Math.max(0, U.end - Date.now()), s = Math.ceil(left / 1000);
+  $('clk').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  $('clk').classList.toggle('low', s <= 10);
+  $('tb').style.width = (left / U_BOSS_MS * 100) + '%';
+  if (left <= 0 && !U.over) { stopUClock(); uFinish(false); }
+}
+function uNext() {
+  let q, tries = 0;
+  do { q = makeQ(U.ui, U.l); tries++; } while (q.item === U.last && tries < 8);
+  U.q = q; U.last = q.item; U.typed = ''; U.locked = false;
+  $('sheet').className = 'sheet'; $('why').textContent = ''; $('why').className = 'why';
+  if (q.kind === 'num') {
+    $('qa').innerHTML = (q.pic ? `<div class="pic">${q.pic}</div>` : '') + (q.q ? `<p class="qtext">${q.q}</p>` : '') +
+      `<div class="eq ${q.pic ? 'unit-ans' : 'small'}" id="eqU">${q.eq ? q.eq.map(p => p === '?' ? '<span class="ans empty" id="ansU"></span>' : `<span>${p}</span>`).join('') : `<span class="ans empty" id="ansU"></span><span style="font-size:.45em;color:var(--muted)">${q.unit}</span>`}</div>`;
+    $('input').innerHTML = `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" data-k="${n}">${n}</button>`).join('')}
+      <button class="key del" data-k="del" aria-label="Erase">⌫</button><button class="key" data-k="0">0</button><button class="key go" data-k="ok" aria-label="Check answer">✓</button></div>`;
+    document.querySelectorAll('#input .key').forEach(b => b.onclick = () => uPress(b.dataset.k));
+  } else {
+    $('qa').innerHTML = (q.pic ? `<div class="pic">${q.pic}</div>` : '') + `<p class="qtext">${q.q}</p>`;
+    $('input').innerHTML = `<div class="chs">${q.opts.map((o, k) => `<button class="ch" data-k="${k}">${o.h}</button>`).join('')}</div>`;
+    document.querySelectorAll('#input .ch').forEach(b => b.onclick = () => uPick(b));
+  }
+  uDraw();
+}
+function uDraw() {
+  if (!U) return;
+  const a = $('ansU'); if (a) { a.textContent = U.typed; a.classList.toggle('empty', !U.typed); }
+  if (U.boss) $('sc').textContent = `${U.right} / ${U_N}`;
+  else { $('dots').innerHTML = Array.from({ length: U_N }, (_, i) => `<span class="dot ${U.marks[i] === true ? 'g' : U.marks[i] === false ? 'b' : ''}"></span>`).join('');
+         $('sc').textContent = `${Math.min(U.done + 1, U_N)} of ${U_N}`; }
+}
+function uPress(k) {
+  if (!U || U.locked || U.q.kind !== 'num') return;
+  if (k === 'del') U.typed = U.typed.slice(0, -1);
+  else if (k === 'ok') { if (U.typed) uCheck(+U.typed === U.q.ans, U.typed); return; }
+  else if (U.typed.length < 3) U.typed = (U.typed === '0' ? '' : U.typed) + k;
+  uDraw();
+}
+function uPick(b) {
+  if (!U || U.locked) return;
+  const o = U.q.opts[+b.dataset.k];
+  document.querySelectorAll('#input .ch').forEach((x, k) => { x.disabled = true; if (U.q.opts[k].ok) x.classList.add('right'); });
+  if (!o.ok) b.classList.add('wrong');
+  uCheck(o.ok, o.h.replace(/<[^>]+>/g, ' ').trim().replace(/\s+/g, '/'));
+}
+function uCheck(ok, typed) {
+  const q = U.q;
+  U.locked = true;
+  logAnswer({ game: 'math', mode: U.boss ? U.u.id + '-boss' : U.u.id, goal: U.u.goal, lvl: U.l.id, item: q.item, ok, typed });
+  U.done++; U.marks.push(ok);
+  if (ok) { U.right++; tone([660, 880], .08); }
+  else { U.missed.push(q); tone([220, 196], .14); if (U.boss) U.end -= 5000; }
+  $('sheet').className = 'sheet ' + (ok ? 'ok' : 'no');
+  $('why').className = 'why ' + (ok ? 'yes' : 'no');
+  $('why').textContent = ok ? '' : q.why;
+  uDraw();
+  const over = U.boss ? U.right >= U_N : U.done >= U_N;
+  setTimeout(() => { if (!U || U.over) return; over ? uFinish(true) : uNext(); }, ok ? 650 : 2300);
+}
+function uFinish(byCount) {
+  stopUClock();
+  const { u, l, ui, li } = U; U.over = true;
+  const b = ubest(), had = b[l.id] || 0, nextOpenBefore = l.boss ? unitOpen(ui + 1 < UNITS.length ? ui + 1 : ui) : levelOpen(ui, li + 1);
+  let stars, label, score, total, secs = 0;
+  if (U.boss) {
+    secs = Math.max(0, Math.round((U.end - Date.now()) / 1000));
+    const won = byCount && U.right >= U_N;
+    stars = !won ? 0 : secs >= 40 ? 3 : secs >= 20 ? 2 : 1;
+    score = won ? secs : 0; total = U_N;
+    label = won ? `${u.nm} boss: beat it with ${secs} sec left` : `${u.nm} boss: ${U.right} of ${U_N} before time ran out`;
+  } else {
+    score = U.right; total = U_N;
+    stars = score >= 10 ? 3 : score >= 9 ? 2 : score >= 8 ? 1 : 0;
+    label = `${u.nm}: ${l.s}: ${score} / ${total}`;
+  }
+  if ((stars > had) || (b[l.id] == null && (!U.boss || stars))) { b[l.id] = Math.max(stars, had); store.set('ubest', b); }
+  const t = logRound({ game: 'math', mode: U.boss ? u.id + '-boss' : u.id, goal: u.goal, lvl: l.id, score, total, stars, label,
+    bonus: Math.max(0, stars - had) * 25 + (U.boss && stars && !had ? 50 : 0), ...(U.boss && stars ? { spec: 'mathboss' } : {}) });
+  sendLog();
+  const opened = l.boss ? (ui + 1 < UNITS.length && !nextOpenBefore && unitOpen(ui + 1)) : (li + 1 < u.levels.length && !nextOpenBefore && levelOpen(ui, li + 1));
+  if (stars >= 2) tone([523, 659, 784], .12);
+  const missed = [...new Map(U.missed.map(q => [q.item, q])).values()];
+  U = null;
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${u.ico} ${u.nm}: ${l.s}</h1></div>
+    <div class="result"><div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('')}</div>
+      <div class="big">${l.boss ? (stars ? secs + ' sec left' : score === 0 && byCount ? '' : 'Time’s up!') : score + ' / ' + total}</div>
+      <div>${l.boss ? (stars ? '⚡ Boss beaten!' : 'So close! Try the boss again.') : stars === 3 ? 'Perfect!' : stars === 2 ? 'Great job!' : 'Keep practicing! Get 9 of 10 to open the next level.'}</div>
+      ${opened ? `<div class="unlock">🔓 You unlocked ${l.boss ? 'the ' + UNITS[ui + 1].nm + ' unit' : 'the next level'}!</div>` : ''}
+      ${l.boss ? rankHTML('math', u.id + '-boss', false, t).replace('High scores', 'Boss high scores') : ''}
+      ${missed.length ? `<div class="missed"><h3>Let’s look at these again</h3><div class="facts" style="grid-template-columns:1fr">${missed.map(q => `<div class="fact" style="font-size:17px">${q.why}</div>`).join('')}</div></div>` : ''}
+      <div class="actions">${opened ? `<button class="btnbig" id="nx">Next ›</button>` : ''}<button class="${opened ? 'ghost' : 'btnbig'}" id="again">Play again</button><button class="ghost" id="menu">Menu</button></div></div>`;
+  $('quit').onclick = () => home(); $('menu').onclick = () => home();
+  $('again').onclick = () => uStart(ui, li);
+  if (opened) $('nx').onclick = () => l.boss ? uStart(ui + 1, 0) : uStart(ui, li + 1);
+}
+document.addEventListener('keydown', e => {
+  if (!U || !U.q || U.q.kind !== 'num') return;
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); uPress(e.key); }
+  else if (e.key === 'Backspace') { e.preventDefault(); uPress('del'); }
+  else if (e.key === 'Enter') { e.preventDefault(); uPress('ok'); }
+});
+
 home();
 </script>
 <!-- auto-update -->
@@ -352,5 +671,6 @@ home();
 })();
 </script>
 <script src="../results-sync.js?v=1" charset="utf-8"></script>
+<script src="../jack-points.js?v=1" charset="utf-8"></script>
 </body>
 </html>

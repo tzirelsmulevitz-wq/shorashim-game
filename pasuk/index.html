@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Build the Pasuk">
+<title>Build the Pasuk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one centered column (max 760px). A level map, then each level: the pasuk, Break It Down (word cards),
+   and Translate (Hebrew words in a row, English tiles underneath). Same palette as Jack's other games, with a gold stripe. */
+:root {
+  --sky: #eaf4f6; --sand: #fffaf0; --ink: #1d2b45; --muted: #5d6b82; --line: #cfdce3;
+  --block: #2f63c9; --block-edge: #1d4596; --block-ink: #ffffff; --sun: #f2b544;
+  --gold: #b8860b; --gold-bg: #f6e7bf; --pre: #2f63c9; --pre-bg: #dbe6fb; --mid: #9a6a00; --mid-bg: #fbe8b4; --end: #2b9a68; --end-bg: #dff3e8;
+  --good: #2b9a68; --good-bg: #dff3e8; --bad: #d9534f; --bad-bg: #fbe3e2; --btn: #ffffff;
+  --shadow: 0 2px 0 rgba(29,43,69,.12), 0 8px 24px rgba(29,43,69,.08);
+  --f-ui: ui-rounded, "SF Pro Rounded", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  --f-heb: "Times New Roman", "Arial Hebrew", "SBL Hebrew", serif;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+    --block: #4d7fe0; --block-edge: #2c58b0; --sun: #f5c35f; --gold: #e0b34a; --gold-bg: #3a3222;
+    --pre: #8fb0ff; --pre-bg: #22355e; --mid: #f0c75e; --mid-bg: #45391a; --end: #4cc48d; --end-bg: #173a2c;
+    --good: #4cc48d; --good-bg: #173a2c; --bad: #ef7a76; --bad-bg: #44201f; --btn: #22304d;
+    --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+  --block: #4d7fe0; --block-edge: #2c58b0; --sun: #f5c35f; --gold: #e0b34a; --gold-bg: #3a3222;
+  --pre: #8fb0ff; --pre-bg: #22355e; --mid: #f0c75e; --mid-bg: #45391a; --end: #4cc48d; --end-bg: #173a2c;
+  --good: #4cc48d; --good-bg: #173a2c; --bad: #ef7a76; --bad-bg: #44201f; --btn: #22304d;
+  --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--sky); color: var(--ink); }
+body { margin: 0; font-family: var(--f-ui); font-size: 18px; line-height: 1.4; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button, a { font: inherit; color: inherit; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.band { height: 14px; background: repeating-linear-gradient(90deg, var(--gold) 0 28px, var(--gold-bg) 28px 56px); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 18px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.topbar { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 14px; }
+.topbar h1 { font-size: 22px; font-weight: 600; margin: 0; flex: 1; text-wrap: balance; }
+.iconbtn { min-width: 48px; height: 48px; padding: 0 14px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--line); background: var(--btn); cursor: pointer; font-weight: 600; text-decoration: none; color: var(--ink); }
+.pill { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.heb { font-family: var(--f-heb); direction: rtl; }
+
+/* map */
+.hero { text-align: center; padding: 6px 0 4px; }
+.hero .sign { font-family: var(--f-heb); font-size: 60px; color: var(--gold); line-height: 1.1; direction: rtl; }
+.hero h2 { font-size: clamp(32px, 6vw, 44px); margin: 4px 0 2px; }
+.hero p { color: var(--muted); margin: 0 auto; max-width: 40ch; }
+.legend { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 14px 0 4px; font-size: 15px; font-weight: 700; }
+.legend span { padding: 3px 10px; border-radius: 999px; }
+.lp { background: var(--pre-bg); color: var(--pre); } .lm { background: var(--mid-bg); color: var(--mid); } .le { background: var(--end-bg); color: var(--end); }
+.map { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+@media (max-width: 560px) { .map { grid-template-columns: 1fr 1fr; } }
+.lvl { position: relative; text-align: center; background: var(--sand); border: 3px solid var(--line); border-radius: 22px; padding: 14px 8px 12px; cursor: pointer; box-shadow: var(--shadow); display: grid; gap: 2px; justify-items: center; min-height: 150px; align-content: center; }
+.lvl .num { font-size: 15px; font-weight: 800; color: var(--muted); }
+.lvl .ref { font-family: var(--f-heb); font-size: 30px; line-height: 1.15; direction: rtl; color: var(--gold); }
+.lvl .nm { font-size: 15px; font-weight: 700; }
+.lvl .st { font-size: 22px; letter-spacing: 2px; color: var(--line); }
+.lvl .st .on { color: var(--sun); }
+.lvl.boss { background: linear-gradient(160deg, var(--sand), var(--gold-bg)); border-color: var(--gold); }
+.lvl.next { border-color: var(--block); animation: glow 1.6s ease-in-out infinite; }
+.lvl.locked { cursor: default; opacity: .55; box-shadow: none; }
+.lvl .lock { font-size: 30px; }
+.lvl .newtag { position: absolute; top: -10px; right: -6px; background: var(--block); color: #fff; font-size: 13px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(47,99,201,.0), var(--shadow); } 50% { box-shadow: 0 0 0 6px rgba(47,99,201,.25), var(--shadow); } }
+.note { color: var(--muted); text-align: center; font-size: 15px; margin-top: 18px; }
+
+/* the pasuk */
+.card { background: var(--sand); border: 2px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 20px 20px 22px; }
+.pasuk { font-family: var(--f-heb); direction: rtl; font-size: clamp(30px, 5.2vw, 42px); line-height: 1.6; text-align: center; }
+.pasuk .w { display: inline-block; padding: 0 .12em; border-radius: 8px; }
+.pasuk .w.key { background: var(--gold-bg); }
+.ctx { margin: 14px 0 0; font-size: 19px; text-align: center; }
+.ctx b { color: var(--gold); }
+.stage { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; }
+.stage .sico { font-size: 32px; line-height: 1; }
+.stage b { font-size: 23px; flex: 1; }
+.stage span { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.go { min-height: 60px; padding: 0 28px; border-radius: 16px; border: none; background: var(--block); color: var(--block-ink); font-size: 21px; font-weight: 700; cursor: pointer; box-shadow: inset 0 -4px 0 var(--block-edge); }
+.go:active { transform: translateY(2px); }
+.go.wide { width: 100%; margin-top: 18px; }
+.ghost { min-height: 56px; padding: 0 22px; border-radius: 16px; border: 2px solid var(--line); background: var(--btn); font-size: 19px; font-weight: 700; cursor: pointer; }
+.row { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+
+/* break it down */
+.bigword { font-family: var(--f-heb); direction: rtl; text-align: center; font-size: clamp(64px, 14vw, 96px); line-height: 1.25; margin: 6px 0 2px; }
+.bigword span { border-radius: 12px; padding: 0 .04em; }
+.bigword .p { background: var(--pre-bg); color: var(--pre); }
+.bigword .m { background: var(--mid-bg); color: var(--mid); }
+.bigword .e { background: var(--end-bg); color: var(--end); }
+.bq { font-size: clamp(22px, 3.2vw, 26px); font-weight: 700; text-align: center; margin: 10px 0 0; }
+.bq .heb { font-size: 1.3em; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.opt { min-height: 72px; padding: 10px 14px; border-radius: 18px; border: 3px solid var(--line); background: var(--btn); cursor: pointer; font-size: 21px; font-weight: 700; box-shadow: 0 2px 0 var(--line); line-height: 1.25; }
+.opt.hebopt { font-family: var(--f-heb); font-size: 34px; font-weight: 700; direction: rtl; }
+.opt:active { transform: translateY(2px); box-shadow: none; }
+.opt.right { border-color: var(--good); background: var(--good-bg); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); animation: shake .35s; }
+.opt[disabled] { cursor: default; }
+.opt[disabled]:not(.right):not(.wrong) { opacity: .5; }
+.fb { margin-top: 14px; border-radius: 18px; padding: 12px 16px; border: 2px solid; font-size: 19px; }
+.fb.yes { background: var(--good-bg); border-color: var(--good); }
+.fb.no { background: var(--bad-bg); border-color: var(--bad); }
+.fb b { font-size: 21px; }
+.meaning { text-align: center; font-size: 22px; font-weight: 700; margin-top: 12px; }
+.meaning .heb { font-size: 1.4em; }
+
+/* translate */
+.trow { display: flex; flex-wrap: wrap; direction: rtl; gap: 10px 8px; justify-content: center; }
+.tw { direction: rtl; display: grid; justify-items: center; gap: 4px; min-width: 74px; padding: 8px 8px 6px; border-radius: 16px; border: 2px solid var(--line); background: var(--btn); }
+.tw .h { font-family: var(--f-heb); font-size: clamp(28px, 4.6vw, 36px); line-height: 1.2; }
+.tw .en { direction: ltr; font-size: 15px; font-weight: 700; color: var(--good); min-height: 20px; text-align: center; max-width: 130px; line-height: 1.15; }
+.tw.cur { border-color: var(--block); box-shadow: 0 0 0 4px rgba(47,99,201,.22); }
+.tw.done { border-color: var(--good); background: var(--good-bg); }
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+.tile { min-height: 58px; padding: 8px 16px; border-radius: 16px; border: 3px solid var(--line); background: var(--btn); font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 var(--line); }
+.tile:active { transform: translateY(2px); box-shadow: none; }
+.tile.wrong { border-color: var(--bad); background: var(--bad-bg); animation: shake .35s; }
+.tile.hint { border-color: var(--sun); background: #fdf0d2; color: #1d2b45; animation: pulse 1s ease-in-out infinite; }
+.tile.used { display: none; }
+.whole { margin-top: 16px; text-align: center; font-size: 21px; line-height: 1.45; }
+.whole b { color: var(--good); }
+
+/* blitz */
+.status { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+.clock { font-size: 28px; } .clock.low { color: var(--bad); }
+.timebar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin-bottom: 14px; }
+.timebar i { display: block; height: 100%; background: var(--gold); }
+
+/* results */
+.result { text-align: center; }
+.stars { font-size: 56px; letter-spacing: 6px; line-height: 1; }
+.stars .on { color: var(--sun); } .stars .off { color: var(--line); }
+.big { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 8px 0 2px; }
+.unlock { margin-top: 12px; font-weight: 800; color: var(--block); font-size: 20px; }
+.misses { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+.miss { padding: 6px 12px; border-radius: 12px; background: var(--bad-bg); font-weight: 700; }
+.miss .heb { font-size: 1.3em; }
+.actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+.rank { margin-top: 16px; text-align: left; }
+.rank h3 { font-size: 18px; color: var(--muted); margin: 0 0 8px; text-align: center; }
+.hsrow { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; padding: 8px 10px; border-radius: 12px; font-variant-numeric: tabular-nums; }
+.hsrow:nth-child(odd) { background: rgba(127,127,127,.08); }
+.hsrow.me { background: var(--good-bg); font-weight: 800; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.popin { animation: pop .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .opt.wrong, .tile.wrong, .tile.hint, .popin, .lvl.next { animation: none; } }
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+/* ============================================================
+   BUILD THE PASUK: Bereishis perek 18, pesukim 1–8 (Parshas Vayera), for Jack's report-card goal
+   "Can translate pesukim". Each level is a pasuk (or half of a long one):
+   1. Break It Down: 3 key words. For each: the shoresh (written with dots and no final letters, like the
+      class), what the letters added at the beginning mean (תְּחִלִּיּוֹת) or at the end (סוֹפִיּוֹת), and for
+      vav hahipuch words, who did it (הוּא, הִיא or הֵם). Then the word lights up in color: beginning · middle · end.
+   2. Translate: tap the English for each Hebrew word, in order. After two misses the right tile glows.
+   Boss levels (Word Blitz): 10 words from the levels before, 90 seconds, a wrong answer costs 5 seconds.
+   A level opens when the one before has ⭐⭐ (a boss: when it was beaten).
+   To switch to a new perek: replace LEVELS (each level's words, joined with spaces, are the pasuk;
+   `parts` must join to the word exactly) and change PEREK. Check with: node tools/check-pasuk.js
+   ============================================================ */
+const PEREK = { he: 'בְּרֵאשִׁית פֶּרֶק יח', en: 'Bereishis 18 · Parshas Vayera' };
+const LEVELS = [
+  { id: 'p1', ref: 'פָּסוּק א', en: 'Pasuk 1', full: true,
+    ctx: 'Hashem visits Avraham on a very hot day, while Avraham sits at the opening of his tent.',
+    words: [['וַיֵּרָא', 'and He appeared'], ['אֵלָיו', 'to him'], ['ה׳', 'Hashem'], ['בְּאֵלֹנֵי', 'in Elonei'], ['מַמְרֵא', 'Mamre'],
+            ['וְהוּא', 'and he'], ['יֹשֵׁב', 'was sitting'], ['פֶּתַח', 'at the opening of'], ['הָאֹהֶל', 'the tent'], ['כְּחֹם', 'in the heat of'], ['הַיּוֹם', 'the day']],
+    keys: [{ w: 'וַיֵּרָא', parts: ['וַיֵּ', 'רָא', ''], who: 'הוּא', root: 'ר.א.ה' },
+           { w: 'יֹשֵׁב', parts: ['', 'יֹשֵׁב', ''], root: 'י.ש.ב' },
+           { w: 'בְּאֵלֹנֵי', parts: ['בְּ', 'אֵלֹנֵי', ''], pre: 'in, with' }] },
+  { id: 'p2a', ref: 'פָּסוּק ב', en: 'Pasuk 2, part 1',
+    ctx: 'Avraham looks up and sees three men standing near him.',
+    words: [['וַיִּשָּׂא', 'and he lifted'], ['עֵינָיו', 'his eyes'], ['וַיַּרְא', 'and he saw'], ['וְהִנֵּה', 'and behold'], ['שְׁלֹשָׁה', 'three'],
+            ['אֲנָשִׁים', 'men'], ['נִצָּבִים', 'standing'], ['עָלָיו', 'near him']],
+    keys: [{ w: 'וַיִּשָּׂא', parts: ['וַיִּ', 'שָּׂא', ''], who: 'הוּא', root: 'נ.ש.א' },
+           { w: 'עֵינָיו', parts: ['', 'עֵינָ', 'יו'], end: 'his' },
+           { w: 'נִצָּבִים', parts: ['', 'נִצָּבִים', ''], root: 'נ.צ.ב' }] },
+  { id: 'p2b', ref: 'פָּסוּק ב', en: 'Pasuk 2, part 2',
+    ctx: 'Avraham runs to greet the guests and bows down to them.',
+    words: [['וַיַּרְא', 'and he saw'], ['וַיָּרָץ', 'and he ran'], ['לִקְרָאתָם', 'toward them'], ['מִפֶּתַח', 'from the opening of'], ['הָאֹהֶל', 'the tent'],
+            ['וַיִּשְׁתַּחוּ', 'and he bowed down'], ['אָרְצָה', 'to the ground']],
+    keys: [{ w: 'וַיָּרָץ', parts: ['וַיָּ', 'רָץ', ''], who: 'הוּא', root: 'ר.ו.צ' },
+           { w: 'מִפֶּתַח', parts: ['מִ', 'פֶּתַח', ''], pre: 'from', root: 'פ.ת.ח' },
+           { w: 'הָאֹהֶל', parts: ['הָ', 'אֹהֶל', ''], pre: 'the' }] },
+  { id: 'b1', boss: true, ref: 'א–ב', en: 'Word Blitz', from: ['p1', 'p2a', 'p2b'], ctx: 'Words from pesukim 1 and 2.' },
+  { id: 'p3', ref: 'פָּסוּק ג', en: 'Pasuk 3', full: true,
+    ctx: 'Avraham says to the guests: “Please don’t pass by me!”',
+    words: [['וַיֹּאמַר', 'and he said'], ['אֲדֹנָי', 'my masters'], ['אִם־נָא', 'if, please'], ['מָצָאתִי', 'I have found'], ['חֵן', 'favor'],
+            ['בְּעֵינֶיךָ', 'in your eyes'], ['אַל־נָא', 'please don’t'], ['תַעֲבֹר', 'pass by'], ['מֵעַל', 'from'], ['עַבְדֶּךָ', 'your servant']],
+    keys: [{ w: 'וַיֹּאמַר', parts: ['וַיֹּ', 'אמַר', ''], who: 'הוּא', root: 'א.מ.ר' },
+           { w: 'מָצָאתִי', parts: ['', 'מָצָאתִי', ''], root: 'מ.צ.א' },
+           { w: 'עַבְדֶּךָ', parts: ['', 'עַבְדֶּ', 'ךָ'], end: 'yours' }] },
+  { id: 'p4', ref: 'פָּסוּק ד', en: 'Pasuk 4', full: true,
+    ctx: 'Avraham offers water to wash their feet and a place to rest under the tree.',
+    words: [['יֻקַּח־נָא', 'please let them take'], ['מְעַט־מַיִם', 'a little water'], ['וְרַחֲצוּ', 'and wash'], ['רַגְלֵיכֶם', 'your feet'],
+            ['וְהִשָּׁעֲנוּ', 'and rest'], ['תַּחַת', 'under'], ['הָעֵץ', 'the tree']],
+    keys: [{ w: 'וְרַחֲצוּ', parts: ['וְ', 'רַחֲצוּ', ''], pre: 'and', root: 'ר.ח.צ' },
+           { w: 'רַגְלֵיכֶם', parts: ['', 'רַגְלֵי', 'כֶם'], end: 'yours (all of you)' },
+           { w: 'הָעֵץ', parts: ['הָ', 'עֵץ', ''], pre: 'the' }] },
+  { id: 'p5a', ref: 'פָּסוּק ה', en: 'Pasuk 5, part 1',
+    ctx: 'Avraham offers them bread, so they can eat and feel strong before they go on.',
+    words: [['וְאֶקְחָה', 'and I will take'], ['פַת־לֶחֶם', 'a piece of bread'], ['וְסַעֲדוּ', 'and strengthen'], ['לִבְּכֶם', 'your hearts'],
+            ['אַחַר', 'afterward'], ['תַּעֲבֹרוּ', 'you will pass on']],
+    keys: [{ w: 'וְאֶקְחָה', parts: ['וְאֶ', 'קְחָה', ''], pre: 'and I will', root: 'ל.ק.ח' },
+           { w: 'וְסַעֲדוּ', parts: ['וְ', 'סַעֲדוּ', ''], pre: 'and', root: 'ס.ע.ד' },
+           { w: 'תַּעֲבֹרוּ', parts: ['', 'תַּעֲבֹרוּ', ''], root: 'ע.ב.ר' }] },
+  { id: 'p5b', ref: 'פָּסוּק ה', en: 'Pasuk 5, part 2',
+    ctx: 'The guests agree: “Do just what you said.”',
+    words: [['כִּי־עַל־כֵּן', 'because that is why'], ['עֲבַרְתֶּם', 'you passed'], ['עַל־עַבְדְּכֶם', 'by your servant'], ['וַיֹּאמְרוּ', 'and they said'],
+            ['כֵּן', 'so'], ['תַּעֲשֶׂה', 'you shall do'], ['כַּאֲשֶׁר', 'as'], ['דִּבַּרְתָּ', 'you said']],
+    keys: [{ w: 'וַיֹּאמְרוּ', parts: ['וַיֹּ', 'אמְר', 'וּ'], who: 'הֵם', root: 'א.מ.ר' },
+           { w: 'תַּעֲשֶׂה', parts: ['', 'תַּעֲשֶׂה', ''], root: 'ע.ש.ה' },
+           { w: 'דִּבַּרְתָּ', parts: ['', 'דִּבַּרְתָּ', ''], root: 'ד.ב.ר' }] },
+  { id: 'b2', boss: true, ref: 'ג–ה', en: 'Word Blitz', from: ['p3', 'p4', 'p5a', 'p5b'], ctx: 'Words from pesukim 3, 4 and 5.' },
+  { id: 'p6', ref: 'פָּסוּק ו', en: 'Pasuk 6', full: true,
+    ctx: 'Avraham hurries to Sarah: “Quick! Make cakes from the best flour!”',
+    words: [['וַיְמַהֵר', 'and he hurried'], ['אַבְרָהָם', 'Avraham'], ['הָאֹהֱלָה', 'to the tent'], ['אֶל־שָׂרָה', 'to Sarah'], ['וַיֹּאמֶר', 'and he said'],
+            ['מַהֲרִי', 'hurry'], ['שְׁלֹשׁ', 'three'], ['סְאִים', 'measures'], ['קֶמַח', 'flour'], ['סֹלֶת', 'fine'], ['לוּשִׁי', 'knead'], ['וַעֲשִׂי', 'and make'], ['עֻגוֹת', 'cakes']],
+    keys: [{ w: 'וַיְמַהֵר', parts: ['וַיְ', 'מַהֵר', ''], who: 'הוּא', root: 'מ.ה.ר' },
+           { w: 'הָאֹהֱלָה', parts: ['הָ', 'אֹהֱלָה', ''], pre: 'the' },
+           { w: 'לוּשִׁי', parts: ['', 'לוּשִׁי', ''], root: 'ל.ו.ש' }] },
+  { id: 'p7', ref: 'פָּסוּק ז', en: 'Pasuk 7', full: true,
+    ctx: 'Avraham runs to the cattle, picks a good young calf, and gives it to the young man to prepare.',
+    words: [['וְאֶל־הַבָּקָר', 'and to the cattle'], ['רָץ', 'ran'], ['אַבְרָהָם', 'Avraham'], ['וַיִּקַּח', 'and he took'], ['בֶּן־בָּקָר', 'a calf'], ['רַךְ', 'tender'],
+            ['וָטוֹב', 'and good'], ['וַיִּתֵּן', 'and he gave it'], ['אֶל־הַנַּעַר', 'to the young man'], ['וַיְמַהֵר', 'and he hurried'], ['לַעֲשׂוֹת', 'to make'], ['אֹתוֹ', 'it']],
+    keys: [{ w: 'וַיִּקַּח', parts: ['וַיִּ', 'קַּח', ''], who: 'הוּא', root: 'ל.ק.ח' },
+           { w: 'וַיִּתֵּן', parts: ['וַיִּ', 'תֵּן', ''], who: 'הוּא', root: 'נ.ת.נ' },
+           { w: 'לַעֲשׂוֹת', parts: ['לַ', 'עֲשׂוֹת', ''], pre: 'to, for', root: 'ע.ש.ה' }] },
+  { id: 'p8', ref: 'פָּסוּק ח', en: 'Pasuk 8', full: true,
+    ctx: 'Avraham serves the food and stands near his guests under the tree while they eat.',
+    words: [['וַיִּקַּח', 'and he took'], ['חֶמְאָה', 'butter'], ['וְחָלָב', 'and milk'], ['וּבֶן־הַבָּקָר', 'and the calf'], ['אֲשֶׁר', 'that'], ['עָשָׂה', 'he made'],
+            ['וַיִּתֵּן', 'and he put'], ['לִפְנֵיהֶם', 'before them'], ['וְהוּא־עֹמֵד', 'and he was standing'], ['עֲלֵיהֶם', 'near them'], ['תַּחַת', 'under'], ['הָעֵץ', 'the tree'], ['וַיֹּאכֵלוּ', 'and they ate']],
+    keys: [{ w: 'וְחָלָב', parts: ['וְ', 'חָלָב', ''], pre: 'and' },
+           { w: 'עָשָׂה', parts: ['', 'עָשָׂה', ''], root: 'ע.ש.ה' },
+           { w: 'וַיֹּאכֵלוּ', parts: ['וַיֹּ', 'אכֵל', 'וּ'], who: 'הֵם', root: 'א.כ.ל' }] },
+  { id: 'b3', boss: true, ref: 'ו–ח', en: 'Word Blitz', from: ['p6', 'p7', 'p8'], ctx: 'Words from pesukim 6, 7 and 8.' }
+];
+/* the shorashim Jack learned this year (for wrong choices), and the class's meanings for the added letters */
+const ROOTS = ['פ.ת.ח', 'י.ש.ב', 'ר.א.ה', 'נ.צ.ב', 'נ.ש.א', 'ר.ו.צ', 'ל.ק.ח', 'ע.ב.ר', 'א.מ.ר', 'מ.צ.א', 'ש.ח.ה', 'ק.ר.א', 'מ.ה.ר', 'ל.ו.ש', 'ע.ש.ה',
+  'ד.ב.ר', 'ר.ח.צ', 'ס.ע.ד', 'ש.ו.ב', 'ע.מ.ד', 'א.כ.ל', 'נ.ת.נ', 'ז.ק.נ', 'ש.מ.ע', 'ב.ו.א', 'י.ר.א', 'צ.ח.ק', 'ה.י.ה', 'י.ל.ד', 'ק.ו.ם', 'ש.ל.ח', 'ה.ל.כ'];
+const PRE_POOL = ['and', 'the', 'to, for', 'in, with', 'from', 'like', 'I will', 'and I will', 'she will', 'we will'];
+const END_POOL = ['his', 'yours', 'yours (all of you)', 'my, mine'];
+const WHO = { 'הוּא': 'he', 'הִיא': 'she', 'הֵם': 'they' };
+const WHO_RULE = 'וַיִּ at the beginning means הוּא (he) did it, in the past. With a וּ at the end, it means הֵם (they).';
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id), app = $('app');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem('jackpasuk:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('jackpasuk:' + k, JSON.stringify(v)); } catch (e) {} } };
+function logEntry(rec) { try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t: Date.now(), game: 'pasuk', goal: 'translate' }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} }
+function sendLog() { if (window.JackSync) JackSync.send(); else { try { localStorage.setItem('jackunsent', '1'); } catch (e) {} } }
+let actx = null;
+function tone(fs, d = .1) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); let t = actx.currentTime;
+  fs.forEach(f => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02); t += d * .9; }); } catch (e) {} }
+const yay = () => tone([523, 659, 784], .11), nope = () => tone([220, 196], .14), tick = () => tone([660, 880], .07);
+const top0 = () => window.scrollTo(0, 0);
+const starRow = k => '<div class="stars">' + [0, 1, 2].map(i => `<span class="${i < k ? 'on' : 'off'}">★</span>`).join('') + '</div>';
+const miniStars = k => [0, 1, 2].map(i => `<span class="${i < k ? 'on' : ''}">★</span>`).join('');
+const L = id => LEVELS.find(l => l.id === id);
+
+/* level state: best stars per level, saved on this iPad */
+const best = () => store.get('best', {});
+function isOpen(i) {
+  if (i === 0 || store.get('openAll', false)) return true;
+  const b = best(), prev = LEVELS[i - 1], own = b[LEVELS[i].id];
+  if (own != null) return true;
+  return (b[prev.id] || 0) >= (prev.boss ? 1 : 2);
+}
+
+/* ---------- MAP ---------- */
+function home() {
+  stopClock();
+  const b = best(); let firstOpenUnplayed = -1;
+  LEVELS.forEach((l, i) => { if (firstOpenUnplayed < 0 && isOpen(i) && b[l.id] == null) firstOpenUnplayed = i; });
+  app.innerHTML = `<div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1></h1><span class="pill">⚡ 2× points</span></div>
+    <div class="hero"><div class="sign">וַיֵּרָא</div><h2>Build the Pasuk</h2><p>${esc(PEREK.en)}. Break each word apart, then put the pasuk together in English.</p></div>
+    <div class="legend"><span class="lp">beginning</span><span class="lm">shoresh</span><span class="le">ending</span></div>
+    <div class="map">${LEVELS.map((l, i) => {
+      const open = isOpen(i), st = b[l.id] || 0;
+      return `<button class="lvl ${l.boss ? 'boss' : ''} ${open ? '' : 'locked'} ${i === firstOpenUnplayed ? 'next' : ''}" data-i="${i}" ${open ? '' : 'aria-disabled="true"'}>
+        ${i === firstOpenUnplayed ? '<span class="newtag">NEW</span>' : ''}
+        <span class="num">${l.boss ? '⚡ Boss' : 'Level ' + (i + 1)}</span>
+        ${open ? `<span class="ref">${l.ref}</span>` : '<span class="lock">🔒</span>'}
+        <span class="nm">${esc(l.en)}</span>
+        <span class="st">${l.boss && b[l.id] == null ? '' : miniStars(st)}</span></button>`;
+    }).join('')}</div>
+    <p class="note">A level opens when you get ⭐⭐ on the one before it. Beat each ⚡ boss to go on.</p>`;
+  document.querySelectorAll('.lvl:not(.locked)').forEach(btn => btn.onclick = () => { const l = LEVELS[+btn.dataset.i]; l.boss ? blitzIntro(l) : intro(l); });
+  top0();
+}
+
+/* ---------- a level: the pasuk first ---------- */
+let G = null;
+function intro(l) {
+  const keys = new Set(l.keys.map(k => k.w));
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="back">‹ Map</button><h1>${esc(l.en)}</h1></div>
+    <div class="card popin"><div class="pasuk">${l.words.map(([h]) => `<span class="w ${keys.has(h) ? 'key' : ''}">${h}</span>`).join(' ')}</div>
+      <p class="ctx"><b>What’s happening:</b> ${esc(l.ctx)}</p></div>
+    <div class="stage" style="margin-top:20px"><span class="sico">🔨</span><b>First, break apart the 3 gold words.</b></div>
+    <div class="stage"><span class="sico">🧩</span><b>Then build the pasuk in English.</b></div>
+    <button class="go wide" id="start">Start ›</button>`;
+  $('back').onclick = home;
+  $('start').onclick = () => { G = { l, right: 0, total: 0, missed: [], k: 0, q: 0, trMiss: 0 }; breakWord(); };
+  top0();
+}
+
+/* ---------- 1. BREAK IT DOWN ---------- */
+function questionsFor(k) {
+  const qs = [];
+  if (k.who) qs.push({ kind: 'who', q: `Who did it? <span class="heb">${k.parts[0]}</span>${k.parts[2] ? ` … <span class="heb">${k.parts[2]}</span>` : ''}`,
+    a: k.who, opts: shuffle(Object.keys(WHO)).map(w => ({ t: w, lab: `${w} (${WHO[w]})`, heb: true })) });
+  else if (k.pre) qs.push({ kind: 'beginning', q: `What do the letters <span class="heb">${k.parts[0]}</span> at the beginning mean?`,
+    a: k.pre, opts: shuffle([k.pre, ...shuffle(PRE_POOL.filter(p => p !== k.pre)).slice(0, 3)]).map(t => ({ t, lab: t })) });
+  if (k.end) qs.push({ kind: 'ending', q: `What does the ending <span class="heb">${k.parts[2]}</span> mean?`,
+    a: k.end, opts: shuffle(END_POOL).map(t => ({ t, lab: t })) });
+  if (k.root) qs.push({ kind: 'shoresh', q: 'What is the shoresh?',
+    a: k.root, opts: shuffle([k.root, ...shuffle(ROOTS.filter(r => r !== k.root)).slice(0, 3)]).map(t => ({ t, lab: t, heb: true })) });
+  return qs;
+}
+function wordHTML(k, colored) {
+  const [p, m, e] = k.parts;
+  return colored ? `${p ? `<span class="p">${p}</span>` : ''}<span class="m">${m}</span>${e ? `<span class="e">${e}</span>` : ''}` : k.w;
+}
+function breakWord() {
+  const l = G.l, k = l.keys[G.k], qs = questionsFor(k), q = qs[G.q];
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="back">‹ Map</button><h1>${esc(l.en)}</h1><span class="pill">⭐ ${G.right}</span></div>
+    <div class="stage"><span class="sico">🔨</span><b>Break It Down</b><span>Word ${G.k + 1} of ${l.keys.length}</span></div>
+    <div class="card popin"><div class="bigword">${wordHTML(k, false)}</div>
+      <div class="bq">${q.q}</div>
+      <div class="opts">${q.opts.map(o => `<button class="opt ${o.heb ? 'hebopt' : ''}" data-t="${esc(o.t)}">${esc(o.lab)}</button>`).join('')}</div>
+      <div id="after"></div></div>`;
+  $('back').onclick = home;
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const ok = b.dataset.t === q.a;
+    document.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.t === q.a) x.classList.add('right'); });
+    if (!ok) b.classList.add('wrong');
+    G.total++; if (ok) { G.right++; yay(); } else { nope(); G.missed.push(`${k.w} · ${q.kind}`); }
+    logEntry({ mode: 'level', kind: q.kind, item: `${k.w} · ${q.kind}`, ok, typed: ok ? undefined : b.dataset.t, lvl: l.id });
+    const lastQ = G.q === qs.length - 1, lastW = G.k === l.keys.length - 1;
+    const tip = q.kind === 'who' ? WHO_RULE : q.kind === 'shoresh' ? `The shoresh is <span class="heb">${q.a}</span>.` : `<span class="heb">${q.kind === 'ending' ? k.parts[2] : k.parts[0]}</span> means “${esc(q.a)}”.`;
+    $('after').innerHTML = `<div class="fb ${ok ? 'yes' : 'no'} popin"><b>${ok ? 'Yes!' : 'Not quite.'}</b> ${tip}</div>` +
+      (lastQ ? `<div class="meaning popin"><span class="heb">${k.w}</span> = ${esc(l.words.find(w => w[0] === k.w)[1])}</div>` : '') +
+      `<div class="row"><button class="go" id="next">${lastQ && lastW ? 'Now build the pasuk ›' : 'Next ›'}</button></div>`;
+    if (lastQ) document.querySelector('.card .bigword').innerHTML = wordHTML(k, true);   /* the word lights up: beginning · shoresh · ending */
+    $('next').onclick = () => { if (!lastQ) G.q++; else if (!lastW) { G.k++; G.q = 0; } else return translate(); breakWord(); };
+    $('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  top0();
+}
+
+/* ---------- 2. TRANSLATE ---------- */
+function translate() {
+  const l = G.l, i = LEVELS.indexOf(l);
+  /* later levels get 2 extra tiles that don't belong, so the last word isn't a giveaway */
+  const mine = new Set(l.words.map(w => w[1]));
+  const extra = i >= 4 ? shuffle(LEVELS.filter(x => x.words && x !== l).flatMap(x => x.words.map(w => w[1])).filter(t => !mine.has(t))).slice(0, 2) : [];
+  G.tr = { at: 0, misses: 0, firstTry: 0, tiles: shuffle([...l.words.map((w, k) => ({ t: w[1], k })), ...extra.map(t => ({ t, k: -1 }))]) };
+  drawTranslate();
+}
+function drawTranslate() {
+  const l = G.l, T = G.tr;
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="back">‹ Map</button><h1>${esc(l.en)}</h1><span class="pill">⭐ ${G.right}</span></div>
+    <div class="stage"><span class="sico">🧩</span><b>Build the Pasuk</b><span>${Math.min(T.at + 1, l.words.length)} of ${l.words.length}</span></div>
+    <div class="card"><div class="trow" id="trow">${l.words.map(([h, en], k) => `<div class="tw ${k < T.at ? 'done' : k === T.at ? 'cur' : ''}"><span class="h">${h}</span><span class="en">${k < T.at ? esc(en) : ''}</span></div>`).join('')}</div>
+      <p class="ctx" id="tmsg">Tap the English for the word in the blue box.</p>
+      <div class="tiles" id="tiles">${T.tiles.map((x, n) => `<button class="tile" data-n="${n}">${esc(x.t)}</button>`).join('')}</div></div>`;
+  $('back').onclick = home;
+  document.querySelectorAll('.tile').forEach(b => b.onclick = () => tap(b));
+}
+function tap(b) {
+  const l = G.l, T = G.tr, x = T.tiles[+b.dataset.n], want = l.words[T.at];
+  if (x.t === want[1]) {   /* the same English can be on two tiles (וַיַּרְא twice); any of them counts */
+    const first = !T.wrongHere;
+    G.total++; if (first) { G.right++; T.firstTry++; } else G.missed.push(`${want[0]} = ${want[1]}`);
+    logEntry({ mode: 'level', kind: 'word', item: `${want[0]} = ${want[1]}`, ok: first, typed: first ? undefined : T.wrongHere, lvl: l.id });
+    tick(); b.classList.add('used'); b.disabled = true;
+    T.at++; T.wrongHere = null; T.wrongCount = 0;
+    const tw = document.querySelectorAll('.tw');
+    tw[T.at - 1].classList.remove('cur'); tw[T.at - 1].classList.add('done'); tw[T.at - 1].querySelector('.en').textContent = want[1];
+    document.querySelectorAll('.tile.hint').forEach(h => h.classList.remove('hint'));
+    document.querySelector('.pill').textContent = '⭐ ' + G.right;
+    if (T.at < l.words.length) { tw[T.at].classList.add('cur'); document.querySelector('.stage span:last-child').textContent = `${T.at + 1} of ${l.words.length}`; $('tmsg').textContent = 'Tap the English for the word in the blue box.'; }
+    else finishLevel();
+    return;
+  }
+  nope(); T.misses++; T.wrongHere = T.wrongHere || x.t; T.wrongCount = (T.wrongCount || 0) + 1;
+  b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 450);
+  $('tmsg').innerHTML = `Not that one. What does <span class="heb" style="font-size:1.3em">${want[0]}</span> mean?`;
+  if (T.wrongCount >= 2) document.querySelectorAll('.tile:not(.used)').forEach(t => { if (T.tiles[+t.dataset.n].t === want[1]) t.classList.add('hint'); });
+}
+
+/* ---------- results ---------- */
+function starsFor(right, total) { const p = right / total; return p >= .95 ? 3 : p >= .8 ? 2 : p >= .6 ? 1 : 0; }
+function finishLevel() {
+  const l = G.l, i = LEVELS.indexOf(l), stars = starsFor(G.right, G.total), b = best(), had = b[l.id] || 0;
+  const wasOpen = LEVELS[i + 1] ? isOpen(i + 1) : true;
+  if (stars > had || b[l.id] == null) { b[l.id] = Math.max(stars, had); store.set('best', b); }
+  const perfectPasuk = l.full && G.tr.misses === 0;
+  logEntry({ round: true, mode: 'level', lvl: l.id, score: G.right, total: G.total, stars, label: `${l.en}: ${G.right} / ${G.total}`,
+             bonus: Math.max(0, stars - had) * 25, ...(perfectPasuk ? { spec: 'pasuk' } : {}) });
+  sendLog();
+  const unlocked = LEVELS[i + 1] && !wasOpen && isOpen(i + 1);
+  if (stars >= 2) yay();
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="back">‹ Map</button><h1>${esc(l.en)}</h1></div>
+    <div class="card result popin">${starRow(stars)}<div class="big">${G.right} / ${G.total}</div>
+      <div>${stars === 3 ? 'Amazing! You can read this pasuk like a pro.' : stars === 2 ? 'Great job!' : 'Good try! Play it again to get ⭐⭐.'}${stars > had && had ? ' New best!' : ''}</div>
+      ${unlocked ? `<div class="unlock">🔓 You unlocked ${LEVELS[i + 1].boss ? 'a ⚡ Boss level' : 'Level ' + (i + 2)}!</div>` : ''}
+      <div class="whole"><div class="pasuk" style="font-size:30px">${l.words.map(w => w[0]).join(' ')}</div><b>${esc(l.words.map(w => w[1]).join(' '))}</b></div>
+      ${G.missed.length ? `<div class="misses">${G.missed.map(m => `<span class="miss">${m.replace(/^(\S+)/, '<span class="heb">$1</span>')}</span>`).join('')}</div>` : ''}
+      <div class="actions">${unlocked ? '<button class="go" id="nextLvl">Next level ›</button>' : ''}<button class="${unlocked ? 'ghost' : 'go'}" id="again">Play again</button><button class="ghost" id="map">Map</button></div></div>`;
+  $('back').onclick = home; $('map').onclick = home; $('again').onclick = () => intro(l);
+  if (unlocked) $('nextLvl').onclick = () => { const n = LEVELS[i + 1]; n.boss ? blitzIntro(n) : intro(n); };
+  top0();
+}
+
+/* ---------- ⚡ BOSS: WORD BLITZ ---------- */
+const BLITZ_MS = 90000, BLITZ_N = 10;
+let timer = null;
+function stopClock() { clearInterval(timer); timer = null; }
+function blitzIntro(l) {
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="back">‹ Map</button><h1>⚡ Boss: Word Blitz</h1></div>
+    <div class="card popin" style="text-align:center"><div class="bigword" style="font-size:72px">⚡</div>
+      <p class="ctx" style="font-size:22px"><b>${esc(l.ctx)}</b></p>
+      <p class="ctx">Get <b>${BLITZ_N} right</b> in <b>90 seconds</b>. A wrong answer takes <b>5 seconds</b> off the clock. The more time left, the more stars!</p></div>
+    <button class="go wide" id="start">I’m ready ›</button>`;
+  $('back').onclick = home; $('start').onclick = () => blitz(l);
+  top0();
+}
+function blitz(l) {
+  const pool = [], seen = new Set();
+  l.from.forEach(id => L(id).words.forEach(([h, en]) => { if (!seen.has(h)) { seen.add(h); pool.push([h, en]); } }));
+  const allEn = [...new Set(LEVELS.filter(x => x.words).flatMap(x => x.words.map(w => w[1])))];
+  G = { l, deck: shuffle(pool), right: 0, wrong: 0, end: Date.now() + BLITZ_MS, missed: [], locked: false };
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="back">‹ Quit</button><h1>⚡ Word Blitz</h1></div>
+    <div class="status"><span class="clock" id="clk">1:30</span><span class="pill" id="sc">0 / ${BLITZ_N}</span></div>
+    <div class="timebar"><i id="tb" style="width:100%"></i></div>
+    <div class="card"><div class="bigword" id="bw"></div><div class="opts" id="bo"></div></div>`;
+  $('back').onclick = () => { stopClock(); home(); };
+  const ask = () => {
+    if (!G.deck.length) G.deck = shuffle(pool);
+    const [h, en] = G.deck.pop(); G.cur = [h, en]; G.locked = false;
+    const opts = shuffle([en, ...shuffle(allEn.filter(t => t !== en)).slice(0, 3)]);
+    $('bw').textContent = h;
+    $('bo').innerHTML = opts.map(t => `<button class="opt" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+    document.querySelectorAll('#bo .opt').forEach(b => b.onclick = () => {
+      if (G.locked) return; G.locked = true;
+      const ok = b.dataset.t === en;
+      logEntry({ mode: 'blitz', kind: 'word', item: `${h} = ${en}`, ok, typed: ok ? undefined : b.dataset.t, lvl: l.id });
+      if (ok) { G.right++; tick(); b.classList.add('right'); }
+      else { G.wrong++; G.end -= 5000; nope(); b.classList.add('wrong'); G.missed.push(`${h} = ${en}`);
+             document.querySelectorAll('#bo .opt').forEach(x => { if (x.dataset.t === en) x.classList.add('right'); }); }
+      $('sc').textContent = `${G.right} / ${BLITZ_N}`;
+      if (G.right >= BLITZ_N) return setTimeout(() => endBlitz(true), 300);
+      setTimeout(ask, ok ? 350 : 1100);
+    });
+  };
+  const tickFn = () => {
+    const left = Math.max(0, G.end - Date.now()), s = Math.ceil(left / 1000);
+    if (!$('clk')) return stopClock();
+    $('clk').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    $('clk').classList.toggle('low', s <= 10);
+    $('tb').style.width = (left / BLITZ_MS * 100) + '%';
+    if (left <= 0) { stopClock(); endBlitz(false); }
+  };
+  stopClock(); timer = setInterval(tickFn, 200); ask(); top0();
+}
+function endBlitz(won) {
+  stopClock();
+  const l = G.l, secs = Math.max(0, Math.round((G.end - Date.now()) / 1000)), b = best(), had = b[l.id] || 0;
+  const stars = !won ? 0 : secs >= 40 ? 3 : secs >= 20 ? 2 : 1;
+  if (won && stars > had) { b[l.id] = stars; store.set('best', b); }
+  const t = Date.now();
+  logEntry({ t, round: true, mode: 'blitz', lvl: l.id, score: won ? secs : 0, total: BLITZ_N, stars, won,
+             label: won ? `${l.en} ${l.ref}: beat it with ${secs} sec left` : `${l.en} ${l.ref}: ${G.right} of ${BLITZ_N} before time ran out`,
+             bonus: Math.max(0, stars - had) * 25 + (won && !had ? 50 : 0) });
+  sendLog();
+  if (won) yay(); else nope();
+  let rows = []; try { rows = JSON.parse(localStorage.getItem('jacklog') || '[]').filter(e => e.round && e.game === 'pasuk' && e.mode === 'blitz' && e.lvl === l.id && e.won && (!e.who || e.who === 'Jack')).sort((x, y) => y.score - x.score || x.t - y.t); } catch (e) {}
+  const pos = rows.findIndex(r => r.t === t) + 1;
+  const i = LEVELS.indexOf(l), next = LEVELS[i + 1];
+  app.innerHTML = `<div class="topbar"><button class="iconbtn" id="back">‹ Map</button><h1>⚡ Word Blitz</h1></div>
+    <div class="card result popin">${starRow(stars)}<div class="big">${won ? secs + ' sec left' : G.right + ' / ' + BLITZ_N}</div>
+      <div>${won ? (had ? 'Boss beaten again!' : '⚡ Boss beaten!') : 'Time’s up! Try again: you can do it.'}</div>
+      ${won && !had && next ? `<div class="unlock">🔓 You unlocked Level ${i + 2}!</div>` : ''}
+      ${rows.length ? `<div class="rank"><h3>High scores${pos ? ' · your rank #' + pos : ''}</h3>${rows.slice(0, 5).map((r, k) => `<div class="hsrow${r.t === t ? ' me' : ''}"><span>#${k + 1}</span><span>${r.score} sec left</span><span>${new Date(r.t).toLocaleDateString()}</span></div>`).join('')}</div>` : ''}
+      ${G.missed.length ? `<div class="misses">${[...new Set(G.missed)].map(m => `<span class="miss">${m.replace(/^(\S+)/, '<span class="heb">$1</span>')}</span>`).join('')}</div>` : ''}
+      <div class="actions">${won && next ? '<button class="go" id="nextLvl">Next level ›</button>' : ''}<button class="${won && next ? 'ghost' : 'go'}" id="again">Play again</button><button class="ghost" id="map">Map</button></div></div>`;
+  $('back').onclick = home; $('map').onclick = home; $('again').onclick = () => blitz(l);
+  if (won && next) $('nextLvl').onclick = () => intro(next);
+  top0();
+}
+
+home();
+</script>
+<!-- auto-update -->
+<script>
+/* Auto-update. Safari can keep showing an old copy of a page for up to 10 minutes after it changes.
+   On load: compare this copy with the live one and switch to the new version if they differ.
+   If a newer version appears while the page is open, show a tap-to-update button instead,
+   so a game in progress isn't lost. The ?v= check means it can never reload in a loop. */
+(function () {
+  if (!window.fetch || !window.Promise) return;
+  var path = location.pathname, busy = false;
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function text(url, mode) { return fetch(url, { cache: mode }).then(function (r) { return r.ok ? r.text() : null; }); }
+  function go(v) { location.replace(path + '?v=' + v + location.hash); }
+  function offer(v) {
+    if (document.getElementById('autoUpd')) return;
+    var b = document.createElement('button');
+    b.id = 'autoUpd'; b.type = 'button'; b.textContent = '✨ New update! Tap to get it';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:99;border:none;border-radius:999px;padding:14px 26px;font:600 19px system-ui,sans-serif;background:#2f63c9;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap';
+    b.onclick = function () { go(v); };
+    document.body.appendChild(b);
+  }
+  function check(onLoad) {
+    if (busy) return; busy = true;
+    Promise.all([text(location.href, 'force-cache'), text(path + '?t=' + Date.now(), 'no-store')]).then(function (r) {
+      var mine = r[0], live = r[1];
+      if (!mine || !live || mine === live) return;
+      var v = hash(live);
+      if (new URLSearchParams(location.search).get('v') === v) return;
+      if (onLoad) go(v); else offer(v);
+    }).catch(function () {}).then(function () { busy = false; });
+  }
+  check(true);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
+})();
+</script>
+<script src="../results-sync.js?v=1" charset="utf-8"></script>
+<script src="../jack-points.js?v=1" charset="utf-8"></script>
+</body>
+</html>
