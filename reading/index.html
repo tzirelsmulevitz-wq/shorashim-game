@@ -231,6 +231,151 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'shrunk-in-zaides-workshop', type: 'adventure', title: 'Shrunk in Zaide’s Workshop!', topic: 'Tiny mission', emoji: '🔬',
+    start: 'start',
+    nodes: {
+      'start': {
+        paras: [
+          '*ZZZAP!* One second Jack was standing in Zaide’s workshop. The next second, the chair legs were as tall as trees.',
+          '“Yonatan, you sat on the button!” Eitan squeaked. All three boys were smaller than paper clips.',
+          '“It was a comfy button,” said Yonatan in a very small voice.',
+          'Zaide had just gone upstairs. “Don’t touch my Shrink-o-Matic,” he had said. “And don’t tease Pickles. That silly cat will chase any string, but one little squeak sends him running.”',
+          'Jack remembered the card on the machine: *To grow back, press the button that is the color of a ripe banana. Only what touches the silver tray will grow.*',
+          'The tray was way, WAY up on the workbench.'
+        ],
+        check: { q: 'What made the boys shrink?',
+          a: ['Yonatan sat on the button', 'Eitan drank a strange juice', 'Zaide zapped them for fun'],
+          why: 'Eitan says it right away: Yonatan sat on the button!',
+          look: ['“Yonatan, you sat on the button!”'] },
+        choices: [
+          { text: 'Climb the dangling yo-yo string', to: 'climb' },
+          { text: 'Yell for Zaide as loud as you can', to: 'shout' }
+        ]
+      },
+      'climb': {
+        paras: [
+          'Jack grabbed the yo-yo string and pulled. Hand over hand. Foot over foot. Up, up, up!',
+          '“I’m not looking down,” said Yonatan. Then he looked down. “I looked down!”',
+          'The string began to swing like a giant jump rope. *Whoosh!* The boys flew past a jar of nails and a mountain of sawdust.',
+          'Jack’s arms burned. He had never climbed anything this high in his whole life.',
+          '“Jump!” Eitan yelled. They let go and tumbled onto a low shelf, right beside an enormous orange paw.'
+        ],
+        check: { q: 'Where did the boys land?',
+          a: ['On a low shelf', 'In a jar of nails', 'On the silver tray'],
+          why: 'They let go of the string and tumbled onto a low shelf.',
+          look: ['tumbled onto a low shelf'] },
+        choices: [ { text: 'Look up to see whose paw that is', to: 'cat' } ]
+      },
+      'shout': {
+        paras: [
+          '“ZAIDE! HELP!” all three boys yelled together.',
+          'But their voices had shrunk, too. The yell came out tiny and high, like three baby mice singing.',
+          '“Louder!” said Eitan. They yelled until their faces turned as red as tomatoes. Squeak. Squeak. Squeak.',
+          'Upstairs, Zaide kept right on humming. He did not hear a thing.',
+          'Somebody else did. An orange ear twitched. A tail swished. *Thud. Thud. Thud.* The floor vibrated, which means it shook, and an enormous furry face came around the table leg.'
+        ],
+        check: { q: 'Why didn’t Zaide hear the boys?',
+          a: ['Their voices had become tiny', 'He was running the vacuum', 'He had gone to the store'],
+          why: 'Their voices shrank along with their bodies, so the yell was very small.',
+          look: ['their voices had shrunk, too'] },
+        choices: [ { text: 'Uh-oh. Face the furry giant', to: 'cat' } ]
+      },
+      'cat': {
+        paras: [
+          'It was Pickles! His whiskers were as long as hockey sticks, and his green eyes stared right at Jack. His bottom began to wiggle. He was getting ready to pounce.',
+          '“He thinks we’re snacks!” Yonatan whispered.',
+          'His breath smelled like a tuna sandwich left in the sun. Yonatan held his nose. Eitan held Yonatan. Nobody dared to move.',
+          'Jack looked around fast. A long piece of red string lay on one side. On the other side sat a rubber hot dog, one of Pickles’ old toys, with a little squeaker inside.',
+          '“Do something, Jack!” said Eitan. “He’s wiggling faster!”'
+        ],
+        check: { q: 'What was Pickles getting ready to do?',
+          a: ['Pounce', 'Take a nap', 'Eat his dinner'],
+          why: 'His bottom began to wiggle, and the story says he was getting ready to pounce.',
+          look: ['He was getting ready to pounce.'] },
+        choices: [
+          { text: 'Wave the red string to lead him away', to: 'catnap' },
+          { text: 'Everybody jump on the rubber hot dog!', to: 'tray' }
+        ]
+      },
+      'catnap': {
+        paras: [
+          'Jack waved the string like a flag. “Over here, kitty! Go that way! Shoo!”',
+          'Pickles did NOT go that way. He went THIS way. *POUNCE!*',
+          'He scooped up all three boys, carried them to his fuzzy bed, and started licking. *Slurp! Slurp!* His tongue felt like a wet, scratchy doormat.',
+          '“My hair is full of cat spit,” Eitan moaned.',
+          'Then Pickles curled around them and fell asleep. The boys were stuck until Zaide found them, three hours later, smelling like tuna.',
+          '“Well,” said Zaide, trying not to laugh, “I did warn you about the string. Now then, who wants the first bath?”'
+        ],
+        ending: { kind: 'oops', title: 'The Tuna-Breath Ending', tip: 'Think back to what Zaide said. What does Pickles chase, and what sends him running?' }
+      },
+      'tray': {
+        paras: [
+          '*SQUEEEAK!* Pickles shot into the air. He scrambled away, bumped a long wooden ruler, and left it leaning like a ramp up to the workbench.',
+          '“Go!” said Jack. They raced up the ruler. There was the silver tray, shining like a skating rink, with big round buttons right in the middle.',
+          '*VROOOOM!* Zaide was back, and he was vacuuming! The hose swung closer and closer.',
+          'Jack and Yonatan hopped onto the tray. But Eitan’s shoelace was caught on the ruler. “Hit the button NOW!” he yelled. “Don’t wait for me!”'
+        ],
+        check: { q: 'What was Eitan’s problem?',
+          a: ['His shoelace was caught on the ruler', 'He was afraid of heights', 'He lost his sneaker'],
+          why: 'Eitan couldn’t get to the tray because his shoelace was caught on the ruler.',
+          look: ['Eitan’s shoelace was caught on the ruler'] },
+        choices: [
+          { text: 'Do what Eitan says and hit the button now', to: 'pocket' },
+          { text: 'Run back and pull Eitan onto the tray', to: 'buttons' }
+        ]
+      },
+      'buttons': {
+        paras: [
+          'Jack dashed back. He tugged the lace. Stuck. He tugged harder. *Snap!* Eitan popped loose, and they dove onto the tray together.',
+          'The vacuum hose slurped up the ruler right behind them. *FWOOMP!*',
+          'Now Jack faced the buttons. They were as wide as trampolines. One was green. One was yellow.',
+          '“Green!” Yonatan shouted. “Green always means GO! Stomp the green one!”',
+          'Jack stopped with his foot in the air. What exactly did that card say?'
+        ],
+        check: { q: 'What happened to the ruler?',
+          a: ['The vacuum slurped it up', 'Pickles chewed it in half', 'It turned into a slide'],
+          why: 'The vacuum hose sucked up the ruler right behind the boys.',
+          look: ['The vacuum hose slurped up the ruler'] },
+        choices: [
+          { text: 'Stomp the green button', to: 'bubbles' },
+          { text: 'Stomp the yellow button', to: 'giant' }
+        ]
+      },
+      'bubbles': {
+        paras: [
+          '*BLOOP!* The Shrink-o-Matic did not make anybody bigger. It blew bubbles.',
+          'One giant bubble wrapped around each boy, and up they floated, still as tiny as ever.',
+          '“This is NOT go!” said Eitan, spinning upside down.',
+          'Zaide switched off the vacuum and stared. “Why are my bubbles yelling?” He put on his glasses. He looked closer. Then he laughed until he had to sit down.',
+          'He fixed everything after lunch. Yonatan smelled like soap for a week.'
+        ],
+        ending: { kind: 'oops', title: 'The Bubble Trouble Ending', tip: 'Green bananas are not ready yet! Check the card for the color of a RIPE banana.' }
+      },
+      'pocket': {
+        paras: [
+          'Jack slammed his foot on the yellow button, the color of a ripe banana. *ZZZAP!*',
+          'He and Yonatan shot up to their regular size. Zaide nearly dropped the vacuum.',
+          'But Eitan had not been touching the tray. He was still as small as a paper clip, waving from the ruler.',
+          '“The machine has to rest for one hour,” said Zaide.',
+          'So Eitan spent the hour riding in Jack’s shirt pocket, eating one enormous chocolate chip. “Honestly?” he called. “This is the best snack of my life.”'
+        ],
+        ending: { kind: 'good', title: 'The Pocket-Sized Ending', tip: 'Only what touches the silver tray will grow. Can you get all three friends on it?' }
+      },
+      'giant': {
+        paras: [
+          'Jack jumped on the yellow button, the color of a ripe banana. *ZZZAP!*',
+          'Up, up, up! Jack, Eitan, and Yonatan sprang back to their regular size, all arms and legs, piled on top of the workbench.',
+          '“We did it!” Yonatan cheered. “Every single one of us!”',
+          'Zaide switched off the vacuum. His mouth fell open. He was not looking at the boys. He was looking behind them.',
+          'Pickles had crept back. And one orange tail had been touching the silver tray.',
+          '“Jack,” said Zaide slowly, “why is my cat as big as my car?”',
+          '*MEOWWWW!* Jack grabbed the rubber hot dog. “Don’t worry, Zaide. I know just what to do!”'
+        ],
+        ending: { kind: 'super', title: 'The Giant Pickles Ending', tip: 'Super reading! You saved your whole team. Now try the other paths to see what goes wrong.' }
+      }
+    }
+  },
+  {
     id: 'cardboard-boat-catastrophe', title: 'The Cardboard Boat Catastrophe', topic: 'Funny disaster', emoji: '🚣',
     paras: [
       '*GLUG. GLUG. GLUG.* Jack’s boat was sinking, and the race hadn’t even started!',
