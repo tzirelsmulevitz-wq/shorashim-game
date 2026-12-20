@@ -231,6 +231,73 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'magicians-missing-hat', title: 'The Magician’s Missing Hat', topic: 'Magic trick', emoji: '🎩',
+    paras: [
+      'Ten minutes until the magic show, and Jack’s hat had *vanished*. That means it disappeared. And this time, it wasn’t part of the trick!',
+      'It was Sunday at Zaide’s birthday party. The living room was packed with aunts, uncles, and cousins. Jack was the magician. Ben and Sammy were his helpers.',
+      'Zaide patted his pockets for the tenth time. “Has anyone seen my glasses?” he asked. “I’ve looked everywhere!”',
+      '“The hat was right here on the piano,” Ben groaned. Now there was only a feather duster.',
+      'Jack took a deep breath. “A good magician is also a good detective. Let’s find clues.” A clue is a small hint that helps you solve a mystery.',
+      'Sammy dropped to his knees like a spy. “Look! Glitter!” Tiny gold stars sparkled on the carpet, like a trail of crumbs. The trail led out of the living room and into the dining room.',
+      'The boys tiptoed after it. One star. Two stars. Ten stars. The trail stopped at the snack table, beside a tall black bowl of pretzels with little gold stars on its side.',
+      'Sammy gasped. “That’s not a bowl. That’s THE HAT!”',
+      'Nana walked by, smiling. “Isn’t it perfect for pretzels?” she asked. “It was the right size!”',
+      '“Hurry!” Ben yelped. Sammy dumped the pretzels into a big pot. *CLINK!* Something shiny fell out of the hat and landed on the table.',
+      'Jack scooped it up and slipped it into his sleeve. “Trust me,” he whispered, and his eyes sparkled.',
+      'Then it was showtime. Jack bowed. “Ladies and gentlemen, watch closely!” He held up the empty hat and tapped it three times. *Tap. Tap. Tap.*',
+      'He reached inside and pulled out a pair of round glasses.',
+      '“My glasses!” Zaide shouted. The whole room cheered.',
+      'Ben whispered, “Where were they?” Jack grinned. “At the bottom of the hat. Zaide set them down while he grabbed a pretzel, and Nana poured pretzels on top!”',
+      'Zaide hugged Jack. “Best trick I ever saw,” he said. “Now, can you find my car keys?”'
+    ],
+    predict: { after: 5, q: 'Where do you think the glitter trail will lead?',
+      a: ['To the dining room', 'Out the front door', 'Up to the roof'],
+      clue: 'The trail led out of the living room and into the dining room.', reveal: 8 },
+    clues: [
+      { q: 'How did Jack feel when he put the shiny thing in his sleeve?',
+        a: ['Excited, because he had a plan', 'Scared and sad', 'Bored', 'Angry at Nana'],
+        look: ['“Trust me,” he whispered, and his eyes sparkled.'] },
+      { q: 'Why did Zaide say “Best trick I ever saw”?',
+        a: ['Jack found the glasses he had lost', 'Jack made the piano disappear', 'Jack found his car keys', 'Jack pulled out a rabbit'],
+        look: ['“My glasses!” Zaide shouted.'] }
+    ],
+    retell: ['Jack’s magic hat disappeared before the show', 'The boys followed a trail of gold glitter', 'They found the hat holding pretzels on the snack table', 'Something shiny fell out of the hat and Jack hid it in his sleeve', 'Jack pulled Zaide’s glasses out of the hat and everyone cheered'],
+    details: [
+      { i: 0, a: ['It was Zaide’s birthday party', 'It was a school assembly', 'It was a baseball game'] },
+      { i: 2, a: ['Nana used it as a bowl for pretzels', 'A cat was sleeping in it', 'It was on top of the piano'] }
+    ],
+    qs: [
+      { q: 'Whose birthday party was it?',
+        a: ['Zaide’s', 'Nana’s', 'Ben’s', 'Sammy’s'],
+        why: 'The story says it was Sunday at Zaide’s birthday party.',
+        look: ['It was Sunday at Zaide’s birthday party.'] },
+      { q: 'Who used the magic hat as a pretzel bowl?',
+        a: ['Nana', 'Zaide', 'Sammy', 'Ben'],
+        why: 'Nana said the hat was the perfect size for pretzels.',
+        look: ['“Isn’t it perfect for pretzels?” she asked.'] },
+      { q: 'What does “vanished” mean?',
+        a: ['Disappeared', 'Got bigger', 'Broke into pieces', 'Turned black'],
+        why: 'The story explains it right away: it means disappeared.',
+        look: ['That means it disappeared.'] },
+      { q: 'What does “like a trail of crumbs” tell you about the glitter?',
+        a: ['The stars were small and led the way', 'The glitter was made of food', 'The glitter was hiding', 'The stars were very heavy'],
+        why: 'A trail of crumbs shows the way to where something went, just like the little gold stars.',
+        look: ['like a trail of crumbs'] },
+      { q: 'Why did the boys follow the glitter?',
+        a: ['It was a clue to where the hat went', 'They wanted to clean the carpet', 'Nana told them to', 'They were hungry'],
+        why: 'Jack said to look for clues, and the glitter stars came off the hat.',
+        look: ['“A good magician is also a good detective. Let’s find clues.”'] },
+      { q: 'Why was Zaide so happy at the end?',
+        a: ['He got his lost glasses back', 'Jack gave him a hat', 'He won a prize', 'The show was over'],
+        why: 'Zaide had been looking for his glasses everywhere, and Jack pulled them out of the hat.',
+        look: ['“Has anyone seen my glasses?” he asked.', '“My glasses!” Zaide shouted.'] },
+      { q: 'What is the big lesson of this story?',
+        a: ['Look for clues and think like a detective', 'Never share your hat', 'Magicians should hide pretzels', 'Always lose your glasses'],
+        why: 'Jack followed the clues, found the hat, and noticed the glasses. That helped him solve two problems at once.',
+        look: ['“A good magician is also a good detective. Let’s find clues.”'] }
+    ]
+  },
+  {
     id: 'shrunk-in-zaides-workshop', type: 'adventure', title: 'Shrunk in Zaide’s Workshop!', topic: 'Tiny mission', emoji: '🔬',
     start: 'start',
     nodes: {
