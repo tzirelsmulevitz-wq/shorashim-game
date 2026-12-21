@@ -59,12 +59,15 @@ Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/chumash/
 
 Jack's Quiz Friday words. The newest list opens first, and the **Word list** buttons switch to older ones.
 
+- **List #7** (Dec 21): mission, lunar, literal, nonliteral, calculate, mathematician, satellite, exact, trajectory, figure. From the Moon mission packet, which has no definition list, so the meanings follow how its pages use the words.
 - **List #6** (Dec 14): layer, sacred, revolve around, universe, condemn, orbit, pardon, telescope, contribution, astronaut. Made from the packet "A Journey Through the Universe" (its word bank misprints orbit as "obit").
 - **List #5**: astronomer, contrast, despair, flee, constellation, observe, prairie, space, spirit, value.
 
 Modes: **Study the Words**, **Word Quiz** (pick the meaning, then write the word), **Same or Opposite** (synonyms and antonyms, like the packet's synonym page), **Mini-Stories** (pick the word that fits a short story about Jack and his friends), and for #6 also **Context Clue Detective** (read the sentence, pick the meaning) and **Pardon or Condemn?** (forgive or punish, the two words he mixed up). On the #6 synonym page Jack circled "ordinary" for sacred and "punish" for pardon, so those items (`always: true`) come up in every Same or Opposite round, and a wrong pick of them shows a warning (`trap`).
 
-For a new list, add `WORDS7`, `SAME7`, `OPP7`, `MINI7` (and optionally `CLUE7`, `PC7`) to the script in `vocab/index.html`, add an entry to `LISTS`, set `CURRENT` to 7, and change the 6 in the "New words" badge script in `index.html`. The right answer is first in `SAME` and `CLUE`. Every answer and round is logged with `list`; rounds from before lists were numbered count as list 5. Best scores are saved per list (`quiz6`, `same6`, ...), and the high-score list on each result screen shows only that list's rounds.
+List #7 also has **Literal or Nonliteral?** (`LIT7`), **Noun Hunt** (`NOUN7`: tap every noun, marked with `[ ]`), **Singular or Plural?** (`SP7`, the noun in bold) and **Best Answer** (`SHOW7`: the full sentence that restates the question and gives a detail, best first, like the "Show What You Know" page). The items are new practice, not the homework questions. Noun Hunt and Singular or Plural log `goal: 'grammar'`. `no` on an item lists words never offered as wrong answers because they could also be right (calculate / figure).
+
+For a new list, add `WORDS8`, `SAME8`, `OPP8`, `MINI8` (and optionally `CLUE8` and the others) to the script in `vocab/index.html`, add an entry to `LISTS`, set `CURRENT` to 8, and change the 7 in the "New words" badge script in `index.html`. The right answer is first in `SAME` and `CLUE`. Every answer and round is logged with `list`; rounds from before lists were numbered count as list 5. Best scores are saved per list (`quiz6`, `same6`, ...), and the high-score list on each result screen shows only that list's rounds.
 
 Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/vocab/
 

@@ -145,8 +145,8 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
     </a>
     <a class="game vocab" href="vocab/">
       <div class="stripe"></div>
-      <div class="art"><div class="times" style="color:#7a4fc2;font-size:44px">orbit</div></div>
-      <div class="text"><span class="testbadge" id="vocabNew" hidden></span><b>Vocabulary</b><span>Quiz Friday #6: space words, pardon or condemn</span></div>
+      <div class="art"><div class="times" style="color:#7a4fc2;font-size:44px">lunar</div></div>
+      <div class="text"><span class="testbadge" id="vocabNew" hidden></span><b>Vocabulary</b><span>Quiz Friday #7: Moon mission words, nouns</span></div>
     </a>
     <a class="game clockg" href="clock/">
       <div class="stripe"></div>
@@ -185,11 +185,11 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
 })();
 </script>
 <script>
-/* Vocabulary: a "new words" badge until Jack has played the newest list (6). Keep in step with CURRENT in vocab/index.html. */
+/* Vocabulary: a "new words" badge until Jack has played the newest list (7). Keep in step with CURRENT in vocab/index.html. */
 (function () {
   var el = document.getElementById('vocabNew'); if (!el) return;
   try {
-    var played = JSON.parse(localStorage.getItem('jacklog') || '[]').some(function (e) { return e.game === 'vocab' && e.list === 6; });
+    var played = JSON.parse(localStorage.getItem('jacklog') || '[]').some(function (e) { return e.game === 'vocab' && e.list === 7; });
     if (played) return;
   } catch (e) {}
   el.textContent = '🆕 New words!'; el.hidden = false;

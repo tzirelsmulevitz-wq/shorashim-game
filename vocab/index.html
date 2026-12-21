@@ -80,6 +80,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-o
 .sheet .meaning { font-size: clamp(22px, 5.5vw, 28px); font-weight: 700; line-height: 1.3; margin: 6px 0 0; }
 .sheet .story { text-align: left; font-size: clamp(20px, 5vw, 24px); font-weight: 600; }
 .blank { display: inline-block; min-width: 3em; border-bottom: 3px solid var(--vocab-a); color: var(--vocab-a); font-weight: 800; }
+.toks { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+.tok { min-height: 52px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); font-size: 23px; font-weight: 700; cursor: pointer; }
+.tok.on { border-color: var(--vocab-a); background: var(--vocab-b); }
+.tok.right { background: var(--good); border-color: var(--good); color: #fff; }
+.tok.wrong { background: var(--bad); border-color: var(--bad); color: #fff; }
+.tok.miss { border: 3px dashed var(--good); }
+.btnbig:disabled { opacity: .45; }
 .sheet .ask { font-size: 18px; color: var(--muted); font-weight: 700; }
 .fix { min-height: 30px; margin-top: 10px; font-size: 18px; font-weight: 700; color: var(--bad); }
 .gloss { margin-top: 6px; font-size: 18px; font-weight: 600; line-height: 1.35; min-height: 24px; }
@@ -266,21 +273,133 @@ const PC6 = [
   { a: 'condemn', t: 'The town leaders said the man who started the fire must get a severe punishment.', h: CH }
 ];
 
-const CURRENT = 6;
+/* List #7 (Quiz Friday #7, the Moon mission packet). The packet has no definition list: meanings follow how its pages use each word.
+   no = words never offered as wrong answers for that item, because they could also be right. */
+const WORDS7 = [
+  { w: 'mission', m: 'an important job or journey with a purpose', note: 'Mission = an important job (Apollo 11’s mission: land people on the Moon and bring them home)' },
+  { w: 'lunar', m: 'having to do with the Moon', note: 'Lunar = about the Moon (lunar rocks, a lunar landing)' },
+  { w: 'literal', m: 'meaning exactly what the words say', note: 'Literal = the words mean exactly what they say. Opposite: nonliteral', no: ['exact'] },
+  { w: 'nonliteral', m: 'meaning something different from what the words say', note: 'Nonliteral = the words do NOT mean exactly what they say (“It’s raining cats and dogs”)' },
+  { w: 'calculate', m: 'to work out an answer using numbers', note: 'Calculate = use NUMBERS to get the answer. (Figure out = solve something by thinking.)' },
+  { w: 'mathematician', m: 'a person who works with numbers and studies math', note: 'Mathematician = math expert' },
+  { w: 'satellite', m: 'an object that travels around a planet', note: 'Satellite = something that orbits a planet (the Moon, or a machine sent into space)' },
+  { w: 'exact', m: 'completely correct, with nothing extra and nothing missing', note: 'Exact = perfectly correct, not “about”', no: ['literal'] },
+  { w: 'trajectory', m: 'the path followed by a moving object', note: 'Trajectory = the path something flies' },
+  { w: 'figure', m: 'to work out or solve something', note: 'Figure (out) = solve by thinking. (Calculate = solve with numbers.)', no: ['calculate'] }
+];
+const SAME7 = [
+  { cue: 'mission', a: ['important job', 'long nap', 'silly joke'] },
+  { cue: 'lunar', a: ['about the Moon', 'about the ocean', 'about the Sun'], trap: { 'about the Sun': 'Close! SOLAR is about the Sun. Lunar is about the Moon.' } },
+  { cue: 'literal', a: ['exactly what the words say', 'a funny way to say something', 'a secret code'], always: true, trap: { 'a funny way to say something': 'Careful! That is NONLITERAL.' } },
+  { cue: 'nonliteral', a: ['not exactly what the words say', 'exactly what the words say', 'a math problem'], always: true, trap: { 'exactly what the words say': 'Careful! NON means NOT. That one is LITERAL.' } },
+  { cue: 'calculate', a: ['work out with numbers', 'throw away', 'color in'] },
+  { cue: 'mathematician', a: ['math expert', 'magician', 'mail carrier'], trap: { magician: 'They sound a little alike! Look for MATH at the start of the word.' } },
+  { cue: 'satellite', a: ['an object that circles a planet', 'a path in the woods', 'a kind of telescope'] },
+  { cue: 'exact', a: ['perfectly correct', 'almost right', 'very wrong'], trap: { 'almost right': 'Careful! Exact is not “almost.” It is perfectly right.' } },
+  { cue: 'trajectory', a: ['path', 'rocket', 'planet'] },
+  { cue: 'figure out', w: 'figure', a: ['solve', 'forget', 'break'] }
+];
+const OPP7 = [
+  { cue: 'nonliteral', a: 'literal', no: ['nonliteral', 'exact'] }, { cue: 'literal', a: 'nonliteral', no: ['literal'] },
+  { cue: 'almost right', a: 'exact', no: ['literal'] }, { cue: 'just guess the number', a: 'calculate', no: ['figure', 'exact'] },
+  { cue: 'give up on a puzzle', a: 'figure', no: ['calculate'] }
+];
+const MINI7 = [
+  { a: 'mission', t: 'Jack’s team had one important job: find the lost puppy before dark. “This is our ____!” said Jack.', h: 'A mission is an important job with a purpose.' },
+  { a: 'mission', t: 'Three astronauts took a journey to collect rocks and bring them home. Everyone clapped when the ____ was finished.', h: 'A mission can be a journey with a purpose.', no: ['trajectory'] },
+  { a: 'lunar', t: 'At the museum, Eitan saw a gray rock that astronauts carried home from the Moon. The sign said “____ rock.”', h: 'Lunar means having to do with the Moon.' },
+  { a: 'lunar', t: 'There is no wind up there, so footprints on the Moon’s dusty ____ ground can last for millions of years.', h: 'Lunar means having to do with the Moon.' },
+  { a: 'literal', t: 'Abba said, “Hold your horses!” Sammy looked around for real horses. He thought the words had a ____ meaning.', h: 'Literal means exactly what the words say: real horses!', no: ['nonliteral', 'exact'] },
+  { a: 'nonliteral', t: 'Ben said, “I’m so hungry I could eat a horse!” He didn’t really want a horse. His words were ____.', h: 'Nonliteral means the words don’t mean exactly what they say.', no: ['literal'] },
+  { a: 'calculate', t: 'There are 6 boxes with 8 donuts in each one. Barry multiplied to ____ how many donuts there are.', h: 'Calculate means work out an answer using numbers.', no: ['figure'] },
+  { a: 'calculate', t: 'Yonatan added up the prices with a pencil to ____ how much money he needed.', h: 'Calculate means work out an answer using numbers.', no: ['figure'] },
+  { a: 'mathematician', t: 'Dr. Stein loves numbers. She studies math all day and solves problems nobody has solved before. She is a ____.', h: 'A mathematician is a person who studies math.' },
+  { a: 'satellite', t: 'Way above the clouds, a machine circles the Earth again and again and sends back pictures of storms. It is a ____.', h: 'A satellite is an object that travels around a planet.' },
+  { a: 'satellite', t: 'The Moon travels around the Earth, so the Moon is a natural ____.', h: 'A satellite travels around a planet. The Moon does that too!' },
+  { a: 'exact', t: 'The recipe says 2 cups of flour. Not almost 2, and not a little more than 2. Nana wants the ____ amount.', h: 'Exact means completely correct.' },
+  { a: 'trajectory', t: 'Elan kicked the ball. It curved up over the fence and came down in the yard. Jack drew a line to show its ____.', h: 'A trajectory is the path of a moving object.' },
+  { a: 'trajectory', t: 'Wind pushed the model rocket sideways, so it flew along a different ____ and landed in a tree.', h: 'A trajectory is the path of a moving object.' },
+  { a: 'figure', t: 'The magic box had no key and no button. Jack tried and thought until he could ____ out how to open it.', h: 'Figure out means solve something by thinking.', no: ['calculate'] }
+];
+const CLUE7 = [
+  { w: 'mission', s: 'The firefighters’ <b>mission</b> was to get everyone out of the building safely.', a: ['an important job', 'a big red truck', 'a loud noise'] },
+  { w: 'lunar', s: 'The astronauts drove a <b>lunar</b> car over the Moon’s craters.', a: ['made for the Moon', 'very old', 'made for the ocean'] },
+  { w: 'literal', s: 'In the <b>literal</b> meaning of “break a leg,” a person’s leg would really be broken.', a: ['exactly what the words say', 'a funny pretend meaning', 'the opposite of what the words say'] },
+  { w: 'nonliteral', s: '“My backpack weighs a ton” is <b>nonliteral</b>, because it is heavy but not really 2,000 pounds.', a: ['not exactly what the words say', 'exactly true', 'very heavy'] },
+  { w: 'calculate', s: 'We used subtraction to <b>calculate</b> how many days are left until vacation.', a: ['work out with numbers', 'count on a trip', 'write a story about'] },
+  { w: 'mathematician', s: 'The <b>mathematician</b> filled the whole board with numbers and equations.', a: ['a person who studies math', 'a person who does magic', 'a person who paints'] },
+  { w: 'satellite', s: 'The <b>satellite</b> circles Earth every day and helps our phones find the way.', a: ['an object that travels around a planet', 'a very tall building', 'a fast airplane'] },
+  { w: 'exact', s: 'Don’t say “around ten.” I need the <b>exact</b> number, and it is eleven.', a: ['completely correct', 'biggest', 'close enough'], trap: { 'close enough': 'Careful! “Around ten” is close enough. Exact is completely correct.' } },
+  { w: 'trajectory', s: 'The scientists drew a curved line to show the rocket’s <b>trajectory</b> from Earth to the Moon.', a: ['the path it follows', 'the fuel it burns', 'the people inside it'] },
+  { w: 'figure', s: 'After three tries, Sammy could finally <b>figure</b> out the riddle.', a: ['solve', 'forget', 'write down'] }
+];
+/* Two-choice games. Literal or Nonliteral?: does the sentence mean exactly what it says? */
+const LIT7 = [
+  { a: 'nonliteral', t: 'It’s raining cats and dogs!', h: 'It means it is raining very hard. No real cats or dogs!' },
+  { a: 'literal', t: 'It’s raining, so take your umbrella.', h: 'It is really raining. The words mean what they say.' },
+  { a: 'nonliteral', t: 'That math test was a piece of cake.', h: 'It means the test was easy. Nobody ate cake.' },
+  { a: 'literal', t: 'Jack ate a piece of cake at the party.', h: 'He really ate cake. The words mean what they say.' },
+  { a: 'nonliteral', t: 'Ben is on top of the world today!', h: 'It means Ben is very happy.' },
+  { a: 'literal', t: 'The cup is on top of the table.', h: 'The cup is really there. The words mean what they say.' },
+  { a: 'nonliteral', t: 'Sammy let the cat out of the bag about the surprise party.', h: 'It means he told the secret.' },
+  { a: 'literal', t: 'Neil Armstrong walked on the Moon.', h: 'He really did, in 1969! The words mean what they say.' },
+  { a: 'nonliteral', t: 'Ima is over the moon about your report.', h: 'It means she is very, very happy. She isn’t in space!' },
+  { a: 'literal', t: 'The satellite flew over the Earth.', h: 'It really flew there. The words mean what they say.' },
+  { a: 'nonliteral', t: 'I have a million things to do before Shabbos.', h: 'It means a lot of things, not really a million.' },
+  { a: 'nonliteral', t: 'Eitan is all ears. Tell him the story!', h: 'It means he is listening carefully.' },
+  { a: 'literal', t: 'The rabbit has long ears.', h: 'It really does. The words mean what they say.' },
+  { a: 'literal', t: 'The mathematician calculated the answer.', h: 'She really worked it out. The words mean what they say.' }
+];
+/* Singular or Plural?: about the bold noun. */
+const ONE = 'It names just one, so it is singular.', MANY = 'It names more than one, so it is plural.';
+const SP7 = [
+  { a: 'singular', t: 'The <b>rocket</b> blasted off at noon.', h: ONE }, { a: 'plural', t: 'The <b>rockets</b> blasted off at noon.', h: MANY },
+  { a: 'plural', t: 'The <b>astronauts</b> waved to the crowd.', h: MANY }, { a: 'singular', t: 'The astronauts climbed into the <b>spaceship</b>.', h: ONE + ' (The astronauts are plural, but there is one spaceship.)' },
+  { a: 'singular', t: 'A <b>mathematician</b> checked all the numbers.', h: ONE }, { a: 'plural', t: 'A mathematician checked all the <b>numbers</b>.', h: MANY },
+  { a: 'plural', t: 'Two <b>satellites</b> passed over New York.', h: MANY }, { a: 'singular', t: 'Three scientists shared one <b>telescope</b>.', h: ONE },
+  { a: 'plural', t: 'The <b>children</b> watched the landing on TV.', h: 'Children means more than one child. It is plural even without an s!' },
+  { a: 'singular', t: 'The <b>bus</b> took us to the space museum.', h: 'It ends in s, but it is just one bus. It is singular.' },
+  { a: 'plural', t: 'Heavy <b>boxes</b> of supplies were packed.', h: MANY }, { a: 'plural', t: 'The <b>men</b> walked on the Moon.', h: 'Men means more than one man. It is plural even without an s!' },
+  { a: 'singular', t: 'The <b>mission</b> lasted eight days.', h: ONE }, { a: 'plural', t: 'Jack read about all the Moon <b>missions</b>.', h: MANY }
+];
+/* Noun Hunt: tap every noun. [ ] marks the nouns; a name in one pair of brackets is one noun. */
+const NOUN7 = [
+  'The [pilot] landed the [plane].', 'The [scientist] looked at a tiny [rock].', '[Jack] drew a big [rocket].',
+  'The [Moon] is very bright tonight.', 'The [children] waved to the [astronaut].', '[Buzz Aldrin] wore a heavy white [suit].',
+  'A [satellite] sends [pictures] to [Earth].', 'The [teacher] used a [marker] to write the [answer].', 'The brave [crew] traveled very far.',
+  'My [sister] found a [book] in the [library].', '[Sammy] and [Ben] built a [spaceship].', 'The [computer] had to calculate quickly.'
+];
+/* Best Answer: like the "Show What You Know" page (a full sentence that restates the question and gives a detail). The best answer is first; why = what the others are missing. */
+const NOR = 'That one doesn’t restate the question in a full sentence.', NOD = 'That one restates the question, but it has no real detail.';
+const SHOW7 = [
+  { q: 'What is a trajectory?', a: ['A trajectory is the path that a moving object, like a rocket, follows.', 'The path.', 'A trajectory is a thing in space.'], bad: [NOR, NOD] },
+  { q: 'What does a mathematician do?', a: ['A mathematician studies math and uses numbers to solve problems.', 'Numbers and stuff.', 'A mathematician does a job.'], bad: [NOR, NOD] },
+  { q: 'What does the word exact mean?', a: ['The word exact means completely correct, like measuring 5 inches and not “about 5.”', 'Because it is right.', 'The word exact means a word we learned.'], bad: [NOR, NOD] },
+  { q: 'How can a satellite help people on Earth?', a: ['A satellite can help people on Earth by taking pictures of storms before they arrive.', 'Pictures of storms.', 'A satellite can help people on Earth a lot.'], bad: [NOR, NOD] },
+  { q: 'How are literal and nonliteral words different?', a: ['Literal words mean exactly what they say, but nonliteral words mean something else.', 'One is real.', 'Literal and nonliteral words are different because they are not the same.'], bad: [NOR, NOD] },
+  { q: 'Why did the Apollo 11 astronauts wear space suits on the Moon?', a: ['The Apollo 11 astronauts wore space suits on the Moon because there is no air to breathe there.', 'So they can breathe.', 'The Apollo 11 astronauts wore space suits on the Moon because they had to.'], bad: [NOR, NOD] },
+  { q: 'Why might a baker need to calculate?', a: ['A baker might need to calculate how many eggs to buy to make ten cakes.', 'For the eggs.', 'A baker might need to calculate because bakers do that.'], bad: [NOR, NOD] },
+  { q: 'What does it mean to figure something out?', a: ['To figure something out means to think hard until you solve it, like a riddle.', 'You solve it.', 'To figure something out means that you figure it out.'], bad: [NOR, NOD] },
+  { q: 'Why do astronauts practice before a mission?', a: ['Astronauts practice before a mission so they know what to do if something goes wrong.', 'To be ready.', 'Astronauts practice before a mission because it is a mission.'], bad: [NOR, NOD] },
+  { q: 'What could happen if a rocket left its trajectory?', a: ['If a rocket left its trajectory, it could miss the Moon and get lost in space.', 'It gets lost.', 'If a rocket left its trajectory, something could happen.'], bad: [NOR, NOD] }
+];
+
+const CURRENT = 7;
 const LISTS = {
+  7: { hero: 'lunar', words: WORDS7, same: SAME7, opp: OPP7, mini: MINI7, clue: CLUE7, lit: LIT7, sp: SP7, noun: NOUN7, show: SHOW7 },
   6: { hero: 'orbit', words: WORDS6, same: SAME6, opp: OPP6, mini: MINI6, clue: CLUE6, pc: PC6 },
   5: { hero: 'observe', words: WORDS5, same: SAME5, opp: OPP5, mini: MINI5 }
 };
 /* Which list is open. The pick is saved per CURRENT, so a new list always opens first. */
 let LIST = store.get('pick' + CURRENT, CURRENT); if (!LISTS[LIST]) LIST = CURRENT;
-let WORDS, SAME, OPP, MINI, CLUE, PC;
+let WORDS, SAME, OPP, MINI, CLUE, PC, LIT, SP, NOUN, SHOW;
 function useList(n) {
   const L = LISTS[n]; LIST = +n;
-  WORDS = L.words; SAME = L.same; OPP = L.opp; MINI = L.mini; CLUE = L.clue || []; PC = L.pc || [];
+  WORDS = L.words; SAME = L.same; OPP = L.opp; MINI = L.mini; CLUE = L.clue || []; PC = L.pc || []; LIT = L.lit || []; SP = L.sp || []; NOUN = L.noun || []; SHOW = L.show || [];
   store.set('pick' + CURRENT, LIST);
 }
 const meaning = w => WORDS.find(x => x.w === w);
-const TITLE = { same: 'Same or Opposite', mini: 'Mini-Stories', clue: 'Context Clue Detective', pc: 'Pardon or Condemn?' };
+const TITLE = { same: 'Same or Opposite', mini: 'Mini-Stories', clue: 'Context Clue Detective', pc: 'Pardon or Condemn?', lit: 'Literal or Nonliteral?', sp: 'Singular or Plural?', noun: 'Noun Hunt', show: 'Best Answer' };
 
 /* High scores: each finished round is logged once in the shared log and ranked against the others of its kind. */
 function logRound(rec) {
@@ -315,6 +434,10 @@ function home() {
       ${tile('mMini', '🚀', 'Mini-Stories', 'Which word fits the story?', 'mini')}
       ${CLUE.length ? tile('mClue', '🔍', 'Context Clue Detective', 'Use the clues to find the meaning', 'clue') : ''}
       ${PC.length ? tile('mPc', '⚖️', 'Pardon or Condemn?', 'Forgive or punish? You decide!', 'pc') : ''}
+      ${LIT.length ? tile('mLit', '🐱', 'Literal or Nonliteral?', 'Do the words mean what they say?', 'lit') : ''}
+      ${NOUN.length ? tile('mNoun', '🎯', 'Noun Hunt', 'Tap every person, place and thing', 'noun') : ''}
+      ${SP.length ? tile('mSp', '👥', 'Singular or Plural?', 'Just one, or more than one?', 'sp') : ''}
+      ${SHOW.length ? tile('mShow', '✍️', 'Best Answer', 'Restate the question and give a detail', 'show') : ''}
     </div>`;
   document.querySelectorAll('.listbtn').forEach(b => b.onclick = () => { useList(+b.dataset.n); home(); });
   $('mStudy').onclick = study;
@@ -323,6 +446,7 @@ function home() {
   $('mMini').onclick = () => startMC('mini');
   if ($('mClue')) $('mClue').onclick = () => startMC('clue');
   if ($('mPc')) $('mPc').onclick = () => startMC('pc');
+  for (const [id, m] of [['mLit', 'lit'], ['mNoun', 'noun'], ['mSp', 'sp'], ['mShow', 'show']]) if ($(id)) $(id).onclick = () => startMC(m);
 }
 
 /* ---------- STUDY ---------- */
@@ -341,7 +465,7 @@ function study() {
 function startQuiz() {
   const qs = shuffle(WORDS).map(x => {
     const dir = Math.random() < .5 ? 'wm' : 'mw';
-    const others = shuffle(WORDS.filter(o => o.w !== x.w)).slice(0, 3);
+    const others = shuffle(WORDS.filter(o => o.w !== x.w && !(x.no || []).includes(o.w))).slice(0, 3);
     return { word: x, dir, opts: shuffle([x, ...others]) };
   });
   Q = { qs, i: 0, right: 0, missed: [], phase: 'ask', ok: false, strokes: [], ctx: null };
@@ -451,55 +575,92 @@ function finish() {
 /* ---------- SAME OR OPPOSITE / MINI-STORIES ----------
    Tap an answer, see why, then Next. 10 questions a round. */
 let M = null;
-const others = (w, n) => shuffle(WORDS.map(x => x.w).filter(x => x !== w)).slice(0, n);
+const others = (w, n, no) => shuffle(WORDS.map(x => x.w).filter(x => x !== w && !(no || []).includes(x))).slice(0, n);
 function startMC(mode) {
   let qs;
   const byAlways = (x, y) => (y.always ? 1 : 0) - (x.always ? 1 : 0);
   if (mode === 'same') {
-    const syn = shuffle(SAME).sort(byAlways).slice(0, 5).map(x => ({ item: x.cue, word: x.cue, kind: 'synonym', ask: 'Which means the <b>SAME</b> as', big: x.cue, right: x.a[0], opts: shuffle(x.a), why: `${x.cue} = ${x.a[0]}`, trap: x.trap }));
-    const ant = shuffle(OPP).sort(byAlways).slice(0, 5).map(x => ({ item: x.cue, word: x.a, kind: 'antonym', ask: 'Which vocabulary word is the <b>OPPOSITE</b> of', big: x.cue, right: x.a, opts: shuffle([x.a, ...others(x.a, 3)]), why: `${x.a} is the opposite of ${x.cue}. ${meaning(x.a).note}` }));
+    const syn = shuffle(SAME).sort(byAlways).slice(0, 5).map(x => ({ item: x.cue, word: x.w || x.cue, kind: 'synonym', ask: 'Which means the <b>SAME</b> as', big: x.cue, right: x.a[0], opts: shuffle(x.a), why: `${x.cue} = ${x.a[0]}`, trap: x.trap }));
+    const ant = shuffle(OPP).sort(byAlways).slice(0, 5).map(x => ({ item: x.cue, word: x.a, kind: 'antonym', ask: 'Which vocabulary word is the <b>OPPOSITE</b> of', big: x.cue, right: x.a, opts: shuffle([x.a, ...others(x.a, 3, x.no)]), why: `${x.a} is the opposite of ${x.cue}. ${meaning(x.a).note}` }));
     qs = shuffle([...syn, ...ant]);
   } else if (mode === 'clue') {
     qs = shuffle(CLUE).slice(0, 10).map(x => ({ item: x.w, word: x.w, kind: 'context clue', clue: x.s, ask: `What does <b>${x.w}</b> mean?`, right: x.a[0], opts: shuffle(x.a), why: meaning(x.w).note, trap: x.trap }));
   } else if (mode === 'pc') {
     qs = shuffle(PC).slice(0, 10).map(x => ({ item: x.a, word: x.a, kind: 'pardon or condemn', pc: x.t, right: x.a, opts: ['pardon', 'condemn'], why: x.h }));
+  } else if (mode === 'lit') {
+    qs = shuffle(LIT).slice(0, 10).map(x => ({ item: x.t, word: x.a, kind: 'literal or nonliteral', two: x.t, ask: 'Do the words mean exactly what they say?', right: x.a, opts: ['literal', 'nonliteral'], why: x.h }));
+  } else if (mode === 'sp') {
+    qs = shuffle(SP).slice(0, 10).map(x => { const t = x.t.replace(/<[^>]+>/g, ''); return { item: t, word: { w: x.t.match(/<b>(.+?)<\/b>/)[1], note: x.a }, kind: 'singular or plural', goal: 'grammar', two: x.t, ask: 'Look at the purple noun', right: x.a, opts: ['singular', 'plural'], why: x.h }; });
+  } else if (mode === 'noun') {
+    qs = shuffle(NOUN).slice(0, 10).map(x => {
+      const toks = x.match(/\[[^\]]+\][.,!?]*|\S+/g).map(t => ({ noun: t[0] === '[', t: t.replace(/[\[\]]/g, '') }));
+      const ns = toks.filter(t => t.noun).map(t => t.t.replace(/[.,!?]+$/, '')), text = x.replace(/[\[\]]/g, '');
+      return { item: text, word: { w: ns.join(', '), note: text }, kind: 'nouns', goal: 'grammar', toks, right: ns.join(', '), opts: [], n: ns.length, why: 'A noun is a person, place or thing.' };
+    });
+  } else if (mode === 'show') {
+    qs = shuffle(SHOW).slice(0, 10).map(x => ({ item: x.q, word: { w: x.q, note: x.a[0] }, kind: 'best answer', story: x.q, ask: 'Which answer is the best?', right: x.a[0], opts: shuffle(x.a), why: 'It restates the question and gives a detail.', trap: { [x.a[1]]: x.bad[0], [x.a[2]]: x.bad[1] } }));
   } else {
-    qs = shuffle(MINI).slice(0, 10).map(x => ({ item: x.a, word: x.a, kind: 'mini-story', story: x.t, right: x.a, opts: shuffle([x.a, ...others(x.a, 3)]), why: x.h }));
+    qs = shuffle(MINI).slice(0, 10).map(x => ({ item: x.a, word: x.a, kind: 'mini-story', story: x.t, right: x.a, opts: shuffle([x.a, ...others(x.a, 3, x.no)]), why: x.h }));
   }
   M = { mode, qs, i: 0, right: 0, missed: [], marks: [], done: false };
   showMC();
 }
-const optLabel = o => o === 'pardon' && M.mode === 'pc' ? '🤝 Pardon' : o === 'condemn' && M.mode === 'pc' ? '⚖️ Condemn' : o;
+const optLabel = o => o === 'pardon' && M.mode === 'pc' ? '🤝 Pardon' : o === 'condemn' && M.mode === 'pc' ? '⚖️ Condemn' : M.qs[M.i].two ? o[0].toUpperCase() + o.slice(1) : o;
 function showMC() {
   const q = M.qs[M.i], title = TITLE[M.mode];
   const top = q.pc
     ? `<div class="ask">Pardon (forgive) or condemn (punish)?</div><div class="meaning story">${q.pc}</div>`
+    : q.two
+    ? `<div class="ask">${q.ask}</div><div class="meaning story clue">${q.two}</div>`
+    : q.toks
+    ? `<div class="ask">Tap ${q.n === 1 ? 'the <b>1</b> noun' : 'all <b>' + q.n + '</b> nouns'}, then Check</div><div class="toks">${q.toks.map((t, k) => `<button class="tok" data-k="${k}" aria-pressed="false">${t.t}</button>`).join('')}</div>`
     : q.clue
     ? `<div class="ask">🔍 Look for clues</div><div class="meaning story clue">${q.clue}</div><div class="ask" style="margin-top:12px">${q.ask}</div>`
     : q.story
-    ? `<div class="ask">Which word fits?</div><div class="meaning story">${q.story.replace('____', '<span class="blank" id="blank">______</span>')}</div>`
+    ? `<div class="ask">${q.ask || 'Which word fits?'}</div><div class="meaning story">${q.story.replace('____', '<span class="blank" id="blank">______</span>')}</div>`
     : `<div class="ask">${q.ask}</div><div class="word">${q.big}</div>`;
   app.innerHTML = `
     <div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${title}</h1><span class="pill">${M.i + 1} of ${M.qs.length}</span></div>
     <div class="dots">${M.qs.map((_, n) => `<span class="dot ${M.marks[n] === true ? 'g' : M.marks[n] === false ? 'b' : ''}"></span>`).join('')}</div>
     <div class="sheet" id="sheet" style="margin-top:14px">${top}<div class="gloss" id="gloss"></div></div>
-    <div class="opts${q.pc ? ' two' : ''}" id="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}">${optLabel(o)}</button>`).join('')}</div>
+    <div class="opts${q.pc || q.two ? ' two' : ''}" id="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}">${optLabel(o)}</button>`).join('')}</div>
+    ${q.toks ? '<div class="actions" id="checkRow"><button class="btnbig" id="check" disabled>Check</button></div>' : ''}
     <div class="actions" id="nextRow" hidden><button class="btnbig" id="mcNext">${M.i + 1 < M.qs.length ? 'Next ›' : 'See my stars ›'}</button></div>`;
   $('quit').onclick = () => { M = null; home(); };
   document.querySelectorAll('#opts .opt').forEach(b => b.onclick = () => pickMC(+b.dataset.k));
   $('mcNext').onclick = nextMC;
+  if (q.toks) {
+    const picked = () => [...document.querySelectorAll('.tok.on')];
+    document.querySelectorAll('.tok').forEach(b => b.onclick = () => { if (M.done) return; b.setAttribute('aria-pressed', b.classList.toggle('on')); $('check').disabled = !picked().length; });
+    $('check').onclick = checkNouns;
+  }
+}
+/* Noun Hunt: right only when every noun, and nothing else, is tapped. Green = noun, red = not a noun, dashed = missed. */
+function checkNouns() {
+  if (!M || M.done) return;
+  const q = M.qs[M.i]; let ok = true;
+  document.querySelectorAll('.tok').forEach((b, k) => {
+    const on = b.classList.contains('on'), noun = q.toks[k].noun;
+    b.disabled = true; if (on !== noun) ok = false;
+    if (noun) b.classList.add(on ? 'right' : 'miss'); else if (on) b.classList.add('wrong');
+  });
+  $('checkRow').hidden = true;
+  mark(q, ok, null);
 }
 function pickMC(k) {
   if (!M || M.done) return;
   const q = M.qs[M.i], ok = q.opts[k] === q.right, trap = !ok && q.trap && q.trap[q.opts[k]];
-  M.done = true; M.marks[M.i] = ok;
-  logAnswer({ game: 'vocab', mode: M.mode, item: q.item, kind: q.kind, ok });
-  if (ok) M.right++; else M.missed.push(q.word);
   document.querySelectorAll('#opts .opt').forEach((b, n) => { b.disabled = true; if (q.opts[n] === q.right) b.classList.add('right'); else if (n === k) b.classList.add('wrong'); });
+  mark(q, ok, trap);
+}
+function mark(q, ok, trap) {
+  M.done = true; M.marks[M.i] = ok;
+  logAnswer(Object.assign({ game: 'vocab', mode: M.mode, item: q.item, kind: q.kind, ok }, q.goal ? { goal: q.goal } : {}));
+  if (ok) M.right++; else M.missed.push(q.word);
   $('sheet').className = 'sheet ' + (ok ? 'ok' : 'no');
   if ($('blank')) $('blank').textContent = q.right;
-  $('gloss').innerHTML = (ok ? '✅ ' : (trap ? '⚠️ ' + trap + ' ' : '') + 'The answer is <b>' + q.right + '</b>. ') + q.why;
-  $('nextRow').hidden = false;
+  $('gloss').innerHTML = (ok ? '✅ ' : (trap ? '⚠️ ' + trap + ' ' : '') + (M.mode === 'show' ? 'The best answer is the green one. ' : q.toks && q.n > 1 ? 'The nouns are <b>' + q.right + '</b>. ' : 'The answer is <b>' + q.right + '</b>. ')) + q.why;
+  $('nextRow').hidden = false; $('nextRow').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 function nextMC() {
@@ -511,7 +672,7 @@ function nextMC() {
   const best = store.get(key, null), isBest = best == null || M.right > best;
   if (isBest) store.set(key, M.right);
   const rt = logRound({ game: 'vocab', mode: M.mode, score: M.right, total, label: `${M.right} / ${total} (#${LIST})` });
-  const uniq = [...new Set(M.missed)].map(meaning), mode = M.mode;
+  const uniq = [...new Set(M.missed)].map(x => typeof x === 'string' ? meaning(x) : x), mode = M.mode;
   app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit">‹ Back</button><h1>${TITLE[mode]}</h1></div>
     <div class="result">
       <div class="stars">${[0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">★</span>`).join('')}</div>
