@@ -19,7 +19,7 @@ Avatars (`AVATARS`) unlock at point totals, for missions and streaks, and for sp
 
 ## Shorashim
 
-A flash card game for 42 shorashim (Hebrew roots) from Parshas Vayera: flip cards, a 10-question quiz, and a match game.
+A flash card game for 48 shorashim (Hebrew roots) from Parshas Vayera: flip cards, a 10-question quiz, and a match game.
 
 Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/shorashim/
 
