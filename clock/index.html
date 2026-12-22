@@ -197,7 +197,6 @@ h3 { font-size: 18px; margin: 14px 0 8px; }
 .clk .face { fill: #fffdf7; }
 .clk .ticks line { stroke: #1d2b45; stroke-linecap: round; }
 .clk .nums text { font: 800 34px var(--f-ui); fill: #1d2b45; text-anchor: middle; }
-.clk .nums.roman text { font: 700 21px Georgia, "Times New Roman", serif; }
 .clk .shade { fill: rgba(224,122,46,.22); display: none; }
 .clk.shaded .shade { display: inline; }
 .clk .helpers { display: none; }
@@ -395,8 +394,8 @@ function sector(a) {
   return `M${CX} ${CX} L${CX} ${CX - r} A${r} ${r} 0 ${a > 180 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z`;
 }
 /* the parts that never change, built once per face: 'std' (numbers), 'sticks' (lines only, like many
-   real watches; the 12 is a double line) or 'roman' (I … XII) */
-const FACES = {}, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+   real watches; the 12 is a double line) */
+const FACES = {};
 function faceParts(face) {
   if (FACES[face]) return FACES[face];
   let ticks = '', nums = '', helpers = '';
@@ -404,7 +403,7 @@ function faceParts(face) {
   for (let i = 0; i < 60; i++) { const big = i % 5 === 0, a = i * 6 * Math.PI / 180;
     if (face === 'sticks' && big) ticks += i === 0 ? line(a, 136, 100, 7, -7) + line(a, 136, 100, 7, 7) : line(a, 136, 106, 8);
     else ticks += line(a, 136, big ? 121 : 128, big ? 4 : 2); }
-  if (face !== 'sticks') for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180, r = face === 'roman' ? 94 : 101; nums += `<text x="${(CX + r * Math.sin(a)).toFixed(1)}" y="${(CX - r * Math.cos(a) + (face === 'roman' ? 8 : 12)).toFixed(1)}">${face === 'roman' ? ROMAN[i] : i}</text>`; }
+  if (face !== 'sticks') for (let i = 1; i <= 12; i++) { const a = i * 30 * Math.PI / 180, r = 101; nums += `<text x="${(CX + r * Math.sin(a)).toFixed(1)}" y="${(CX - r * Math.cos(a) + 12).toFixed(1)}">${i}</text>`; }
   for (let i = 0; i < 12; i++) { const a = i * 30 * Math.PI / 180, x = CX + 165 * Math.sin(a), y = CX - 165 * Math.cos(a);
     helpers += `<g class="hp"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17"/><text x="${x.toFixed(1)}" y="${(y + 5.5).toFixed(1)}">${i === 0 ? '00' : i * 5}</text></g>`; }
   return FACES[face] = { ticks, nums, helpers };
@@ -491,8 +490,8 @@ const LV = {
   5: { name: 'Time words', desc: '“Twenty to 4”, “ten past 7”, “twenty-five to 9”.', kind: 'normal', reward: 2, step: 5, mins: FIVES.filter(m => m), focus: FIVES.filter(m => m % 15), words: 'always', mix: { wtype: 5, set: 5 } },
   6: { name: 'Boss: any time', desc: '⚡ Speed round! Any time to the minute, and time words too.', kind: 'boss', reward: 5, secs: 90, target: 10, step: 1, mins: ALLM, focus: LATE, types: ['read', 'read', 'wtype', 'set'] },
   7: { name: 'Real watch', desc: 'A watch with no numbers, only lines. Can you still read it?', kind: 'normal', reward: 2, step: 5, mins: ALLM, focus: LATE, face: 'sticks', mix: { read: 6, set: 4 } },
-  8: { name: 'Roman numerals', desc: 'Clocks with I, II, III … XII, like Big Ben.', kind: 'normal', reward: 2, step: 5, mins: ALLM, focus: LATE, face: 'roman', mix: { read: 6, set: 4 } },
-  9: { name: 'Boss: all the faces', desc: '⚡ Speed round! Numbers, lines and Roman numerals, all mixed up.', kind: 'boss', reward: 5, secs: 90, target: 10, step: 5, mins: ALLM, focus: LATE, face: 'mix', types: ['read', 'read', 'set'] },
+  8: { name: 'Watch to the minute', desc: 'A watch with no numbers — and times like 4:23. Count the little lines!', kind: 'normal', reward: 2, step: 1, mins: ALLM, focus: LATE.filter(m => m % 5), face: 'sticks', mix: { read: 6, set: 4 } },
+  9: { name: 'Boss: both faces', desc: '⚡ Speed round! Clocks with numbers and watches with lines, all mixed up.', kind: 'boss', reward: 5, secs: 90, target: 10, step: 5, mins: ALLM, focus: LATE, face: 'mix', types: ['read', 'read', 'set'] },
   10: { name: 'AM, PM and noon', desc: 'Type the time and pick AM or PM, even across noon and midnight.', kind: 'normal', reward: 2, step: 5, mins: FIVES, focus: FIVES, mix: { ampm2: 4, ampmx: 6 } },
   11: { name: 'How long?', desc: 'Crossing the hour, going backwards, and typing how long.', kind: 'normal', reward: 2, step: 5, mins: FIVES, focus: LATE5, mix: { eset: 4, eback: 3, ehow: 3 } },
   12: { name: 'The Watch Test', desc: '⌚ 20 questions from every level. No hints, no choices, one try a day.', kind: 'test', reward: 10, step: 5, mins: ALLM, focus: ALLM }
@@ -604,7 +603,7 @@ function makeQ(type, L, used) {
   if (type === 'ampmx') return laterQ(used);
   if (type === 'eset' || type === 'eback' || type === 'ehow') return elapsedQ(type, used);
   const tm = timeFor(L, used, type === 'wtype' || L.words === 'always'), m = Mi(tm);
-  const face = L.face === 'mix' ? pickOne(['std', 'sticks', 'roman']) : (L.face || 'std');
+  const face = L.face === 'mix' ? pickOne(['std', 'sticks']) : (L.face || 'std');
   const words = type === 'wtype' || (m % 5 === 0 && type !== 'read' && (L.words === 'always' || (!!L.words && Math.random() < .4)));
   const q = { type, tm, face, words, step: m % 5 ? 1 : L.step };
   if (type === 'set') q.from = tm === 0 ? TM(6, 0) : 0;
@@ -620,7 +619,7 @@ function buildQs(n) {
   return shuffle(types).map(t => makeQ(t, L, used));
 }
 function nextBossQ() { if (G.used.size > 40) G.used = new Set(); return makeQ(pickOne(G.L.types), G.L, G.used); }
-const FACE_NAME = { sticks: ' (lines)', roman: ' (Roman)' };
+const FACE_NAME = { sticks: ' (lines)' };
 const laterText = q => esc(q.txt).replace('{s}', `<b>${fmtTM(q.stm)} ${q.sap}</b>`).replace('{d}', `<b>${durText(q.d)}</b>`);
 function itemOf(q) {
   const lab = q.words ? wordsTM(q.tm) : fmtTM(q.tm), f = FACE_NAME[q.face] || '';
@@ -664,10 +663,10 @@ const LEARN = {
     { face: 'sticks', anim: [TM(10, 10), TM(4, 25)], txt: 'Count the lines from 12 to find the others. This watch says <span class="dig2">4:25</span>.' }
   ],
   8: [
-    { face: 'roman', tm: TM(3, 0), txt: 'Some clocks use <b>Roman numerals</b>: <b>I</b> is 1, <b>V</b> is 5, <b>X</b> is 10.' },
-    { face: 'roman', tm: TM(9, 20), txt: '<b>IV</b> is 4 (one before five), <b>VI</b> is 6 (one after five), <b>IX</b> is 9, <b>XI</b> is 11, <b>XII</b> is 12. This clock says <span class="dig2">9:20</span>.' }
+    { face: 'sticks', tm: TM(4, 23), helpers: 1, txt: 'Same watch with <b>no numbers</b>, but now any minute. Count by 5s to the line the long hand passed (4 is <b>20</b>), then the little lines: 21, 22, <b>23</b>.' },
+    { face: 'sticks', tm: TM(4, 23), txt: 'The short hand is a little past the 4 line, so the hour is <b>4</b>: <span class="dig2">4:23</span>.' }
   ],
-  9: [{ face: 'roman', tm: TM(12, 0), txt: '⚡ <b>Boss!</b> Numbers, lines and Roman numerals, all mixed up. <b>10 right in 90 seconds</b>.' }],
+  9: [{ face: 'sticks', tm: TM(12, 0), txt: '⚡ <b>Boss!</b> Clocks with numbers and watches with lines, all mixed up. <b>10 right in 90 seconds</b>.' }],
   10: [
     { tm: TM(12, 0), e: '☀️', txt: 'At <b>12 noon</b>, AM turns into <b>PM</b>. 11:30 AM and 1 hour later is <span class="dig2">12:30 PM</span>.' },
     { tm: TM(12, 0), e: '🌙', txt: 'At <b>12 midnight</b>, PM turns into <b>AM</b>. 11:30 PM and 1 hour later is <span class="dig2">12:30 AM</span>.' },
@@ -798,7 +797,7 @@ function home() {
   const doneToday = litToday() && !isLit(12);
   app.innerHTML = `
     <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1>Telling Time</h1><button class="avbtn" id="avb" type="button" aria-label="My avatars">${wearing()}</button></div>
-    ${intro ? `<div class="card laststep" id="introCard"><div style="font-size:22px"><b>⚡ Level up, Jack!</b></div><p style="margin:8px 0 0">You beat the first watch super fast, so it got <b>harder</b>: real-watch faces, Roman numerals, time words and AM/PM puzzles. Light up all 12 numbers again to win your watch. You need <b>10 out of 10</b> to light a number, and you can light <b>one new number a day</b>. You kept all your avatars!</p><div class="actions"><button class="btnbig" id="introOK" type="button">I’m ready! 💪</button></div></div>` : ''}
+    ${intro ? `<div class="card laststep" id="introCard"><div style="font-size:22px"><b>⚡ Level up, Jack!</b></div><p style="margin:8px 0 0">You beat the first watch super fast, so it got <b>harder</b>: real-watch faces, time words and AM/PM puzzles. Light up all 12 numbers again to win your watch. You need <b>10 out of 10</b> to light a number, and you can light <b>one new number a day</b>. You kept all your avatars!</p><div class="actions"><button class="btnbig" id="introOK" type="button">I’m ready! 💪</button></div></div>` : ''}
     <p class="goal">${won ? '🎉 <b>You earned your watch!</b> You can tell time!' : played ? '⌚ Light up all 12 numbers to win a <b>real watch</b>!' : '⌚ Light up all 12 numbers to win a <b>real watch</b>! Tap the glowing <b>1</b> to start.'}<span class="pill">${lit.length} of 12</span></p>
     ${doneToday && !won ? `<p class="say" style="text-align:center">🌙 You lit up a number today! The next one opens <b>tomorrow</b>. You can still practice.</p>` : ''}
     <div class="watchwrap">${watchSVG(cur, won)}</div>
@@ -902,7 +901,7 @@ function qView(q) {
     case 'eback': return { prompt: `${esc(q.act)} ended at <b>${fmtTM(q.end)}</b>. It lasted <span class="big">${durText(q.dur)}</span>. Move the clock back to when it started.`, clock: box(clockSVG({ tm: q.end, id: 'qc', cls: 'set' })), ans: setAns(q) };
     case 'pick': return { prompt: 'What time does the clock show?', clock: box(clockSVG({ tm: q.tm, id: 'qc', face })),
       ans: `<div class="choices">${q.choices.map((c, i) => `<button class="choice${q.words ? ' wordy' : ''}" type="button" data-c="${i}">${esc(lab(c))}</button>`).join('')}</div>` };
-    case 'read': return { prompt: face === 'roman' ? 'What time does this Roman numeral clock show?' : face === 'sticks' ? 'What time does this watch show?' : 'What time does the clock show? Type it.', clock: box(clockSVG({ tm: q.tm, id: 'qc', face })), ans: timePad() };
+    case 'read': return { prompt: face === 'sticks' ? 'What time does this watch show?' : 'What time does the clock show? Type it.', clock: box(clockSVG({ tm: q.tm, id: 'qc', face })), ans: timePad() };
     case 'wtype': return { prompt: `Type the time:<br><span class="big">${esc(wordsTM(q.tm))}</span>`, clock: '', ans: timePad() };
     case 'match': return { one: true, prompt: `Which clock shows <span class="big">${esc(lab(q.tm))}</span>?`,
       clock: `<div class="choices cclocks">${q.choices.map((c, i) => `<button class="choice cbtn" type="button" data-c="${i}" aria-label="Clock ${i + 1}">${clockSVG({ tm: c })}</button>`).join('')}</div>${leg}`, ans: '' };
@@ -1003,7 +1002,7 @@ function wireDur(q) {
 
 /* ---------- help and explanations ---------- */
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
-const faceHelp = f => f === 'roman' ? 'Roman numerals: I 1, II 2, III 3, IV 4, V 5, VI 6, VII 7, VIII 8, IX 9, X 10, XI 11, XII 12. ' : f === 'sticks' ? 'No numbers? The top line is 12, the right is 3, the bottom is 6, the left is 9. ' : '';
+const faceHelp = f => f === 'sticks' ? 'No numbers? The top line is 12, the right is 3, the bottom is 6, the left is 9. ' : '';
 function wordsHelp(tm) {
   const h = H(tm), m = Mi(tm);
   if (m === 0) return '';
@@ -1355,7 +1354,7 @@ function lab(face) {
   app.innerHTML = `<div class="topbar"><button class="iconbtn" id="quit" type="button">‹ Map</button><h1>🧪 Clock Lab</h1></div>
     <p class="say">Drag the hands and see what time it is.</p>
     <div class="labgrid"><div><div class="clockbox">${clockSVG({ tm: LAB_TM, id: 'lc', cls: 'set', face })}</div>${LEGEND}</div>
-      <div><div class="cash" style="justify-content:center">${[['std', '12 Numbers'], ['sticks', '| Lines'], ['roman', 'XII Roman']].map(([f, l]) => `<button class="ghost${f === face ? ' on' : ''}" type="button" data-face="${f}">${l}</button>`).join('')}</div>
+      <div><div class="cash" style="justify-content:center">${[['std', '12 Numbers'], ['sticks', '| Lines']].map(([f, l]) => `<button class="ghost${f === face ? ' on' : ''}" type="button" data-face="${f}">${l}</button>`).join('')}</div>
         <div class="labread" id="lr"></div><div class="labwords" id="lw"></div>
         <div class="nudges" style="margin-top:12px">${[-5, -1, 1, 5].map(k => `<button type="button" data-nudge="${k}">${k > 0 ? '+' : '−'}${Math.abs(k)} min</button>`).join('')}</div>
         <div class="toggles"><label class="tog"><input type="checkbox" id="th"> Little minute numbers</label><label class="tog"><input type="checkbox" id="ts"> Color how far the long hand went</label></div>
