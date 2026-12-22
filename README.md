@@ -21,7 +21,7 @@ Avatars (`AVATARS`) unlock at point totals, for missions and streaks, and for sp
 
 https://tzirelsmulevitz-wq.github.io/shorashim-game/shoes/ : an animated bunny-ears lesson in 7 steps (cross, tuck and pull, ear 1, ear 2, cross the ears, tuck one through, pull tight). The blue lace starts in the left hole and the orange in the right. Each step draws the laces on with a pointing hand; a dotted yellow line shows the move first. Back / Show me again / Next, tap a step number, or swipe the picture. "Read to me" reads each step aloud (on this iPad's voice). "I tied my real shoe!" counts in `jackshoes` and shows on the menu tile. Not part of the points or the daily mission.
 
-Below it: two YouTube videos from the We Are Teachers shoe-tying page (bunny ears and loop-swoop-pull, embedded from youtube-nocookie.com), and links to the PureWow mom's trick video and the We Are Teachers page.
+Above it: Jack's Shoe Trick, our own narrated video (`shoes/shoe-trick.mp4`, 54 s, 1280x720): the tip-in-the-hole trick (cross, tuck and pull, poke each lace tip into the top hole on its side to make the loops, cross the loops, tuck one through, pull tight, pop the tips out). Original drawings; voice from espeak-ng (mbrola us1). Jack's iPad Safari only opens this site, so the page has no outside videos or links. To change the video, edit and rerun `tools/shoe-video/make.py` (needs ffmpeg, espeak-ng with mbrola-us1, and cairosvg), then copy its shoe-trick.mp4 into shoes/.
 
 
 A flash card game for 48 shorashim (Hebrew roots) from Parshas Vayera: flip cards, a 10-question quiz, and a match game.

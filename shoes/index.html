@@ -9,7 +9,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: one centered column (max 720px). A big picture of the shoe with the step's words under it,
-   Back / Show me again / Next buttons, then the videos. Same palette as Jack's other games. */
+   Back / Show me again / Next buttons. Our own shoe-trick video sits above it. Same palette as Jack's other games. */
 :root {
   --sky: #eaf4f6; --sand: #fffaf0; --ink: #1d2b45; --muted: #5d6b82; --line: #cfdce3;
   --block: #2f63c9; --block-edge: #1d4596; --block-ink: #ffffff; --sun: #f2b544;
@@ -58,7 +58,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-o
 .count { color: var(--muted); font-weight: 700; }
 h2 { font-size: 24px; margin: 26px 0 4px; }
 .sub { color: var(--muted); margin: 0 0 6px; }
-.vid { aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: 14px; background: #000; display: block; }
+.vid { aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: 14px; background: #eaf4f6; display: block; }
 .vcard b { display: block; font-size: 21px; margin: 2px 0 8px; }
 .vcard p { color: var(--muted); margin: 8px 0 0; font-size: 16px; }
 .linkbtn { display: flex; align-items: center; gap: 14px; text-decoration: none; min-height: 72px; }
@@ -84,6 +84,14 @@ h2 { font-size: 24px; margin: 26px 0 4px; }
 <main class="wrap">
   <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1>Tie Your Shoes</h1><button class="iconbtn" id="talk" type="button" aria-pressed="false">🔈 Read to me</button></div>
 
+  <section class="card vcard">
+    <b>🎬 Jack's Shoe Trick</b>
+    <video class="vid" src="shoe-trick.mp4?v=1" poster="shoe-trick-poster.jpg?v=1" controls playsinline preload="metadata"></video>
+    <p>The tip-in-the-hole trick: the loops make themselves. Pause after each step and try it on your shoe.</p>
+  </section>
+
+  <h2>Or go step by step: bunny ears</h2>
+  <p class="sub">Tap Next for each step. Swipe the picture to go back.</p>
   <section class="card" aria-label="Step by step">
     <div class="stage" id="stage"></div>
     <div class="dots" id="dots"></div>
@@ -108,24 +116,6 @@ h2 { font-size: 24px; margin: 26px 0 4px; }
     <p class="count" id="count"></p>
   </section>
 
-  <h2>Watch a video</h2>
-  <p class="sub">Pause it after each step and try it on your shoe.</p>
-  <section class="card vcard">
-    <b>🐰 Bunny ears</b>
-    <iframe class="vid" loading="lazy" title="Bunny ears shoe-tying video" src="https://www.youtube-nocookie.com/embed/k2KcPbhSfBo?rel=0&amp;playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-    <p>The two-loop way, just like the steps above.</p>
-  </section>
-  <section class="card vcard">
-    <b>🔁 Loop, swoop and pull</b>
-    <iframe class="vid" loading="lazy" title="Loop, swoop and pull shoe-tying video" src="https://www.youtube-nocookie.com/embed/oPNhQkY9pmA?rel=0&amp;playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-    <p>The one-loop way. Try it once bunny ears feels easy.</p>
-  </section>
-  <a class="card linkbtn" href="https://www.purewow.com/family/shoe-tying-hack-moms-tiktok" target="_blank" rel="noopener">
-    <span class="ico">✨</span><span class="lt"><b>A mom's quick trick</b><span>A short video of a trick lots of kids like</span></span><span class="go">Watch ›</span>
-  </a>
-  <a class="card linkbtn" href="https://www.weareteachers.com/how-to-teach-kids-to-tie-shoes/" target="_blank" rel="noopener">
-    <span class="ico">📚</span><span class="lt"><b>More ways to tie</b><span>A teachers' page with more videos and tricks</span></span><span class="go">Open ›</span>
-  </a>
 </main>
 <script>
 /* Tie Your Shoes: an animated bunny-ears lesson in 7 steps.
