@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>LIJVS Main ED - Nurse Load Scenario Model</title>
+<meta name="claude:search" content="An interactive staffing scenario model for an emergency department day shift that shows patients per nurse on two teams through a 7 AM to 7 PM clock. You set how many 7 AM and 11 AM nurses work, the morning and peak census, the evening break, and an optional code that pulls a nurse off the floor, and compare it with the current schedule. Dark dashboard with bar charts per nurse and a line chart. Also called a nurse ratio simulator or ED staffing what-if tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#0f172a;color:#e2e8f0}
+.wrap{max-width:1250px;margin:0 auto;padding:18px 20px 28px}
+h1{margin:0;font-size:22px}
+.sub{color:#94a3b8;font-size:13px;margin-top:4px}
+.top{display:flex;align-items:center;gap:18px;margin:14px 0}
+#clock{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;min-width:210px}
+#event{flex:1;background:#1e293b;border-left:6px solid #64748b;padding:12px 16px;border-radius:6px;font-size:16px;min-height:56px;display:flex;align-items:center}
+#event.cover{border-color:#38bdf8}#event.info{border-color:#64748b}#event.warn{border-color:#eab308}
+#event.alert{border-color:#ef4444;background:#3b1d24}#event.good{border-color:#22c55e}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{background:#1e293b;border-radius:8px;padding:10px 14px}
+.stat .k{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px}
+.stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .v small{font-size:13px;color:#94a3b8;font-weight:400}
+.stat .note{font-size:11px;color:#94a3b8;margin-top:2px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.team{background:#1e293b;border-radius:10px;padding:12px 14px 10px;outline:2px solid transparent;transition:outline-color .3s}
+.team.coding{outline-color:#a855f7}
+.team h2{margin:0 0 28px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+.team h2 span{color:#94a3b8;font-weight:400;font-size:13px}
+.plot{position:relative;height:250px;display:flex;align-items:flex-end;gap:12px;padding-left:30px;border-bottom:2px solid #475569}
+.gl{position:absolute;left:26px;right:0;border-top:1px dashed #334155;height:0}
+.gl span{position:absolute;left:-26px;top:-8px;font-size:11px;color:#64748b;width:20px;text-align:right}
+.gl.ref{border-top:1px dashed #22c55e}.gl.ref span{color:#22c55e}
+.col{flex:1;height:100%;position:relative;z-index:1;display:flex;align-items:flex-end}
+.bar{width:100%;border-radius:6px 6px 0 0;position:relative}
+.bar.striped{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 8px,transparent 8px 16px)}
+.val{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-weight:700;font-size:18px;padding-bottom:3px;font-variant-numeric:tabular-nums}
+.badge{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:30px}
+.col.st-absent .badge{font-size:16px;color:#64748b}
+.names{display:flex;gap:12px;padding-left:30px;margin-top:6px}
+.nm{flex:1;text-align:center;line-height:1.25;min-height:60px}
+.nm b{display:block;font-size:13px}
+.nm small{display:block;font-size:11px;color:#94a3b8}
+.nm em{display:block;font-style:normal;font-size:11px;margin-top:3px;color:#cbd5e1}
+.nm em.break{color:#38bdf8}.nm em.alert{color:#f87171;font-weight:700}.nm em.cover{color:#fbbf24}
+.nm em.help{color:#a78bfa}.nm em.absent,.nm em.idle{color:#64748b}
+.team.dense .val{font-size:13px}.team.dense .badge{font-size:20px}.team.dense .nm b{font-size:11px}.team.dense .nm em,.team.dense .nm small{font-size:10px}
+.chartbox{background:#1e293b;border-radius:10px;padding:12px 14px;margin-top:16px}
+.chartbox h3{margin:0 0 6px;font-size:15px}
+#chart{width:100%;height:270px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#94a3b8;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.controls,.scen{background:#1e293b;border-radius:10px;padding:10px 14px;margin-top:14px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+button,select{background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:7px 10px;font-size:14px;cursor:pointer}
+button:hover{background:#475569}
+#play{min-width:100px;background:#0284c7;border-color:#0284c7}
+#scrub{flex:1;min-width:200px}
+.scen h3{margin:2px 0 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 18px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#94a3b8}
+.fld .row{display:flex;align-items:center;gap:8px}
+.fld input[type=range]{flex:1}
+.fld output{min-width:30px;color:#e2e8f0;font-weight:700;font-size:15px;text-align:right}
+.codebox{grid-column:1/-1;border-top:1px solid #334155;padding-top:12px;display:grid;grid-template-columns:190px repeat(4,1fr);gap:12px 18px;align-items:end}
+.codebox.off .fld{opacity:.4;pointer-events:none}
+.toggle{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#d8b4fe;cursor:pointer;padding-bottom:6px}
+.toggle input{width:18px;height:18px}
+.foot{font-size:11px;color:#64748b;margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LIJVS Main ED: Patients per Nurse, Scenario Model</h1>
+  <div class="sub">Based on SlicerDicer data, Aug 1 – Oct 31, 2026 (12,921 main ED encounters) · Census split evenly between Team A and Team B</div>
+
+  <div class="top"><div id="clock">7:00 AM</div><div id="event"></div></div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">Patients per RN right now</div><div class="v" id="sNow"></div></div>
+    <div class="stat"><div class="k">Main ED roomed census</div><div class="v" id="sCen"></div></div>
+    <div class="stat"><div class="k">RN assignments per side</div><div class="v" id="sRN"></div></div>
+    <div class="stat"><div class="k">Shift average / peak</div><div class="v" id="sAvg"></div><div class="note" id="sBase"></div></div>
+  </div>
+
+  <div class="teams">
+    <div class="team" id="teamA"><h2>Team A <span id="cA"></span></h2><div class="plot"></div><div class="names"></div></div>
+    <div class="team" id="teamB"><h2>Team B <span id="cB"></span></h2><div class="plot"></div><div class="names"></div></div>
+  </div>
+
+  <div class="scen">
+    <h3>Scenario controls <button id="reset">⟲ Reset to current schedule</button></h3>
+    <div class="grid">
+      <label class="fld">7 AM RNs per side
+        <select id="n7"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      <label class="fld">11 AM RNs per side
+        <select id="n11"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+      <div class="fld">Main ED census at 7 AM
+        <div class="row"><input type="range" id="c7" min="5" max="40" step="1" value="18"><output id="c7o">18</output></div></div>
+      <div class="fld">Peak census (late afternoon)
+        <div class="row"><input type="range" id="cPk" min="10" max="70" step="1" value="39"><output id="cPko">39</output></div></div>
+      <label class="fld">11 AM RN evening break
+        <select id="eve"><option value="20">5:00 – 6:30 PM</option><option value="21">5:30 – 7:00 PM</option><option value="-1">No evening break</option></select></label>
+
+      <div class="codebox off" id="codebox">
+        <label class="toggle"><input type="checkbox" id="codeOn"> 🚨 Code scenario</label>
+        <label class="fld">Team<select id="cSide"><option value="A">Team A</option><option value="B">Team B</option></select></label>
+        <label class="fld">Nurse pulled into the code<select id="cNurse"></select></label>
+        <label class="fld">Code starts<select id="cStart"></select></label>
+        <label class="fld">Off the floor for
+          <select id="cDur"><option value="1">30 min</option><option value="2">1 hour</option><option value="3" selected>1.5 hours</option><option value="4">2 hours</option><option value="6">3 hours</option></select></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="chartbox">
+    <h3>Patients per RN with an assignment, 7:00 AM – 7:00 PM</h3>
+    <canvas id="chart"></canvas>
+    <div class="legend">
+      <span><i style="background:rgba(56,189,248,.4)"></i>Covered break</span>
+      <span><i style="background:rgba(239,68,68,.5)"></i>Uncovered break</span>
+      <span><i style="background:rgba(168,85,247,.6)"></i>Code in progress</span>
+      <span><i style="background:transparent;border-top:2px dashed #f8fafc;height:0"></i>Team B (shown when different from A)</span>
+      <span><i style="background:transparent;border-top:2px dotted #cbd5e1;height:0"></i>Current schedule (same census)</span>
+      <span>Bar colors: <b style="color:#22c55e">≤4</b> · <b style="color:#84cc16">4–5</b> · <b style="color:#eab308">5–6</b> · <b style="color:#f97316">6–8</b> · <b style="color:#ef4444">>8</b> · striped = covering a colleague</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="play">❚❚ Pause</button>
+    <button id="restart">⟲ Restart</button>
+    <label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    <input type="range" id="scrub" min="0" max="24" step="0.01" value="0">
+  </div>
+
+  <div class="foot">
+    Model: Roomed census follows the hourly shape estimated from SlicerDicer arrivals and LOS (minus ~30 min door-to-room), rescaled to the 7 AM and peak census you set.
+    Each side's patients are divided equally among the RNs holding an assignment. A nurse covering a break holds that nurse's assignment.
+    Breaks: 7a RNs take 30 min (from 7:30, covered by a Supertrack/relief RN) and 1 hr (from 11:30, covered by an 11a RN if there is one; otherwise not covered).
+    11a RNs help 11:00–11:30, then cover breaks, then take their own patients. They take a 1.5-hr uncovered evening break (staggered if there are 2 or more).
+    Code: the selected RN leaves the floor, and her patients are split among the remaining RNs on her side. If she was covering a break, that coverage is lost. The other side is not affected.
+    Spacebar = play/pause.
+  </div>
+</div>
+
+<script>
+const SLOTS=24, SEC_PER_SLOT=2;
+const BASE_C=[18.4,18.4,20.7,23.6,27.5,31.5,34.7,37.4,38.5,38.6,38.9,39.3]; // roomed census, 7a..6p
+const DEF={n7:2,n11:1,c7:18,cPk:39,eve:20,code:{on:false}};
+let P={}, SIM=[], BASE=[], NURSES=[], MAXY=12, STATS={};
+let t=0, playing=true, speed=1, last=null, dpr=1, refsA={}, refsB={};
+const $=id=>document.getElementById(id);
+const cv=$('chart'), ctx=cv.getContext('2d');
+
+const color=v=>v<=4?'#22c55e':v<=5?'#84cc16':v<=6?'#eab308':v<=8?'#f97316':'#ef4444';
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+function fmt(hf){const m=Math.round(hf*60),h=Math.floor(m/60),mm=m%60;return ((h%12)||12)+':'+String(mm).padStart(2,'0')+' '+(h>=12?'PM':'AM');}
+const slotTime=i=>fmt(7+i/2);
+const isDefault=()=>P.n7===2&&P.n11===1&&P.eve===20&&!P.code.on;
+
+function nurseList(p){
+  const L=[];
+  for(let k=0;k<p.n7;k++) L.push({key:'d'+k,name:'RN '+(k+1),sub:'7a – 7p'});
+  for(let j=0;j<p.n11;j++) L.push({key:'m'+j,name:p.n11>1?'11a RN '+(j+1):'11a RN',sub:'11a – 11p'});
+  L.push({key:'rx',name:'Relief RN',sub:'Supertrack'});
+  return L;
+}
+function nm(k,N){const n=(N||NURSES).find(z=>z.key===k);return n?n.name:k;}
+function census(i,p){const b=BASE_C[Math.floor(i/2)],k=(p.cPk-p.c7)/(39.3-18.4);return Math.max(0,p.c7+(b-18.4)*k);}
+function codeActive(i,p,side){const c=p.code;return !!(c&&c.on&&c.side===side&&i>=c.start&&i<c.start+c.dur);}
+
+function schedule(i,p){
+  const st={};
+  for(let k=0;k<p.n7;k++) st['d'+k]={s:'work'};
+  for(let j=0;j<p.n11;j++) st['m'+j]=i<8?{s:'absent'}:i===8?{s:'help'}:{s:'work'};
+  st.rx={s:'idle',lab:i<4?'Available (Supertrack closed)':'Working Supertrack'};
+  for(let k=0;k<p.n7;k++) if(i===1+k){st['d'+k]={s:'break',dur:'30 min'};st.rx={s:'cover',who:'d'+k};}
+  if(i===1+p.n7) st.rx={s:'break',dur:'30 min',self:true};
+  if(p.n11>0){
+    for(let k=0;k<p.n7;k++){const s0=9+2*Math.floor(k/p.n11),c='m'+(k%p.n11);
+      if(i===s0||i===s0+1){st['d'+k]={s:'break',dur:'1 hr'};st[c]={s:'cover',who:'d'+k};}}
+  } else if(p.n7>1){
+    for(let k=0;k<p.n7;k++){const s0=9+2*k;if(i===s0||i===s0+1) st['d'+k]={s:'break',dur:'1 hr'};}
+  }
+  if(p.eve>=0) for(let j=0;j<p.n11;j++){const s0=p.eve+3*j;if(i>=s0&&i<s0+3) st['m'+j]={s:'break',dur:'1.5 hr'};}
+  return st;
+}
+
+function label(x,key,st,N){
+  switch(x.s){
+    case 'work':return 'Own patients';
+    case 'absent':return 'Starts 11:00 AM';
+    case 'help':return 'Helping (no assignment)';
+    case 'cover':return 'Covering '+nm(x.who,N);
+    case 'code':return 'IN A CODE (off floor)';
+    case 'idle':return x.lab;
+    case 'break':{
+      if(x.self) return 'Own break';
+      if(x.pulled) return 'Break, cover pulled to code';
+      const c=Object.values(st).some(o=>o.s==='cover'&&o.who===key);
+      return 'Break ('+x.dur+')'+(c?'':', NOT covered');}
+  }
+  return '';
+}
+
+function simulate(p){
+  const N=nurseList(p), out=[];
+  for(let i=0;i<SLOTS;i++){
+    const C=census(i,p), row={i,C};
+    ['A','B'].forEach(side=>{
+      const st=schedule(i,p); let codeNote=null;
+      if(codeActive(i,p,side)){
+        const k=p.code.nurse, cur=st[k];
+        if(cur&&cur.s!=='absent'){ if(cur.s==='cover'&&st[cur.who]) st[cur.who].pulled=true; st[k]={s:'code'}; }
+        else codeNote='absent';
+      }
+      const holders=N.filter(n=>st[n.key].s==='work'||st[n.key].s==='cover').length;
+      const S=C/2, L=holders?S/holders:S;
+      let cov=false,unc=false;
+      N.forEach(n=>{
+        const x=st[n.key];
+        x.v=(x.s==='work'||x.s==='cover')?L:0;
+        x.lab=label(x,n.key,st,N);
+        if(n.key!=='rx'&&x.s==='break'){
+          if(N.some(m=>st[m.key].s==='cover'&&st[m.key].who===n.key)) cov=true; else unc=true;
+        }
+      });
+      row[side]={st,n:holders,L,S,codeNote,cov,unc};
+    });
+    out.push(row);
+  }
+  return out;
+}
+
+function idxF(x){const i=Math.min(SLOTS-1,Math.max(0,Math.floor(x)));return [i,i===0?1:ease((x-i)/0.25)];}
+function valOf(arr,s,x){const [i,f]=idxF(x),b=arr[i][s].L;if(i===0)return b;const a=arr[i-1][s].L;return a+(b-a)*f;}
+
+function recompute(){
+  NURSES=nurseList(P);
+  SIM=simulate(P);
+  BASE=simulate({...DEF,c7:P.c7,cPk:P.cPk});
+  const all=[];SIM.forEach(r=>all.push(r.A.L,r.B.L));
+  const avg=all.reduce((a,b)=>a+b,0)/all.length;
+  let pk=-1,pi=0,ps='A';
+  SIM.forEach((r,i)=>['A','B'].forEach(s=>{if(r[s].L>pk+1e-9){pk=r[s].L;pi=i;ps=s;}}));
+  const bl=BASE.map(r=>r.A.L), bavg=bl.reduce((a,b)=>a+b,0)/bl.length, bpk=Math.max(...bl);
+  const differ=SIM.some(r=>Math.abs(r.A.L-r.B.L)>0.01);
+  STATS={avg,pk,pi,ps,differ};
+  MAXY=Math.max(12,Math.ceil(Math.max(pk,bpk)*1.15/4)*4);
+  $('sAvg').innerHTML=avg.toFixed(1)+' <small>/ peak '+pk.toFixed(1)+' at '+slotTime(pi)+(differ?' (Team '+ps+')':'')+'</small>';
+  $('sBase').textContent=isDefault()?'Showing the current schedule':'Current schedule: avg '+bavg.toFixed(1)+' / peak '+bpk.toFixed(1);
+  refsA=buildTeam($('teamA'));refsB=buildTeam($('teamB'));
+}
+
+function addGrid(plot,g,ref){
+  const d=document.createElement('div');d.className='gl'+(ref?' ref':'');
+  d.style.bottom=(g/MAXY*100)+'%';d.innerHTML='<span>'+(ref?'1:4':g)+'</span>';plot.appendChild(d);
+}
+function buildTeam(el){
+  const plot=el.querySelector('.plot'),names=el.querySelector('.names'),refs={};
+  plot.innerHTML='';names.innerHTML='';
+  const dense=NURSES.length>5;el.classList.toggle('dense',dense);
+  plot.style.gap=names.style.gap=dense?'6px':'12px';
+  const step=MAXY<=12?2:MAXY<=24?4:8;
+  for(let g=0;g<=MAXY;g+=step) addGrid(plot,g,g===4);
+  if(4%step!==0) addGrid(plot,4,true);
+  NURSES.forEach(n=>{
+    const col=document.createElement('div');col.className='col';
+    col.innerHTML='<div class="bar"><div class="val"></div></div><div class="badge"></div>';plot.appendChild(col);
+    const d=document.createElement('div');d.className='nm';
+    d.innerHTML='<b>'+n.name+'</b><small>'+n.sub+'</small><em></em>';names.appendChild(d);
+    refs[n.key]={col,bar:col.querySelector('.bar'),val:col.querySelector('.val'),badge:col.querySelector('.badge'),lab:d.querySelector('em')};
+  });
+  return refs;
+}
+function renderBars(refs,a,b,f){
+  NURSES.forEach(n=>{
+    const r=refs[n.key],s=b.st[n.key],v=a.st[n.key].v+(s.v-a.st[n.key].v)*f;
+    r.bar.style.height=Math.min(100,v/MAXY*100)+'%';
+    r.bar.style.backgroundColor=color(v);
+    r.bar.className='bar'+(s.s==='cover'?' striped':'');
+    r.val.textContent=v>0.05?v.toFixed(1):'';r.val.style.color=color(v);
+    r.col.className='col st-'+s.s;
+    r.badge.textContent={break:'☕',help:'🤝',absent:'—',code:'🚨'}[s.s]||'';
+    r.lab.textContent=s.lab;
+    r.lab.className=(s.s==='code'||/NOT|pulled/.test(s.lab))?'alert':s.s;
+  });
+}
+
+function eventFor(i){
+  const R=SIM[i],Pv=i>0?SIM[i-1]:null,c=P.code,who=c.on?nm(c.nurse):'';
+  const pl=n=>n===1?'':'s';
+  for(const s of ['A','B']){
+    if(!codeActive(i,P,s)) continue;
+    const r=R[s];
+    if(r.codeNote) return [`Code scenario: ${who} isn't on shift at ${slotTime(i)}, so the code has no effect. Choose a later start time or a different nurse.`,'warn'];
+    if(r.n===0) return [`🚨 CODE on Team ${s}: ${who} is off the floor and no other RN is available. ${r.S.toFixed(1)} patients have no assigned nurse.`,'alert'];
+    const m=(i-c.start)*30;
+    return [`🚨 CODE on Team ${s} (minute ${m}–${m+30} of ${c.dur*30}): ${who} is off the floor. Her patients are split among ${r.n} remaining RN${pl(r.n)}: ${r.L.toFixed(1)} patients each.`,'alert'];
+  }
+  for(const s of ['A','B']) if(Pv&&codeActive(i-1,P,s)&&!Pv[s].codeNote)
+    return [`✅ Code over: ${who} is back on the floor. Team ${s} returns to ${R[s].n} assignment${pl(R[s].n)} (${R[s].L.toFixed(1)} patients each).`,'good'];
+  const r=R.A,st=r.st,main=NURSES.filter(n=>n.key!=='rx');
+  const coverer=k=>NURSES.find(m=>st[m.key].s==='cover'&&st[m.key].who===k);
+  const brk=main.filter(n=>st[n.key].s==='break');
+  const unc=brk.filter(n=>!coverer(n.key)),cov=brk.filter(n=>coverer(n.key));
+  if(unc.length){
+    const names=unc.map(n=>n.name+' on '+st[n.key].dur+' break').join('; ');
+    if(r.n===0) return [`${names}, NOT covered, and no other RN is on the side. ${r.S.toFixed(1)} patients unassigned.`,'alert'];
+    return [`${names}, NOT covered. Teammates absorb the patients: ${r.L.toFixed(1)} each.`,'alert'];
+  }
+  if(Pv&&r.n>Pv.A.n) return [`Assignments per side go from ${Pv.A.n} to ${r.n}. Load drops to ${r.L.toFixed(1)} patients per RN.`,'good'];
+  if(cov.length) return [cov.map(n=>`${n.name} on ${st[n.key].dur} break; ${coverer(n.key).name} covers`).join('. ')+'.','cover'];
+  if(main.some(n=>st[n.key].s==='help')) return ['11 AM RN arrives and helps, but takes no assignment yet.','info'];
+  if(i===0) return [`Day shift starts. ${r.n} RN${pl(r.n)} per side carry the entire main ED.`,'info'];
+  if(i===4) return ['Supertrack opens at 9:00. Main ED arrivals are climbing.','info'];
+  if(r.L>8) return [`Heavy load: ${r.L.toFixed(1)} patients per RN with ${r.n} assignment${pl(r.n)} per side.`,'alert'];
+  if(r.L>6) return [`${r.n} assignment${pl(r.n)} per side; ${r.L.toFixed(1)} patients each.`,'warn'];
+  return [`${r.n} assignment${pl(r.n)} per side; ${r.L.toFixed(1)} patients each. Side census ${r.S.toFixed(1)}.`,'info'];
+}
+
+function resize(){dpr=window.devicePixelRatio||1;cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);}
+function drawChart(){
+  const W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)) resize();
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const pL=34,pR=14,pT=18,pB=26,pw=W-pL-pR,ph=H-pT-pB;
+  const X=x=>pL+x/SLOTS*pw,Y=v=>pT+ph-Math.min(v,MAXY)/MAXY*ph;
+  const differ=STATS.differ;
+  SIM.forEach((r,i)=>{let c=null;
+    if(codeActive(i,P,'A')||codeActive(i,P,'B')) c='rgba(168,85,247,.3)';
+    else if(r.A.unc||r.B.unc) c='rgba(239,68,68,.22)';
+    else if(r.A.cov||r.B.cov) c='rgba(56,189,248,.14)';
+    if(c){ctx.fillStyle=c;ctx.fillRect(X(i),pT,X(i+1)-X(i)+.5,ph);}});
+  const step=MAXY<=12?2:MAXY<=24?4:8;
+  ctx.font='11px Segoe UI, Arial';ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=1;
+  for(let g=0;g<=MAXY;g+=step){ctx.strokeStyle='#334155';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(pL,Y(g));ctx.lineTo(W-pR,Y(g));ctx.stroke();ctx.fillStyle='#64748b';ctx.fillText(g,pL-6,Y(g));}
+  ctx.setLineDash([6,4]);ctx.strokeStyle='#22c55e';ctx.beginPath();ctx.moveTo(pL,Y(4));ctx.lineTo(W-pR,Y(4));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#22c55e';ctx.textAlign='left';ctx.fillText('1:4',W-pR-24,Y(4)-9);
+  ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#94a3b8';
+  for(let hr=0;hr<=12;hr++){const h=7+hr;ctx.fillText(((h%12)||12)+(h<12?'a':'p'),X(hr*2),pT+ph+7);}
+  const path=(arr,s,x1)=>{ctx.beginPath();ctx.moveTo(X(0),Y(valOf(arr,s,0)));for(let x=.02;x<x1;x+=.02)ctx.lineTo(X(x),Y(valOf(arr,s,x)));ctx.lineTo(X(x1),Y(valOf(arr,s,x1)));};
+  if(!isDefault()){ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(203,213,225,.6)';ctx.lineWidth=2;path(BASE,'A',SLOTS);ctx.stroke();ctx.setLineDash([]);}
+  ctx.strokeStyle='rgba(148,163,184,.28)';ctx.lineWidth=2;path(SIM,'A',SLOTS);ctx.stroke();
+  if(differ){path(SIM,'B',SLOTS);ctx.stroke();}
+  if(t>0){
+    ctx.beginPath();ctx.moveTo(X(0),Y(0));for(let x=0;x<t;x+=.02)ctx.lineTo(X(x),Y(valOf(SIM,'A',x)));
+    ctx.lineTo(X(t),Y(valOf(SIM,'A',t)));ctx.lineTo(X(t),Y(0));ctx.closePath();ctx.fillStyle='rgba(248,250,252,.06)';ctx.fill();
+    ctx.lineWidth=3.5;ctx.lineCap='round';
+    let px=X(0),py=Y(valOf(SIM,'A',0));
+    for(let x=.02;x<t+.02;x+=.02){const xx=Math.min(x,t),v=valOf(SIM,'A',xx),nx=X(xx),ny=Y(v);
+      ctx.strokeStyle=color(v);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(nx,ny);ctx.stroke();px=nx;py=ny;}
+    if(differ){ctx.setLineDash([7,5]);ctx.strokeStyle='#f8fafc';ctx.lineWidth=2.5;path(SIM,'B',t);ctx.stroke();ctx.setLineDash([]);}
+  }
+  if(t>=STATS.pi+0.3){
+    const x=Math.min(Math.max(X(STATS.pi+.5),pL+70),W-pR-90),y=Math.max(Y(STATS.pk)-8,pT+12);
+    ctx.fillStyle='#f8fafc';ctx.font='bold 12px Segoe UI, Arial';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText('Peak '+STATS.pk.toFixed(1)+(differ?' · Team '+STATS.ps:''),x,y);
+  }
+  const cx=X(t);
+  ctx.strokeStyle='rgba(248,250,252,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx,pT);ctx.lineTo(cx,pT+ph);ctx.stroke();
+  (differ?['A','B']:['A']).forEach(s=>{const v=valOf(SIM,s,t);ctx.fillStyle=color(v);ctx.beginPath();ctx.arc(cx,Y(v),6,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();});
+}
+
+function render(){
+  const [i,f]=idxF(t),b=SIM[i],a=i===0?b:SIM[i-1];
+  $('clock').textContent=fmt(7+t*0.5);
+  const [txt,cls]=eventFor(i);
+  if($('event').textContent!==txt) $('event').textContent=txt;
+  $('event').className=cls;
+  const LA=valOf(SIM,'A',t),LB=valOf(SIM,'B',t),sp=(v,p)=>`<span style="color:${color(v)}">${p}${v.toFixed(1)}</span>`;
+  $('sNow').innerHTML=Math.abs(LA-LB)<0.05?sp(LA,''):sp(LA,'A ')+' <small>·</small> '+sp(LB,'B ');
+  const cen=a.C+(b.C-a.C)*f;
+  $('sCen').innerHTML=cen.toFixed(0)+' <small>patients</small>';
+  $('sRN').innerHTML=b.A.n===b.B.n?b.A.n:'A '+b.A.n+' <small>·</small> B '+b.B.n;
+  ['A','B'].forEach(s=>{
+    $('c'+s).textContent='Side census: '+(cen/2).toFixed(1)+' · '+b[s].n+' assignment'+(b[s].n===1?'':'s');
+    $('team'+s).classList.toggle('coding',codeActive(i,P,s)&&!b[s].codeNote);
+  });
+  renderBars(refsA,a.A,b.A,f);renderBars(refsB,a.B,b.B,f);
+  $('scrub').value=t;drawChart();
+}
+
+function updBtn(){$('play').textContent=playing?'❚❚ Pause':'▶ Play';}
+function frame(ts){
+  if(playing&&last!==null){t+=(ts-last)/1000/SEC_PER_SLOT*speed;if(t>=SLOTS){t=SLOTS;playing=false;updBtn();}}
+  last=ts;render();requestAnimationFrame(frame);
+}
+
+function fillNurseSelect(){
+  const sel=$('cNurse'),cur=sel.value;
+  const L=nurseList({n7:+$('n7').value,n11:+$('n11').value}).filter(n=>n.key!=='rx');
+  sel.innerHTML=L.map(n=>`<option value="${n.key}">${n.name} (${n.sub})</option>`).join('');
+  if(L.some(n=>n.key===cur)) sel.value=cur;
+}
+function read(){
+  P={n7:+$('n7').value,n11:+$('n11').value,c7:+$('c7').value,cPk:+$('cPk').value,eve:+$('eve').value,
+     code:{on:$('codeOn').checked,side:$('cSide').value,nurse:$('cNurse').value,start:+$('cStart').value,dur:+$('cDur').value}};
+  $('c7o').textContent=P.c7;$('cPko').textContent=P.cPk;
+  $('codebox').classList.toggle('off',!P.code.on);
+}
+function onChange(e){if(e&&(e.target.id==='n7'||e.target.id==='n11')) fillNurseSelect();read();recompute();}
+
+$('cStart').innerHTML=Array.from({length:SLOTS},(_,i)=>`<option value="${i}" ${i===14?'selected':''}>${slotTime(i)}</option>`).join('');
+document.querySelectorAll('.scen select,.scen input').forEach(el=>{el.addEventListener('input',onChange);el.addEventListener('change',onChange);});
+$('reset').onclick=()=>{$('n7').value='2';$('n11').value='1';$('c7').value=18;$('cPk').value=39;$('eve').value='20';$('codeOn').checked=false;fillNurseSelect();read();recompute();};
+$('play').onclick=()=>{if(!playing&&t>=SLOTS)t=0;playing=!playing;updBtn();};
+$('restart').onclick=()=>{t=0;playing=true;updBtn();};
+$('speed').onchange=e=>speed=+e.target.value;
+$('scrub').oninput=e=>{t=+e.target.value;playing=false;updBtn();};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['SELECT','INPUT','BUTTON'].includes(e.target.tagName)){e.preventDefault();$('play').click();}});
+window.addEventListener('resize',resize);
+
+fillNurseSelect();read();recompute();resize();updBtn();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

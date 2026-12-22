@@ -174,3 +174,7 @@ Every game logs Jack's answers on the iPad (`jacklog` in the browser's storage) 
 ## Auto-update
 
 Safari can keep an old copy of a page for up to 10 minutes after a change. Every page includes the snippet in `tools/auto-update.html` (just before `</body>`): on load it compares the page with the live copy and switches to the new version if they differ, and if an update lands while a page is open it shows a "New update! Tap to get it" button. New pages should include the same snippet.
+
+## RN scenarios (not part of Jack's Games)
+
+https://tzirelsmulevitz-wq.github.io/shorashim-game/rn-scenarios/ : Craig's two LIJVS Main ED nurse-load models (scenario-model.html and day-shift.html), recovered Dec 22, 2026 from the "ED Nurse Flow 2" and "ED Nurse Flow" Google Docs in his RN Scenarios folder. Not linked from Jack's menu.
