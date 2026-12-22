@@ -231,6 +231,69 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'leaf-pile-touchdown', title: 'The Leaf Pile Touchdown', topic: 'Football showdown', emoji: '🏈',
+    paras: [
+      'Ten seconds left. Six points behind. And Elan had just disappeared into thin air!',
+      'It was Sunday at the park, and this was the last game against the Cedar Street kids. The winner got the Golden Pretzel, a trophy the kids had spray-painted gold. Right before this play, Jack had whispered something in Elan’s ear, and Elan had dashed away.',
+      'Jack, Barry, and Yonatan squeezed into a huddle. Moishy, the tall Cedar Street captain, was stuck to Barry like glue. “We only have three players!” Yonatan groaned. Jack glanced at the giant pile of old leaves behind the end zone and smiled.',
+      '“Not for long,” he whispered. “Barry, run left. Yonatan, run right. You’re decoys. A decoy tricks the other team into looking the wrong way.”',
+      '“What about you?” asked Barry. “I’ll wait for our secret player,” said Jack.',
+      '“*HIKE!*” Barry zoomed left. Yonatan zoomed right. The Cedar Street kids chased them like bees chasing honey. Nobody covered Jack.',
+      'Five seconds. Four. Three. Jack cocked his arm and spun toward the end zone. The leaf pile sat there, as still as a statue.',
+      '“He’s throwing it at a pile of leaves!” Moishy yelled. The ball floated higher, higher, higher.',
+      'Then the pile exploded. *WHOOSH!* Leaves flew everywhere, and out popped Elan like a jack-in-the-box. He snagged the ball with both hands.',
+      '“TOUCHDOWN!” screamed Barry.',
+      '“Wait!” Moishy cried. “Can you hide in leaves?” Jack’s dad, the referee, flipped through the rule book. “It says nothing about leaves,” he said. “Touchdown counts!”',
+      'Even Moishy laughed as he handed over the Golden Pretzel. “Best hiding spot ever,” said Elan, shaking leaves out of his shirt. “Except for the worm on my nose.”'
+    ],
+    predict: { after: 2, q: 'Where do you think Elan is hiding?',
+      a: ['In the pile of leaves', 'Up in a tall tree', 'Inside the car'],
+      clue: 'Jack glanced at the giant pile of old leaves behind the end zone and smiled.', reveal: 8 },
+    clues: [
+      { q: 'Why did Jack smile when he looked at the leaves?',
+        a: ['He knew where Elan was hiding', 'He wanted to jump in them', 'He was out of ideas', 'He was hungry for a pretzel'],
+        look: ['Jack glanced at the giant pile of old leaves behind the end zone and smiled.'] },
+      { q: 'How did Moishy probably feel when Elan popped out?',
+        a: ['Surprised', 'Sleepy', 'Proud of his team', 'Bored'],
+        look: ['“Wait!” Moishy cried.'] }
+    ],
+    retell: ['Elan disappeared right before the last play', 'Jack sent Barry and Yonatan running as decoys', 'Jack threw the ball toward the pile of leaves', 'Elan burst out of the leaves and caught it', 'The referee said the touchdown counted'],
+    details: [
+      { i: 1, a: ['Barry ran left and Yonatan ran right', 'Barry and Yonatan sat down', 'They both ran into the pile'] },
+      { i: 3, a: ['He popped out like a jack-in-the-box', 'He climbed down from a tree', 'He rolled in on a skateboard'] }
+    ],
+    qs: [
+      { q: 'What did the winner of the game get?',
+        a: ['The Golden Pretzel', 'A silver bagel', 'A blue ribbon', 'A new football'],
+        why: 'The story says the winner got the Golden Pretzel, a trophy painted gold.',
+        look: ['The winner got the Golden Pretzel, a trophy the kids had spray-painted gold.'] },
+      { q: 'Who was the tall captain of the Cedar Street kids?',
+        a: ['Moishy', 'Barry', 'Yonatan', 'Elan'],
+        why: 'Moishy was the tall Cedar Street captain.',
+        look: ['Moishy, the tall Cedar Street captain, was stuck to Barry like glue.'] },
+      { q: 'Why did Jack tell Barry and Yonatan to run in different directions?',
+        a: ['To trick the other team', 'To get away from Moishy’s dog', 'Because they were lost', 'To hide the ball'],
+        why: 'Decoys make the other team look the wrong way, so nobody watched Jack or the leaf pile.',
+        look: ['You’re decoys. A decoy tricks the other team into looking the wrong way.'] },
+      { q: 'What does “decoy” mean?',
+        a: ['Someone who tricks the other team', 'A player who throws the ball', 'A shiny trophy', 'A very fast runner'],
+        why: 'The story tells you: a decoy tricks the other team into looking the wrong way.',
+        look: ['A decoy tricks the other team into looking the wrong way.'] },
+      { q: 'What does “stuck to Barry like glue” mean?',
+        a: ['Moishy stayed super close to him', 'Moishy was covered in glue', 'Moishy was Barry’s twin', 'Moishy tripped on Barry'],
+        why: 'Glue sticks tight, so Moishy stayed right next to Barry everywhere he went.',
+        look: ['was stuck to Barry like glue'] },
+      { q: 'Why did Jack throw the ball toward the pile of leaves?',
+        a: ['Elan was hiding there to catch it', 'He wanted to lose the ball', 'He saw a squirrel', 'The wind pushed it'],
+        why: 'Jack had whispered a plan to Elan, who was hiding in the leaves, ready to catch the pass.',
+        look: ['Right before this play, Jack had whispered something in Elan’s ear, and Elan had dashed away.'] },
+      { q: 'What is the big lesson of this story?',
+        a: ['A clever plan and teamwork can win', 'Never play in the park', 'Leaves are very heavy', 'The tallest player always wins'],
+        why: 'Jack made a clever plan, and every friend did a part to win the game.',
+        look: ['“Not for long,” he whispered.'] }
+    ]
+  },
+  {
     id: 'magicians-missing-hat', title: 'The Magician’s Missing Hat', topic: 'Magic trick', emoji: '🎩',
     paras: [
       'Ten minutes until the magic show, and Jack’s hat had *vanished*. That means it disappeared. And this time, it wasn’t part of the trick!',
