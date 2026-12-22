@@ -65,6 +65,7 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
 .goalbadge { display: inline-block; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; background: #2f63c9; color: #fff !important; font-weight: 800; font-size: 15px; }
 .write .stripe { background: repeating-linear-gradient(90deg, #d0478a 0 28px, #f8dcea 28px 56px); }
 .pasuk .stripe { background: repeating-linear-gradient(90deg, #b8860b 0 28px, #f6e7bf 28px 56px); }
+.shoes .stripe { background: repeating-linear-gradient(90deg, #e07a2e 0 28px, #fde3c8 28px 56px); }
 
 /* player card and daily mission */
 .player { display: flex; align-items: center; gap: 16px; background: var(--sand); border: 2px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); padding: 14px 18px; margin: 18px 0 14px; }
@@ -158,6 +159,11 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
         <circle cx="60" cy="60" r="5" fill="#1d2b45"/></svg></div>
       <div class="text"><span class="testbadge" id="clockBadge" hidden></span><b>Telling Time</b><span>Light up 12 numbers to win a watch</span></div>
     </a>
+    <a class="game shoes" href="shoes/">
+      <div class="stripe"></div>
+      <div class="art"><div class="book">👟</div></div>
+      <div class="text"><span class="testbadge" id="shoesBadge" hidden></span><b>Tie Your Shoes</b><span>Bunny ears, step by step, and videos</span></div>
+    </a>
   </div>
   <p style="text-align:center;margin-top:22px"><a href="highscores/" style="color:var(--muted);font-weight:600">High scores</a> · <a href="progress/" style="color:var(--muted);font-weight:600">See Jack's progress</a></p>
 </main>
@@ -182,6 +188,13 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
     if (!lit && !bal) return;
     el.textContent = '⌚ ' + lit + '/12 · ' + bal + ' min'; el.hidden = false;
   } catch (e) {}
+})();
+</script>
+<script>
+/* Tie Your Shoes: how many times Jack tapped "I tied my real shoe!" (saved on this iPad) */
+(function () {
+  var el = document.getElementById('shoesBadge'); if (!el) return;
+  try { var n = +(localStorage.getItem('jackshoes') || 0); if (!n) return; el.textContent = '🌟 Tied ' + n + (n === 1 ? ' time' : ' times'); el.hidden = false; } catch (e) {}
 })();
 </script>
 <script>

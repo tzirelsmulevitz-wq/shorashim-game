@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tie Your Shoes">
+<title>Jack's Tie Your Shoes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one centered column (max 720px). A big picture of the shoe with the step's words under it,
+   Back / Show me again / Next buttons, then the videos. Same palette as Jack's other games. */
+:root {
+  --sky: #eaf4f6; --sand: #fffaf0; --ink: #1d2b45; --muted: #5d6b82; --line: #cfdce3;
+  --block: #2f63c9; --block-edge: #1d4596; --block-ink: #ffffff; --sun: #f2b544;
+  --stripe-a: #e07a2e; --stripe-b: #fde3c8; --good: #2b9a68; --btn: #ffffff;
+  --shoe: #ffffff; --shoe-edge: #9aa9bb; --tongue: #eef2f6;
+  --shadow: 0 2px 0 rgba(29,43,69,.12), 0 8px 24px rgba(29,43,69,.08);
+  --f-ui: ui-rounded, "SF Pro Rounded", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+    --block: #4d7fe0; --block-edge: #2c58b0; --sun: #f5c35f; --stripe-a: #b8601f; --stripe-b: #3a2a1c;
+    --good: #4cc48d; --btn: #22304d; --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { background: var(--sky); color: var(--ink); }
+body { margin: 0; font-family: var(--f-ui); font-size: 18px; line-height: 1.4; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+button, a { font: inherit; color: inherit; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.band { height: 14px; background: repeating-linear-gradient(90deg, var(--stripe-a) 0 28px, var(--stripe-b) 28px 56px); }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 16px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.topbar { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 12px; }
+.topbar h1 { font-size: 24px; font-weight: 800; margin: 0; flex: 1; min-width: 0; }
+.iconbtn { min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
+.card { background: var(--sand); border: 2px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 14px 16px; margin-top: 14px; }
+.stage { position: relative; background: var(--sky); border-radius: 18px; overflow: hidden; }
+.stage svg { display: block; width: 100%; height: auto; }
+.dots { display: flex; gap: 8px; justify-content: center; margin: 14px 0 6px; }
+.dot { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); background: var(--btn); font-weight: 800; cursor: pointer; padding: 0; }
+.dot.on { background: var(--block); color: #fff; border-color: var(--block); }
+.dot.seen { border-color: var(--good); }
+.stepno { text-align: center; color: var(--muted); font-weight: 700; margin: 4px 0 0; }
+.say { text-align: center; font-size: clamp(24px, 4.6vw, 32px); font-weight: 800; line-height: 1.2; margin: 4px 0 4px; min-height: 2.4em; text-wrap: balance; }
+.tip { text-align: center; color: var(--muted); margin: 0 0 6px; min-height: 1.4em; }
+.actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.btnbig { min-height: 60px; padding: 0 26px; border-radius: 18px; border: none; background: var(--block); color: var(--block-ink); font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: inset 0 -4px 0 var(--block-edge); }
+.btnbig:active { transform: translateY(2px); }
+.ghost { min-height: 60px; padding: 0 20px; border-radius: 18px; border: 2px solid var(--line); background: var(--btn); font-size: 20px; font-weight: 700; cursor: pointer; }
+.ghost:disabled { opacity: .35; cursor: default; }
+.done { text-align: center; }
+.done .big { font-size: 64px; line-height: 1; }
+.count { color: var(--muted); font-weight: 700; }
+h2 { font-size: 24px; margin: 26px 0 4px; }
+.sub { color: var(--muted); margin: 0 0 6px; }
+.vid { aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: 14px; background: #000; display: block; }
+.vcard b { display: block; font-size: 21px; margin: 2px 0 8px; }
+.vcard p { color: var(--muted); margin: 8px 0 0; font-size: 16px; }
+.linkbtn { display: flex; align-items: center; gap: 14px; text-decoration: none; min-height: 72px; }
+.linkbtn .ico { font-size: 40px; }
+.linkbtn .lt { flex: 1; }
+.linkbtn .lt b { display: block; font-size: 21px; }
+.linkbtn .lt span { color: var(--muted); font-size: 16px; }
+.linkbtn .go { flex: none; padding: 10px 16px; border-radius: 14px; background: var(--block); color: #fff; font-weight: 800; }
+/* the shoe picture */
+.lace-o { fill: none; stroke: #1d2b45; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
+.lace { fill: none; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.blue { stroke: #2f63c9; } .orange { stroke: #e07a2e; }
+.path-hint { fill: none; stroke: #f2b544; stroke-width: 5; stroke-dasharray: 2 12; stroke-linecap: round; animation: march 0.8s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -28; } }
+.hand { font-size: 40px; }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+.pop { animation: pop .5s ease-out both; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .path-hint { animation: none; } .pop { animation: none; } }
+</style>
+</head>
+<body>
+<div class="band"></div>
+<main class="wrap">
+  <div class="topbar"><a class="iconbtn" href="../">‹ Jack's Games</a><h1>Tie Your Shoes</h1><button class="iconbtn" id="talk" type="button" aria-pressed="false">🔈 Read to me</button></div>
+
+  <section class="card" aria-label="Step by step">
+    <div class="stage" id="stage"></div>
+    <div class="dots" id="dots"></div>
+    <p class="stepno" id="stepno"></p>
+    <p class="say" id="say" aria-live="polite"></p>
+    <p class="tip" id="tip"></p>
+    <div class="actions">
+      <button class="ghost" id="back" type="button">‹ Back</button>
+      <button class="ghost" id="again" type="button">↻ Show me again</button>
+      <button class="btnbig" id="next" type="button">Next ›</button>
+    </div>
+  </section>
+
+  <section class="card done" id="done" hidden>
+    <div class="big">🎉👟</div>
+    <p class="say">You know all 7 steps!</p>
+    <p class="tip">Now try it on your real shoe. Go slow, one step at a time.</p>
+    <div class="actions">
+      <button class="btnbig" id="tied" type="button">✅ I tied my real shoe!</button>
+      <button class="ghost" id="restart" type="button">↻ Start over</button>
+    </div>
+    <p class="count" id="count"></p>
+  </section>
+
+  <h2>Watch a video</h2>
+  <p class="sub">Pause it after each step and try it on your shoe.</p>
+  <section class="card vcard">
+    <b>🐰 Bunny ears</b>
+    <iframe class="vid" loading="lazy" title="Bunny ears shoe-tying video" src="https://www.youtube-nocookie.com/embed/k2KcPbhSfBo?rel=0&amp;playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <p>The two-loop way, just like the steps above.</p>
+  </section>
+  <section class="card vcard">
+    <b>🔁 Loop, swoop and pull</b>
+    <iframe class="vid" loading="lazy" title="Loop, swoop and pull shoe-tying video" src="https://www.youtube-nocookie.com/embed/oPNhQkY9pmA?rel=0&amp;playsinline=1" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <p>The one-loop way. Try it once bunny ears feels easy.</p>
+  </section>
+  <a class="card linkbtn" href="https://www.purewow.com/family/shoe-tying-hack-moms-tiktok" target="_blank" rel="noopener">
+    <span class="ico">✨</span><span class="lt"><b>A mom's quick trick</b><span>A short video of a trick lots of kids like</span></span><span class="go">Watch ›</span>
+  </a>
+  <a class="card linkbtn" href="https://www.weareteachers.com/how-to-teach-kids-to-tie-shoes/" target="_blank" rel="noopener">
+    <span class="ico">📚</span><span class="lt"><b>More ways to tie</b><span>A teachers' page with more videos and tricks</span></span><span class="go">Open ›</span>
+  </a>
+</main>
+<script>
+/* Tie Your Shoes: an animated bunny-ears lesson in 7 steps.
+   Each step lists the two laces (blue starts in the left hole, orange in the right) as SVG paths.
+   Laces marked draw:true are drawn on, with a pointing hand following them; a step's hint path
+   (dotted yellow) shows the move first. "I tied my real shoe!" counts on this iPad ('jackshoes'). */
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var BL = 'M160 205 C175 200,190 195,200 190';   /* blue: hole to knot (after step 2) */
+  var OR = 'M240 205 C225 200,210 195,200 190';   /* orange: hole to knot */
+  var STEPS = [
+    { say: "Let's tie your shoe with bunny ears!", tip: 'Tap Next to start.',
+      laces: [{ c: 'blue', d: 'M160 205 C120 215,80 240,62 290' }, { c: 'orange', d: 'M240 205 C280 215,320 240,338 290' }] },
+    { say: 'Cross the laces to make an X.', tip: 'Hold one lace in each hand.',
+      laces: [{ c: 'orange', d: 'M240 205 C210 180,160 140,100 95', draw: true }, { c: 'blue', d: 'M160 205 C190 180,240 140,300 95', draw: true }] },
+    { say: 'Tuck the blue lace under the X, then pull tight.', tip: 'It goes under and through the hole.', knot: true,
+      hint: ['M300 95 C335 165,255 235,207 207 C190 197,188 178,203 168'],
+      laces: [{ c: 'orange', d: OR + ' C185 170,140 130,90 105', draw: true }, { c: 'blue', d: BL + ' C215 170,260 130,310 105', draw: true }] },
+    { say: 'Make a loop with the orange lace. That is bunny ear #1!', tip: 'Pinch the bottom of the loop.', knot: true,
+      laces: [{ c: 'blue', d: BL + ' C215 170,260 130,310 105' }, { c: 'orange', d: OR + ' C170 170,100 130,112 92 C124 58,176 100,194 182 C180 200,130 220,85 235', draw: true }] },
+    { say: 'Make a loop with the blue lace. That is bunny ear #2!', tip: 'Now you have two bunny ears.', knot: true,
+      laces: [{ c: 'orange', d: OR + ' C170 170,100 130,112 92 C124 58,176 100,194 182 C180 200,130 220,85 235' }, { c: 'blue', d: BL + ' C230 170,300 130,288 92 C276 58,224 100,206 182 C220 200,270 220,315 235', draw: true }] },
+    { say: 'Cross the bunny ears to make an X.', tip: 'The blue ear goes on top.', knot: true,
+      laces: [{ c: 'orange', d: OR + ' C205 150,235 85,268 78 C300 72,285 115,196 184 C180 200,130 220,85 235', draw: true }, { c: 'blue', d: BL + ' C195 150,165 85,132 78 C100 72,115 115,204 184 C220 200,270 220,315 235', draw: true }] },
+    { say: 'Push the blue ear down, under, and through the hole.', tip: 'Just like step 2, but with bunny ears.', knot: true,
+      hint: ['M132 80 C115 150,165 235,205 206 C222 194,214 178,198 182'],
+      laces: [{ c: 'orange', d: OR + ' C205 150,235 85,268 78 C300 72,285 115,196 184 C180 200,130 220,85 235' }, { c: 'blue', d: BL + ' C180 215,150 255,128 244 C104 232,150 200,204 184 C220 200,270 220,315 235', draw: true }] },
+    { say: 'Pull both bunny ears tight. You made a bow!', tip: 'Pull out to the sides, not up.', knot: true, big: true,
+      hint: ['M110 150 C90 145,70 142,45 142', 'M290 150 C310 145,330 142,355 142'],
+      laces: [{ c: 'orange', d: OR + ' C170 175,110 150,104 176 C98 205,168 200,194 192 C180 215,150 250,125 275', draw: true }, { c: 'blue', d: BL + ' C230 175,290 150,296 176 C302 205,232 200,206 192 C220 215,250 250,275 275', draw: true }] }
+  ];
+  var LAST = STEPS.length - 1;
+  var $ = function (id) { return document.getElementById(id); };
+  var cur = 0, token = 0, seen = {}, talk = false;
+  try { talk = localStorage.getItem('jackshoes:talk') === '1'; } catch (e) {}
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function shoe(svg) {   /* the shoe from above, with its lower laces criss-crossed */
+    el('path', { d: 'M92 330 L92 236 Q92 186 150 182 L250 182 Q308 186 308 236 L308 330 Z', fill: '#ffffff', stroke: '#9aa9bb', 'stroke-width': 4 }, svg);
+    el('rect', { x: 170, y: 168, width: 60, height: 170, rx: 22, fill: '#e8eef4', stroke: '#9aa9bb', 'stroke-width': 3 }, svg);
+    [['M160 285 L240 245', 'M240 285 L160 245'], ['M160 245 L240 205', 'M240 245 L160 205']].forEach(function (pair) {
+      pair.forEach(function (d) { el('path', { d: d, class: 'lace-o', 'stroke-width': 14 }, svg); el('path', { d: d, fill: 'none', stroke: '#c9d3de', 'stroke-width': 8, 'stroke-linecap': 'round' }, svg); });
+    });
+    [160, 240].forEach(function (x) { [205, 245, 285].forEach(function (y) { el('circle', { cx: x, cy: y, r: 9, fill: '#1d2b45' }, svg); }); });
+  }
+  function build(i) {
+    var s = STEPS[i], st = $('stage');
+    st.innerHTML = '';
+    var svg = el('svg', { viewBox: '0 0 400 330', role: 'img', 'aria-label': s.say }, null);
+    st.appendChild(svg);
+    shoe(svg);
+    var laces = s.laces.map(function (L) {
+      var g = el('g', {}, svg);
+      var o = el('path', { d: L.d, class: 'lace-o' }, g), p = el('path', { d: L.d, class: 'lace ' + L.c }, g);
+      var len = p.getTotalLength(), end = p.getPointAtLength(len);
+      var tip = el('circle', { cx: end.x, cy: end.y, r: 8, fill: '#1d2b45' }, g);
+      return { L: L, o: o, p: p, len: len, tip: tip };
+    });
+    var knot = null;
+    if (s.knot) knot = el('ellipse', { cx: 200, cy: 190, rx: s.big ? 19 : 15, ry: s.big ? 13 : 10, fill: '#7d5aa6', stroke: '#1d2b45', 'stroke-width': 3 }, svg);
+    var hints = (s.hint || []).map(function (d) { return el('path', { d: d, class: 'path-hint' }, svg); });
+    var hand = el('text', { class: 'hand', x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central', opacity: 0 }, svg);
+    hand.textContent = '👆';
+    if (i === LAST) { var star = el('text', { x: 200, y: 60, 'text-anchor': 'middle', 'font-size': 56, class: 'pop', opacity: 0 }, svg); star.textContent = '🎀'; }
+    return { svg: svg, laces: laces, hints: hints, hand: hand, knot: knot, star: i === LAST ? star : null };
+  }
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function animate(dur, fn, my) {
+    return new Promise(function (res) {
+      var t0 = null;
+      function f(ts) {
+        if (my !== token) return res(false);
+        if (t0 === null) t0 = ts;
+        var t = Math.min(1, (ts - t0) / dur);
+        fn(ease(t));
+        if (t < 1) requestAnimationFrame(f); else res(true);
+      }
+      requestAnimationFrame(f);
+    });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function handAt(h, pt) { h.setAttribute('x', pt.x + 6); h.setAttribute('y', pt.y + 26); }
+
+  async function play(i) {
+    var my = ++token, b = build(i), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var drawn = b.laces.filter(function (x) { return x.L.draw; });
+    if (reduce) return;
+    drawn.forEach(function (x) {
+      [x.o, x.p].forEach(function (e) { e.style.strokeDasharray = x.len + ' ' + x.len; e.style.strokeDashoffset = x.len; });
+      x.tip.setAttribute('opacity', 0);
+    });
+    if (b.knot) b.knot.setAttribute('opacity', drawn.length ? 0 : 1);
+    await wait(250);
+    for (var h = 0; h < b.hints.length; h++) {
+      var hp = b.hints[h], hl = hp.getTotalLength();
+      b.hand.setAttribute('opacity', 1);
+      if (!(await animate(b.hints.length > 1 ? 900 : 1500, function (t) { handAt(b.hand, hp.getPointAtLength(hl * t)); }, my))) return;
+      await wait(200);
+    }
+    for (var k = 0; k < drawn.length; k++) {
+      var x = drawn[k];
+      x.tip.setAttribute('opacity', 1);
+      b.hand.setAttribute('opacity', 1);
+      var ok = await animate(1300, function (t) {
+        var off = x.len * (1 - t), pt = x.p.getPointAtLength(x.len * t);
+        x.o.style.strokeDashoffset = off; x.p.style.strokeDashoffset = off;
+        x.tip.setAttribute('cx', pt.x); x.tip.setAttribute('cy', pt.y);
+        handAt(b.hand, pt);
+      }, my);
+      if (!ok) return;
+      if (b.knot && k === 0) b.knot.setAttribute('opacity', 1);
+    }
+    if (my !== token) return;
+    b.hand.setAttribute('opacity', 0);
+    if (b.knot) b.knot.setAttribute('opacity', 1);
+    if (b.star) b.star.setAttribute('opacity', 1);
+  }
+
+  function speak(t) {
+    if (!talk || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace('#1', 'number 1').replace('#2', 'number 2')); u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
+  }
+  function dots() {
+    var d = $('dots'); d.innerHTML = '';
+    for (var i = 1; i <= LAST; i++) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'dot' + (i === cur ? ' on' : '') + (seen[i] && i !== cur ? ' seen' : '');
+      b.textContent = i; b.setAttribute('aria-label', 'Step ' + i);
+      b.onclick = (function (n) { return function () { go(n); }; })(i);
+      d.appendChild(b);
+    }
+  }
+  function count() {
+    var n = 0; try { n = +(localStorage.getItem('jackshoes') || 0); } catch (e) {}
+    $('count').textContent = n ? 'You tied your real shoe ' + n + (n === 1 ? ' time' : ' times') + '! 🌟' : '';
+  }
+  function go(i) {
+    cur = Math.max(0, Math.min(LAST, i)); seen[cur] = true;
+    var s = STEPS[cur];
+    $('stepno').textContent = cur ? 'Step ' + cur + ' of ' + LAST : '';
+    $('say').textContent = s.say; $('tip').textContent = s.tip;
+    $('back').disabled = cur === 0;
+    $('next').textContent = cur === 0 ? 'Start ›' : cur === LAST ? 'Done! 🎉' : 'Next ›';
+    $('done').hidden = true;
+    dots(); speak(s.say); play(cur);
+  }
+  $('next').onclick = function () {
+    if (cur < LAST) return go(cur + 1);
+    $('done').hidden = false; count(); speak('You know all 7 steps! Now try it on your real shoe.');
+    $('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  $('back').onclick = function () { go(cur - 1); };
+  $('again').onclick = function () { speak(STEPS[cur].say); play(cur); };
+  $('restart').onclick = function () { go(1); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('tied').onclick = function () {
+    var n = 0; try { n = +(localStorage.getItem('jackshoes') || 0) + 1; localStorage.setItem('jackshoes', String(n)); } catch (e) {}
+    count(); speak('Great job, Jack!');
+  };
+  function setTalk() { var t = $('talk'); t.textContent = talk ? '🔊 Reading' : '🔈 Read to me'; t.setAttribute('aria-pressed', talk ? 'true' : 'false'); }
+  $('talk').onclick = function () {
+    talk = !talk; try { localStorage.setItem('jackshoes:talk', talk ? '1' : '0'); } catch (e) {}
+    setTalk(); if (talk) speak(STEPS[cur].say); else if (window.speechSynthesis) speechSynthesis.cancel();
+  };
+  /* swipe left / right on the picture to change steps */
+  var sx = null;
+  $('stage').addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  $('stage').addEventListener('touchend', function (e) {
+    if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
+  });
+  setTalk(); go(0);
+})();
+</script>
+<!-- auto-update -->
+<script>
+/* Auto-update. Safari can keep showing an old copy of a page for up to 10 minutes after it changes.
+   On load: compare this copy with the live one and switch to the new version if they differ.
+   If a newer version appears while the page is open, show a tap-to-update button instead,
+   so a game in progress isn't lost. The ?v= check means it can never reload in a loop. */
+(function () {
+  if (!window.fetch || !window.Promise) return;
+  var path = location.pathname, busy = false;
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  function text(url, mode) { return fetch(url, { cache: mode }).then(function (r) { return r.ok ? r.text() : null; }); }
+  function go(v) { location.replace(path + '?v=' + v + location.hash); }
+  function offer(v) {
+    if (document.getElementById('autoUpd')) return;
+    var b = document.createElement('button');
+    b.id = 'autoUpd'; b.type = 'button'; b.textContent = '✨ New update! Tap to get it';
+    b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:99;border:none;border-radius:999px;padding:14px 26px;font:600 19px system-ui,sans-serif;background:#2f63c9;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap';
+    b.onclick = function () { go(v); };
+    document.body.appendChild(b);
+  }
+  function check(onLoad) {
+    if (busy) return; busy = true;
+    Promise.all([text(location.href, 'force-cache'), text(path + '?t=' + Date.now(), 'no-store')]).then(function (r) {
+      var mine = r[0], live = r[1];
+      if (!mine || !live || mine === live) return;
+      var v = hash(live);
+      if (new URLSearchParams(location.search).get('v') === v) return;
+      if (onLoad) go(v); else offer(v);
+    }).catch(function () {}).then(function () { busy = false; });
+  }
+  check(true);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
+})();
+</script>
+</body>
+</html>

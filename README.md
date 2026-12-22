@@ -1,6 +1,6 @@
 # Jack's Games
 
-The main page (https://tzirelsmulevitz-wq.github.io/shorashim-game/) is Jack's menu: his player card (points, rank, avatar), today's mission, and the games: Reading, Build the Pasuk, Writing, Math, Chumash, Shorashim, Vocabulary and Telling Time.
+The main page (https://tzirelsmulevitz-wq.github.io/shorashim-game/) is Jack's menu: his player card (points, rank, avatar), today's mission, and the games: Reading, Build the Pasuk, Writing, Math, Chumash, Shorashim, Vocabulary, Telling Time and Tie Your Shoes.
 
 ## Report-card goals (since Dec 16, 2026)
 
@@ -17,7 +17,12 @@ Avatars (`AVATARS`) unlock at point totals, for missions and streaks, and for sp
 
 **Daily mission** (`PLAN`, by weekday; none on Shabbos): Reading every day, plus two of Build the Pasuk, Writing and Math. A task is done when that game logs a round today (Reading: a finished story). When all are done, a `game: 'mission'` round (+100) is logged. The streak counts mission days in a row, skipping Saturdays. After every round, a toast shows the points earned, mission progress and any new avatar. Once a day the totals go in the log as a `game: 'points'` entry (total, today, missions, streak, avatar), which the Progress page reads.
 
-## Shorashim
+## Tie Your Shoes
+
+https://tzirelsmulevitz-wq.github.io/shorashim-game/shoes/ : an animated bunny-ears lesson in 7 steps (cross, tuck and pull, ear 1, ear 2, cross the ears, tuck one through, pull tight). The blue lace starts in the left hole and the orange in the right. Each step draws the laces on with a pointing hand; a dotted yellow line shows the move first. Back / Show me again / Next, tap a step number, or swipe the picture. "Read to me" reads each step aloud (on this iPad's voice). "I tied my real shoe!" counts in `jackshoes` and shows on the menu tile. Not part of the points or the daily mission.
+
+Below it: two YouTube videos from the We Are Teachers shoe-tying page (bunny ears and loop-swoop-pull, embedded from youtube-nocookie.com), and links to the PureWow mom's trick video and the We Are Teachers page.
+
 
 A flash card game for 48 shorashim (Hebrew roots) from Parshas Vayera: flip cards, a 10-question quiz, and a match game.
 
