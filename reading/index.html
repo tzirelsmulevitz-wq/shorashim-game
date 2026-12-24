@@ -231,6 +231,67 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'operation-high-branch', title: 'Operation High Branch', topic: 'Rescue mission', emoji: '🪁',
+    paras: [
+      'CRASH! Ezra’s kite smacked into the tallest tree in the park and stuck there, flapping like a trapped bird.',
+      'It was Sunday, and the wind was perfect. Jack, Ezra, Eitan, and Sammy had been flying the kite all afternoon. Now it dangled high above them. *Dangled* means hung loose. “My brand-new kite!” Ezra groaned. “It’s stuck forever!”',
+      'Eitan’s mom looked up from her bench. “No climbing!” she called. “That tree is way too tall.” Jack grinned. “Then it’s a mission. Operation High Branch starts now!”',
+      'Eitan went first. He grabbed a football and fired it at the kite. *THUNK!* The ball bounced off the trunk, shot up, and got stuck right next to the kite. “Great,” said Sammy. “Now we have *two* things stuck.”',
+      'Sammy tried next. He stood on the bench and stretched his arms as high as he could. Still ten feet too short! “The kite is laughing at me,” he moaned.',
+      'Jack didn’t throw anything. He just watched the kite’s tail. “I get it,” he said. “The string is hooked on a twig. If Ezra backs up slowly and tugs softly, the wind will lift the kite right off.” “Why me?” asked Ezra. “Because you’re the best kite flyer,” said Jack. “And this takes gentle hands.”',
+      'Ezra held the string like it was made of glass. One step back. Two steps. Three. *Tug. Tug. Tug.* The kite twitched. It wiggled. Then nothing. “Come on,” Ezra whispered. “One more.”',
+      '*FWOOSH!* The kite popped free and soared into the sky. “YES!” everybody yelled. But the branch shook, and something else tumbled out. Down came the football, a red Frisbee, two tennis balls, and one very old flip-flop. *PLOP!* The flip-flop landed on Jack’s head.',
+      'Sammy stared up. “That tree is a lost-and-found!” Eitan’s mom marched over and pulled the flip-flop off Jack’s head. Her eyes got big. “That’s MY flip-flop!” she cried. “I threw it at a squirrel last summer!”',
+      'Ezra reeled in his kite, smiling. “Mission complete,” he said. Jack nodded. “Next time, we all wear helmets.”'
+    ],
+    predict: { after: 5, q: 'What do you think will happen when Ezra tugs the string?',
+      a: ['The kite will pop free', 'The tree will fall over', 'The kite will turn into a bird'],
+      clue: 'the wind will lift the kite right off', reveal: 7 },
+    clues: [
+      { q: 'Why did Sammy say “Now we have two things stuck”?',
+        a: ['The football got stuck by the kite', 'Sammy lost his shoe', 'Two kites crashed', 'He was counting trees'],
+        look: ['The ball bounced off the trunk, shot up, and got stuck right next to the kite.'] },
+      { q: 'How did Eitan’s mom feel when she saw the flip-flop?',
+        a: ['Surprised', 'Sleepy', 'Scared', 'Angry at Jack'],
+        look: ['Her eyes got big.'] }
+    ],
+    retell: ['Ezra’s kite got stuck in the tallest tree', 'Eitan’s football got stuck next to it', 'Jack planned for Ezra to tug the string softly', 'The kite popped free and lost things fell down', 'Eitan’s mom found her old flip-flop'],
+    details: [
+      { i: 1, a: ['It bounced off the trunk and stuck by the kite', 'It landed in the pond', 'Sammy caught it'] },
+      { i: 3, a: ['The flip-flop landed on Jack’s head', 'A tennis ball hit Sammy’s nose', 'The whole tree fell over'] }
+    ],
+    qs: [
+      { q: 'Who told the boys not to climb the tree?',
+        a: ['Eitan’s mom', 'Jack', 'Sammy', 'Ezra'],
+        why: 'Eitan’s mom called out “No climbing!” from her bench.',
+        look: ['“No climbing!” she called.'] },
+      { q: 'What happened to Eitan’s football?',
+        a: ['It got stuck next to the kite', 'It knocked the kite loose', 'It landed in the pond', 'Sammy caught it'],
+        why: 'The ball bounced off the trunk and got stuck right next to the kite.',
+        look: ['The ball bounced off the trunk, shot up, and got stuck right next to the kite.'] },
+      { q: 'Why did Jack pick Ezra to pull the string?',
+        a: ['Ezra was the best kite flyer', 'Ezra was the tallest', 'Ezra was the strongest', 'Ezra was closest to the tree'],
+        why: 'Jack said it takes gentle hands, and Ezra was the best kite flyer.',
+        look: ['“Because you’re the best kite flyer,” said Jack.'] },
+      { q: 'What does “dangled” mean?',
+        a: ['Hung loose', 'Flew fast', 'Fell down', 'Broke in half'],
+        why: 'The story tells you: dangled means hung loose.',
+        look: ['means hung loose.'] },
+      { q: 'What does “held the string like it was made of glass” show?',
+        a: ['Ezra was being very careful', 'The string was breaking', 'The string was see-through', 'Ezra was cold'],
+        why: 'People hold glass gently so it won’t break, so Ezra held the string gently too.',
+        look: ['Ezra held the string like it was made of glass.'] },
+      { q: 'Why did the lost things fall out of the tree?',
+        a: ['The branch shook when the kite popped free', 'Sammy knocked them down', 'A squirrel threw them', 'The wind blew them out'],
+        why: 'When the kite popped free, the branch shook and the things stuck inside tumbled out.',
+        look: ['But the branch shook, and something else tumbled out.'] },
+      { q: 'What is the big lesson of this story?',
+        a: ['A smart, gentle plan beats throwing things', 'Never fly a kite', 'Always throw footballs at trees', 'Squirrels love flip-flops'],
+        why: 'Eitan’s throw made things worse, but Jack’s careful plan worked.',
+        look: ['Jack didn’t throw anything.'] }
+    ]
+  },
+  {
     id: 'leaf-pile-touchdown', title: 'The Leaf Pile Touchdown', topic: 'Football showdown', emoji: '🏈',
     paras: [
       'Ten seconds left. Six points behind. And Elan had just disappeared into thin air!',
