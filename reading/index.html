@@ -231,6 +231,148 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'operation-challah-run', type: 'adventure', title: 'Operation Challah Run', topic: 'Shabbos mission', emoji: '🍞',
+    start: 'start',
+    nodes: {
+      'start': {
+        paras: [
+          'BRRRING! The kitchen phone rang so loudly that Jack almost dropped his sandwich.',
+          '“Jack, it’s an emergency!” said Nana. “The bakery van broke down. Tonight’s challahs are stuck at the bakery, and Shabbos starts in forty minutes!”',
+          'Ezra, Ben, and Barry were already at the door. Jack grinned. “Operation Challah Run!”',
+          'They grabbed Zaide’s old red wagon. One wheel wobbled like a loose tooth.',
+          'It had rained all morning. Zaide always said the pond path turns into soup after a rainstorm. But the pond path was the shortest way. The alley behind the shops was longer.'
+        ],
+        check: { q: 'What was wrong with the wagon?',
+          a: ['One wheel wobbled', 'It had no handle', 'It was full of water'],
+          why: 'The story says one wheel wobbled like a loose tooth.',
+          look: ['One wheel wobbled like a loose tooth.'] },
+        choices: [
+          { text: 'Zoom down the pond path', to: 'pond' },
+          { text: 'Dash through the alley behind the shops', to: 'bakery' }
+        ]
+      },
+      'pond': {
+        paras: [
+          'The pond path looked fine. For about five seconds.',
+          '*SQUISH. SQUELCH.* The wagon sank into the mud and stuck as tight as a boot in glue.',
+          '“Push!” yelled Barry. Ben pulled. Ezra pushed. Jack heaved until his face was as red as a tomato.',
+          '*POP!* The wagon shot free, and all four boys landed in the mud. *Plop, plop, plop, plop.* Ten whole minutes were gone.',
+          'Jack wiped his nose. “Okay, mud monsters. Let’s move!”'
+        ],
+        check: { q: 'How many minutes did the mud cost them?',
+          a: ['Ten', 'Five', 'Twenty'],
+          why: 'The story says ten whole minutes were gone.',
+          look: ['Ten whole minutes were gone.'] },
+        choices: [ { text: 'Race to the bakery', to: 'bakery' } ]
+      },
+      'bakery': {
+        paras: [
+          'The bakery was dark. The front door was locked, but the back door was open a crack. A note was taped to it.',
+          'Jack read it out loud. *“Boys! I had to pick up my daughter. The challahs are in the cooler. The key hangs under the thing that measures how hot the oven is. NOT the thing that tells time. Thank you! Mrs. Rosen”*',
+          'Ezra looked around the kitchen. He saw three things on the wall: a big round clock, a poster of cinnamon rolls, and a shiny dial by the oven that said 350 degrees.',
+          'Jack checked the real clock. Tick, tick, tick. Hurry!'
+        ],
+        check: { q: 'Which bakery door was locked?',
+          a: ['The front door', 'The back door', 'The roof door'],
+          why: 'The front door was locked, but the back door was open a crack.',
+          look: ['The front door was locked, but the back door was open a crack.'] },
+        choices: [
+          { text: 'Peek under the big round clock', to: 'clock' },
+          { text: 'Peek under the shiny dial by the oven', to: 'cooler' },
+          { text: 'Peek under the cinnamon roll poster', to: 'flour' }
+        ]
+      },
+      'clock': {
+        paras: [
+          'Jack lifted the clock. Behind it was a spider web and a sticky note: *Tick tock, wrong spot!*',
+          'Jack’s ears turned hot. “Oops. The note said NOT the thing that tells time. I should have read slower.”',
+          '“Everyone makes mistakes,” said Ezra. He pointed at the oven. “Try the dial. It measures the heat.”',
+          'Another minute was gone. Jack hurried across the kitchen.'
+        ],
+        check: { q: 'What did Jack find behind the clock?',
+          a: ['A spider web and a sticky note', 'The cooler key', 'A tiny mouse'],
+          why: 'Behind the clock was a spider web and a sticky note.',
+          look: ['Behind it was a spider web and a sticky note'] },
+        choices: [ { text: 'Check under the oven dial', to: 'cooler' } ]
+      },
+      'flour': {
+        paras: [
+          'Jack tugged the poster. *FWOOOSH!* A giant sack of flour had been leaning behind it. It tipped, burst, and a white cloud puffed over the boys.',
+          'When the cloud cleared, four flour ghosts stood in the kitchen. Ben sneezed. A puff of white flew out of his nose.',
+          'By the time Zaide’s car pulled up, the boys were brushed off, but the key was still missing. Zaide found it under the oven dial in two seconds.',
+          'Nobody could see through the cloud, so Barry waved a dish towel like a flag. “Everybody hold on to the wagon!” he called. “Nobody get lost in the snow!”',
+          'Jack, Ezra, Ben, and Barry loaded the challahs into the wagon, still puffing clouds of flour with every step. *Squeak, squeak, CLUNK.* Neighbors stared out their windows. One little girl whispered, “Mommy, are those snowmen?”',
+          'They reached Nana’s door with the challahs, and a trail of white footprints. Nana laughed so hard she had to sit down.',
+          'There were only two minutes left, so she handed out four towels and pointed at the bathroom. “Shabbos is coming. Even ghosts have to wash up!” Jack looked in the mirror and burst out laughing. His hair stood straight up, as white as a marshmallow.'
+        ],
+        ending: { kind: 'oops', title: 'The Flour Ghosts', tip: 'Read the note again. It said exactly what the key was hiding under!' }
+      },
+      'cooler': {
+        paras: [
+          '*Click!* The key was taped under the dial. Jack opened the cooler, and a puff of cold air hit his face.',
+          'Inside were two paper bags, each tied with a ribbon. A big puffy one had a red ribbon. A small neat one had a blue ribbon. A new note hung between them.',
+          '*“Nana’s challahs are in the bag with the BLUE ribbon. The red bag is for the Kaplans on Sunday. P.S. Bagel, the Kaplans’ bulldog, naps in their yard. He sleeps through everything. Except the smell of fresh bread.”*',
+          'Barry grabbed the wagon handle. “Which bag?”'
+        ],
+        check: { q: 'How many bags were in the cooler?',
+          a: ['Two', 'Three', 'Twelve'],
+          why: 'The story says there were two paper bags, each tied with a ribbon.',
+          look: ['Inside were two paper bags, each tied with a ribbon.'] },
+        choices: [
+          { text: 'Load the small bag with the blue ribbon', to: 'homestretch' },
+          { text: 'Load the small bag with the red ribbon', to: 'raisin' },
+          { text: 'Load the big puffy bag', to: 'raisin' }
+        ]
+      },
+      'raisin': {
+        paras: [
+          'The wagon rattled all the way to Nana’s house. Jack proudly opened the bag.',
+          'Raisin rolls. Forty-eight tiny raisin rolls. Not one challah.',
+          'Nana’s eyebrows shot up to her hairline. “Jack, sweetheart, these are the Kaplans’ rolls!”',
+          'Zaide jumped in his car and zoomed back to the bakery with Jack. They grabbed the blue bag and made it home with two minutes to spare, while Ben and Ezra nibbled raisin rolls.',
+          'Barry held up one tiny roll and sighed. “At least the mistake was delicious.” Even Jack had to laugh. Nana tied on her apron and said the Kaplans would get their rolls on Sunday, just like the note said.'
+        ],
+        ending: { kind: 'oops', title: 'The Raisin Roll Mix-Up', tip: 'Look at the note by the cooler again. Which ribbon was Nana’s?' }
+      },
+      'homestretch': {
+        paras: [
+          'The wagon went *squeak, squeak, CLUNK* down the street. Nana’s house was almost in sight.',
+          'But the clock on the bank said only eight minutes until Shabbos.',
+          'At the corner, the boys stopped. To the left was the Kaplans’ yard. If they cut straight across the grass, it was only thirty steps. To the right was Oak Street. It was flat and dry, but it took the long way around.',
+          '“Eight minutes,” whispered Ezra. “Think, Jack. Think.”'
+        ],
+        check: { q: 'What did the clock on the bank say?',
+          a: ['Eight minutes until Shabbos', 'Forty minutes until Shabbos', 'Time for lunch'],
+          why: 'The clock on the bank said only eight minutes until Shabbos.',
+          look: ['But the clock on the bank said only eight minutes until Shabbos.'] },
+        choices: [
+          { text: 'Cut straight across the Kaplans’ lawn', to: 'bagel' },
+          { text: 'Take Oak Street the long way', to: 'super' }
+        ]
+      },
+      'bagel': {
+        paras: [
+          'They tiptoed across the lawn. One step. Two steps. Under a big tree, Bagel the bulldog was snoring like a lawn mower.',
+          '*Sniff. Sniff, sniff.* One huge brown eye popped open. *WOOF!*',
+          'Bagel galloped across the grass, as fast as a runaway couch.',
+          '“Zigzag!” shouted Jack. “Dogs get dizzy!” The boys ran left, right, left, with the wagon bouncing behind them. Bagel just wanted to say hello. He licked Ben from chin to forehead.',
+          'They reached Nana’s door with exactly one minute left, huffing and puffing. Bagel trotted in right behind them.'
+        ],
+        ending: { kind: 'good', title: 'The Bagel Chase', tip: 'You made it, but the note warned you about Bagel. Which way would have been safer?' }
+      },
+      'super': {
+        paras: [
+          'Oak Street was long, but it was flat and dry. The wagon zoomed along, *squeak, squeak, CLUNK*, with four boys running beside it.',
+          'They reached Nana’s door with four minutes to spare. As Jack knocked, the wobbly wheel finally popped off. *BOING!* It rolled all the way down the driveway.',
+          'Nana opened the door in her Shabbos dress. She peeked into the blue bag. Twelve golden challahs! And on top, one tiny challah shaped like a wagon wheel.',
+          'Taped to it was a note: *For four brave heroes. Thank you! Mrs. Rosen.*',
+          'Zaide shook each boy’s hand. “Operation Challah Run,” he said, “is a success!”'
+        ],
+        ending: { kind: 'super', title: 'The Challah Heroes Ending', tip: 'You read every note and every clue. That’s hero reading!' }
+      }
+    }
+  },
+  {
     id: 'operation-high-branch', title: 'Operation High Branch', topic: 'Rescue mission', emoji: '🪁',
     paras: [
       'CRASH! Ezra’s kite smacked into the tallest tree in the park and stuck there, flapping like a trapped bird.',
