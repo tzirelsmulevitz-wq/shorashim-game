@@ -231,6 +231,66 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'vanishing-gold-card', title: 'The Case of the Vanishing Gold Card', topic: 'Card mystery', emoji: '🃏',
+    paras: [
+      'GASP! The Golden Comet card was gone.',
+      'It was Sunday afternoon in Ezra’s basement. At three o’clock sharp, Ezra was going to trade his Golden Comet, the shiniest card in the whole neighborhood, to Elan for a giant stack of Lightning Team cards. Jack and Yonatan had come to watch. But it was 2:50, and the plastic case on the table was empty.',
+      '“Somebody took it!” Ezra cried. Elan turned as white as a marshmallow. “It wasn’t me! I just got here!” Jack held up a hand. “Nobody is a *suspect* yet. That means a person who might have done it. First we look for clues.”',
+      'Jack crouched by the table. Yonatan pointed. “A crumb!” Then he spotted another, and another. Each one was shaped like a bone. “Those are Biscuit’s dog treats,” said Ezra. “He’s my puppy. Last week he stole my sock, a spoon, and Mom’s sparkly keys. He loves shiny things.”',
+      'The crumbs led across the floor, right up to the couch. Underneath, something went *thump, thump, thump.* A tail! Ezra dove for it. “Wait!” said Jack. “If you grab, he’ll run. And he’ll chew it, too.”',
+      'Jack dropped to his tummy and peeked under the couch. Two big brown eyes peeked back. Biscuit was holding something gold in his mouth. Jack grabbed a bone-shaped treat from the bowl. “Dogs love trades,” he whispered. He held it up. “Biscuit. Trade?”',
+      '*Plop!* The card fell onto the rug, and the treat disappeared. *Gulp!* Ezra snatched up the card and gasped. There was a tiny dent in one corner, right where a tooth had been. “It’s ruined!” he moaned.',
+      'The clock chimed three. Elan leaned in and studied the card. “No other card in the world has puppy teeth marks,” he said. “That makes it one of a kind. Deal!”',
+      'The boys shook hands. Then Biscuit zoomed out, grabbed Elan’s Lightning Team cards in his teeth, and raced up the stairs. “Hey!” Elan yelled. Jack held up another treat. “Trade?”'
+    ],
+    predict: { after: 3, q: 'Where do you think the bone-shaped crumbs will lead?',
+      a: ['To Biscuit the puppy', 'To a secret door', 'To Elan’s backpack'],
+      clue: 'He loves shiny things.', reveal: 4 },
+    clues: [
+      { q: 'Why did Elan say the chewed card was “one of a kind”?',
+        a: ['No other card has puppy teeth marks', 'It was the only gold card', 'It was the oldest card', 'It was the biggest card'],
+        look: ['“No other card in the world has puppy teeth marks,” he said.'] },
+      { q: 'How did Ezra feel when the card was missing?',
+        a: ['Upset and worried', 'Bored', 'Sleepy', 'Proud'],
+        look: ['“Somebody took it!” Ezra cried.'] }
+    ],
+    retell: ['The Golden Comet card went missing', 'Jack and Yonatan found bone-shaped crumbs', 'The crumbs led to Biscuit under the couch', 'Jack traded a treat for the card', 'Elan agreed to the trade'],
+    details: [
+      { i: 2, a: ['Biscuit’s tail went thump under the couch', 'The crumbs led out the door', 'Ezra found the card in a drawer'] },
+      { i: 3, a: ['Biscuit dropped the card and ate the treat', 'Biscuit hid the card again', 'Ezra paid Biscuit with a card'] }
+    ],
+    qs: [
+      { q: 'What time was the trade supposed to happen?',
+        a: ['Three o’clock', 'Two o’clock', 'Four o’clock', 'Midnight'],
+        why: 'The story says the trade was at three o’clock sharp.',
+        look: ['At three o’clock sharp'] },
+      { q: 'What shape were the crumbs Yonatan found?',
+        a: ['Bones', 'Stars', 'Circles', 'Triangles'],
+        why: 'Each crumb was shaped like a bone, like a dog treat.',
+        look: ['Each one was shaped like a bone.'] },
+      { q: 'Why did Jack think Biscuit might have taken the card?',
+        a: ['Biscuit loves shiny things', 'Biscuit was hungry', 'Biscuit could open the case', 'Biscuit was lonely'],
+        why: 'Ezra said Biscuit stole a spoon and keys because he loves shiny things. The card was shiny gold.',
+        look: ['He loves shiny things.'] },
+      { q: 'Why did Jack say not to grab Biscuit?',
+        a: ['Biscuit would run and chew the card', 'Biscuit would bite', 'Biscuit was asleep', 'The couch was heavy'],
+        why: 'Jack said that if they grabbed, Biscuit would run and chew the card.',
+        look: ['“If you grab, he’ll run. And he’ll chew it, too.”'] },
+      { q: 'What does “suspect” mean?',
+        a: ['A person who might have done it', 'A very shiny card', 'A kind of puppy', 'A trade'],
+        why: 'The story tells you: a suspect is a person who might have done it.',
+        look: ['That means a person who might have done it.'] },
+      { q: 'What does “as white as a marshmallow” tell you about Elan?',
+        a: ['He was scared and shocked', 'He was sleepy', 'He was covered in flour', 'He felt proud'],
+        why: 'When people are shocked, their faces can turn pale, like a white marshmallow.',
+        look: ['Elan turned as white as a marshmallow.'] },
+      { q: 'What is the big lesson of this story?',
+        a: ['A smart, calm trade works better than grabbing', 'Never own a puppy', 'Always hide your cards', 'Run fast to catch a thief'],
+        why: 'Jack stayed calm and traded a treat for the card. Grabbing would have made Biscuit run.',
+        look: ['“Dogs love trades,” he whispered.'] }
+    ]
+  },
+  {
     id: 'operation-challah-run', type: 'adventure', title: 'Operation Challah Run', topic: 'Shabbos mission', emoji: '🍞',
     start: 'start',
     nodes: {
