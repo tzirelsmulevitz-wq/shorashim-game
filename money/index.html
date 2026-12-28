@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money">
+<title>Jack's Money Game</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one centered column (max 720px). The map is five rows of levels above a piggy bank
+   that fills up as they are banked. Coins and bills keep their real colors in dark mode, like real money.
+   Same palette as Jack's other games. */
+:root {
+  --sky: #eaf4f6; --sand: #fffaf0; --ink: #1d2b45; --muted: #5d6b82; --line: #cfdce3;
+  --block: #2b7a4b; --block-edge: #1c5733; --block-ink: #ffffff; --sun: #f2b544; --sun-bg: #fdf0d2;
+  --stripe-a: #2b7a4b; --stripe-b: #d8eee1;
+  --good: #2b9a68; --good-bg: #dff3e8; --bad: #d9534f; --bad-bg: #fbe3e2; --btn: #ffffff;
+  --shadow: 0 2px 0 rgba(29,43,69,.12), 0 8px 24px rgba(29,43,69,.08);
+  --f-ui: ui-rounded, "SF Pro Rounded", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+    --block: #3a9c62; --block-edge: #246b41; --sun: #f5c35f; --sun-bg: #3d3220; --stripe-a: #3a9c62; --stripe-b: #1b3528;
+    --good: #4cc48d; --good-bg: #173a2c; --bad: #ef7a76; --bad-bg: #44201f; --btn: #22304d;
+    --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky: #111a2b; --sand: #1b2740; --ink: #eef2f8; --muted: #a8b4c8; --line: #2c3a57;
+  --block: #3a9c62; --block-edge: #246b41; --sun: #f5c35f; --sun-bg: #3d3220; --stripe-a: #3a9c62; --stripe-b: #1b3528;
+  --good: #4cc48d; --good-bg: #173a2c; --bad: #ef7a76; --bad-bg: #44201f; --btn: #22304d;
+  --shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--sky); color: var(--ink); }
+body { margin: 0; font-family: var(--f-ui); font-size: 18px; line-height: 1.4; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+button, a, input, select { font: inherit; color: inherit; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.band { height: 14px; background: repeating-linear-gradient(90deg, var(--stripe-a) 0 28px, var(--stripe-b) 28px 56px); }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 16px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.topbar { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 12px; }
+.topbar h1 { font-size: 22px; font-weight: 700; margin: 0; flex: 1; min-width: 0; }
+.iconbtn { min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+.avbtn { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--sun); background: var(--btn); font-size: 30px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.pill { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.say { color: var(--muted); margin: 0 0 12px; }
+h3 { font-size: 18px; margin: 14px 0 8px; }
+.card { background: var(--sand); border: 2px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 14px 16px; margin-top: 14px; }
+.actions { display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.btnbig { min-height: 56px; padding: 0 24px; border-radius: 16px; border: none; background: var(--block); color: var(--block-ink); font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: inset 0 -4px 0 var(--block-edge); }
+.btnbig:disabled { opacity: .45; cursor: default; }
+.ghost { min-height: 56px; padding: 0 20px; border-radius: 16px; border: 2px solid var(--line); background: var(--btn); font-size: 19px; font-weight: 700; cursor: pointer; }
+.ghost:disabled { opacity: .4; cursor: default; }
+.goal { text-align: center; font-weight: 700; margin: 4px 0 14px; display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+
+/* ---- the piggy-bank map ---- */
+.map { display: block; width: 100%; max-width: 440px; margin: 0 auto; height: auto; }
+.lvbtn { cursor: pointer; }
+.lvbtn .b { fill: var(--btn); stroke: var(--line); stroke-width: 3; }
+.lvbtn .n { fill: var(--muted); font-weight: 800; font-size: 30px; text-anchor: middle; font-family: var(--f-ui); }
+.lvbtn.open .b { fill: var(--sun-bg); stroke: var(--sun); }
+.lvbtn.open .n { fill: var(--ink); }
+.lvbtn.cur .b { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { stroke-width: 3; } 50% { stroke-width: 7; } }
+.lvbtn.banked .b { fill: url(#gold); stroke: #c98a14; }
+.lvbtn.banked .n { fill: #5a3d00; }
+.lvbtn.locked { cursor: default; opacity: .5; }
+.lvbtn .st { font-size: 15px; text-anchor: middle; fill: var(--sun); }
+.pigbody { fill: #f6b8cf; stroke: #d2819f; stroke-width: 4; }
+.pigdark { fill: #e59cba; }
+.pigslot { fill: #7a4b5e; }
+.pigeye { fill: #4b2b36; }
+.pigfill { fill: #f2b544; opacity: .85; }
+.maplbl { fill: var(--muted); font-size: 15px; text-anchor: middle; font-family: var(--f-ui); }
+
+/* ---- level sheet ---- */
+.scrim { position: fixed; inset: 0; background: rgba(10,18,32,.5); z-index: 40; display: grid; place-items: end center; }
+.lsheet { background: var(--sand); width: min(560px, 100%); border-radius: 26px 26px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 40px rgba(0,0,0,.3); animation: up .22s ease-out; max-height: 88vh; overflow: auto; }
+@keyframes up { from { transform: translateY(40px); opacity: .4; } }
+.lshead { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.lsnum { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); border: 3px solid var(--line); font-weight: 800; font-size: 24px; }
+.lsnum.banked { background: radial-gradient(circle at 40% 35%, #ffe9a8, #f2b544 60%, #d99a1f); border-color: #c98a14; color: #5a3d00; }
+.lsheet h2 { font-size: 22px; margin: 0; }
+
+/* ---- money art ---- */
+.purse { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 6px 0 2px; }
+.coin, .bill { display: block; flex: none; }
+.tapcoin { cursor: pointer; border: none; background: none; padding: 0; border-radius: 50%; }
+.tapcoin:active { transform: translateY(2px); }
+.tapbill { cursor: pointer; border: none; background: none; padding: 0; border-radius: 8px; }
+.tray { min-height: 96px; border: 3px dashed var(--line); border-radius: 20px; background: var(--btn); padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.tray.full { border-style: solid; border-color: var(--good); }
+.traynote { color: var(--muted); font-size: 16px; }
+.picker { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: flex-end; margin-top: 12px; }
+.pickwrap { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.pickwrap .cnt { font-size: 15px; color: var(--muted); font-weight: 700; }
+
+/* ---- questions ---- */
+.prompt { text-align: center; font-size: 22px; font-weight: 700; margin: 6px 0 12px; text-wrap: balance; }
+.playgrid { display: grid; gap: 10px; }
+@media (min-width: 760px) and (orientation: landscape) { .playgrid.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.choices { display: grid; gap: 10px; }
+.choices.two { grid-template-columns: 1fr 1fr; }
+.ch { min-height: 60px; border-radius: 16px; border: 2px solid var(--line); background: var(--btn); font-size: 21px; font-weight: 700; cursor: pointer; padding: 8px 12px; }
+.ch.right { background: var(--good-bg); border-color: var(--good); }
+.ch.wrong { background: var(--bad-bg); border-color: var(--bad); }
+.ch:disabled { cursor: default; }
+.readout { text-align: center; font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--block); min-height: 1.2em; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 340px; margin: 10px auto 0; }
+.key { min-height: 58px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); font-size: 24px; font-weight: 800; cursor: pointer; }
+.key.wide { grid-column: span 2; }
+.fb { text-align: center; font-weight: 700; margin: 10px 0 0; min-height: 1.5em; }
+.fb.ok { color: var(--good); }
+.fb.no { color: var(--bad); }
+.hint { background: var(--sun-bg); border: 2px solid var(--sun); border-radius: 16px; padding: 10px 14px; margin-top: 10px; font-size: 17px; }
+.hint b { font-weight: 800; }
+.hbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.prog { flex: 1; height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--block); border-radius: 99px; transition: width .25s; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 22px; }
+.timer.low { color: var(--bad); }
+.steps { list-style: none; margin: 8px 0 0; padding: 0; }
+.steps li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; }
+.steps .amt { font-variant-numeric: tabular-nums; font-weight: 800; min-width: 68px; text-align: right; }
+
+/* ---- the checking register ---- */
+.reg { width: 100%; border-collapse: collapse; font-size: 16px; margin: 6px 0; }
+.reg th { text-align: right; font-size: 14px; color: var(--muted); padding: 4px 6px; border-bottom: 2px solid var(--line); }
+.reg th:first-child { text-align: left; }
+.reg td { padding: 6px; border-bottom: 1px solid var(--line); }
+.reg td.w { text-align: left; }
+.reg td.b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* ---- store ---- */
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin: 8px 0; }
+.item { background: var(--btn); border: 2px solid var(--line); border-radius: 16px; padding: 10px; text-align: center; }
+.item .emo { font-size: 38px; line-height: 1; }
+.item .nm { font-size: 15px; color: var(--muted); }
+.item .pr { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 20px; }
+.tag { display: inline-block; background: var(--sun); color: #5a3d00; border-radius: 99px; padding: 2px 12px; font-weight: 800; font-size: 15px; }
+
+/* ---- results ---- */
+.stars { text-align: center; font-size: 46px; letter-spacing: 6px; }
+.rank { margin-top: 14px; }
+.hsrow { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.hsrow.me { font-weight: 800; color: var(--block); }
+.bar { height: 14px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #f2b544, #e07a2e); border-radius: 99px; }
+.prize { display: flex; gap: 14px; align-items: center; }
+.prize img { width: 92px; height: 92px; border-radius: 18px; object-fit: cover; border: 3px solid var(--sun); }
+.prizeart { font-size: 68px; line-height: 1; width: 92px; text-align: center; }
+.prize .lbl { font-weight: 800; }
+.wonart { font-size: 130px; line-height: 1; text-align: center; margin: 10px 0; }
+.wonimg { width: min(70vw, 280px); height: min(70vw, 280px); border-radius: 30px; object-fit: cover; border: 4px solid var(--sun); display: block; margin: 10px auto; }
+
+/* toast and confetti */
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 90; background: var(--ink); color: var(--sky); padding: 12px 20px; border-radius: 999px; font-weight: 700; box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .lvbtn.cur .b { animation: none; } .lsheet { animation: none; } }
+</style>
+</head>
+<body>
+<div class="band" aria-hidden="true"></div>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), app = $('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = n => Math.floor(Math.random() * n), pickOne = a => a[rnd(a.length)];
+const between = (lo, hi) => lo + rnd(hi - lo + 1);
+const store = { get(k, d) { try { const v = localStorage.getItem('jackmoney:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('jackmoney:' + k, JSON.stringify(v)); } catch (e) {} } };
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const today = () => dayKey(Date.now());
+const REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ---------- sound (started by a tap) ---------- */
+let actx = null;
+function tone(fs, d = .1) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); let t = actx.currentTime;
+  fs.forEach(f => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02); t += d * .9; }); } catch (e) {} }
+const ding = () => tone([660, 880], .08), buzz = () => tone([220, 196], .14), fanfare = () => tone([523, 659, 784, 1047], .13);
+const clink = () => tone([1200, 1600], .03);
+function confetti() {
+  if (REDUCE) return;
+  const box = document.createElement('div'), cols = ['#f2b544', '#2b7a4b', '#e07a2e', '#2f63c9', '#d9534f', '#7a4fc2'];
+  box.className = 'confetti';
+  for (let i = 0; i < 80; i++) { const s = document.createElement('i'); s.style.left = Math.random() * 100 + 'vw'; s.style.background = cols[i % cols.length];
+    s.style.animationDelay = Math.random() * .7 + 's'; s.style.animationDuration = 2 + Math.random() * 1.6 + 's'; box.appendChild(s); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 5000);
+}
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+/* ---------- results log, shared by all of Jack's games (see results-sync.js) ----------
+   Answers:  { game:'money', mode, item, ok, typed, help?, lvl }
+   Rounds:   { game:'money', round:true, mode, score, total, label, lvl, stars, snap }
+   Bank:     { game:'money', bank:+minutes, why, kind:'level'|'practice', snap }
+   Prize:    { game:'money', prize:true, snap }
+   snap = { banked:[levels banked], bal, earned, cashed, prize } for the Progress page. */
+function pushLog(rec) { const t = Date.now(); try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} return t; }
+const logAnswer = rec => pushLog(Object.assign({ game: 'money' }, rec));
+const logRound = rec => pushLog(Object.assign({ game: 'money', round: true }, rec));
+function sendLog() { if (window.JackSync) JackSync.send(); }
+function rankHTML(mode, t) {
+  let a = []; try { a = JSON.parse(localStorage.getItem('jacklog') || '[]'); } catch (e) {}
+  const rows = a.filter(e => e.round && e.game === 'money' && e.mode === mode).sort((x, y) => y.score - x.score || x.t - y.t);
+  const pos = rows.findIndex(r => r.t === t) + 1;
+  if (!rows.length) return '';
+  return `<div class="rank"><h3>High scores${pos ? ' · your rank #' + pos : ''}</h3>${rows.slice(0, 10).map((r, i) => `<div class="hsrow${r.t === t ? ' me' : ''}"><span>${i === 0 ? '\u{1F451}' : '#' + (i + 1)}</span><span>${esc(r.label)}</span><span>${new Date(r.t).toLocaleDateString()}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- money ----------
+   Everything is counted in CENTS. money(347) = "$3.47", money(47) = "47\u00A2". */
+const COINS = {
+  penny:   { c: 1,   nm: 'penny',       pl: 'pennies',      say: 'one cent',      face: 'ONE CENT',      r: 26, fill: '#c0773f', edge: '#8d5327', ink: '#5d3417' },
+  nickel:  { c: 5,   nm: 'nickel',      pl: 'nickels',      say: 'five cents',    face: 'FIVE CENTS',    r: 30, fill: '#c9ccd2', edge: '#92969e', ink: '#45484e' },
+  dime:    { c: 10,  nm: 'dime',        pl: 'dimes',        say: 'ten cents',     face: 'ONE DIME',      r: 23, fill: '#cfd2d8', edge: '#9a9ea6', ink: '#45484e' },
+  quarter: { c: 25,  nm: 'quarter',     pl: 'quarters',     say: 'twenty-five cents', face: 'QUARTER',   r: 34, fill: '#c9ccd2', edge: '#8e9299', ink: '#3f4248' },
+  half:    { c: 50,  nm: 'half dollar', pl: 'half dollars', say: 'fifty cents',   face: 'HALF DOLLAR',   r: 40, fill: '#c6c9cf', edge: '#8a8e95', ink: '#3f4248' },
+  dcoin:   { c: 100, nm: 'dollar coin', pl: 'dollar coins', say: 'one dollar',    face: 'ONE DOLLAR',    r: 37, fill: '#d6b25f', edge: '#a3822f', ink: '#5a4312' }
+};
+const BILLS = { b1: { c: 100, nm: '$1 bill' }, b5: { c: 500, nm: '$5 bill' }, b10: { c: 1000, nm: '$10 bill' }, b20: { c: 2000, nm: '$20 bill' } };
+const COIN_KEYS = ['penny', 'nickel', 'dime', 'quarter', 'half', 'dcoin'];
+const valueOf = k => (COINS[k] || BILLS[k]).c;
+const sumOf = list => list.reduce((s, k) => s + valueOf(k), 0);
+const dollars = c => '$' + Math.floor(c / 100) + '.' + pad2(c % 100);
+const money = c => c < 100 ? c + '\u00A2' : dollars(c);
+/* "three dollars and forty-five cents" */
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function spell(n) { if (n < 20) return ONES[n]; const t = TENS[Math.floor(n / 10)], o = n % 10; return o ? t + '-' + ONES[o] : t; }
+function sayMoney(c) {
+  const d = Math.floor(c / 100), cc = c % 100, parts = [];
+  if (d) parts.push(spell(d) + (d === 1 ? ' dollar' : ' dollars'));
+  if (cc || !d) parts.push(spell(cc) + (cc === 1 ? ' cent' : ' cents'));
+  return parts.join(' and ');
+}
+/* greedy change: the fewest coins for an amount, biggest first */
+function fewest(c, keys) {
+  const ks = (keys || ['quarter', 'dime', 'nickel', 'penny']).slice().sort((a, b) => valueOf(b) - valueOf(a)), out = [];
+  ks.forEach(k => { while (c >= valueOf(k)) { out.push(k); c -= valueOf(k); } });
+  return out;
+}
+/* a handful of coins that adds up to a sensible amount */
+function handful(keys, n) {
+  const out = []; for (let i = 0; i < n; i++) out.push(pickOne(keys));
+  return out.sort((a, b) => valueOf(b) - valueOf(a));
+}
+/* count-up steps, biggest coin first: "25, 50, 60, 65, 66" */
+function countSteps(list) {
+  const sorted = list.slice().sort((a, b) => valueOf(b) - valueOf(a)); let run = 0;
+  return sorted.map(k => { run += valueOf(k); return { k: k, run: run }; });
+}
+
+/* ---------- coin and bill art (SVG, no numbers on the coin faces - just like real money) ---------- */
+function coinSVG(k, o = {}) {
+  const C = COINS[k], r = Math.round(C.r * (o.scale || 1)), s = r * 2 + 8, cx = s / 2;
+  const words = C.face, fs = Math.max(6, Math.min(r * .3, r * 1.8 / words.length));
+  return `<svg class="coin" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" role="img" aria-label="${esc(o.label || C.nm)}">
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="${C.fill}" stroke="${C.edge}" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cx}" r="${r - 5}" fill="none" stroke="${C.edge}" stroke-width="1.2" opacity=".7"/>
+    <ellipse cx="${cx}" cy="${(cx + r * .05).toFixed(1)}" rx="${(r * .34).toFixed(1)}" ry="${(r * .38).toFixed(1)}" fill="${C.ink}" opacity=".28"/>
+    <circle cx="${cx}" cy="${(cx - r * .22).toFixed(1)}" r="${(r * .17).toFixed(1)}" fill="${C.ink}" opacity=".28"/>
+    <text x="${cx}" y="${(cx + r * .64).toFixed(1)}" text-anchor="middle" font-family="Georgia, serif" font-size="${fs.toFixed(1)}" font-weight="700" fill="${C.ink}" textLength="${(r * 1.3).toFixed(1)}" lengthAdjust="spacingAndGlyphs">${words}</text>
+    <text x="${cx}" y="${(cx - r * .55).toFixed(1)}" text-anchor="middle" font-family="Georgia, serif" font-size="${Math.max(5, fs * .8).toFixed(1)}" fill="${C.ink}" opacity=".7" textLength="${(r * .85).toFixed(1)}" lengthAdjust="spacingAndGlyphs">LIBERTY</text>
+  </svg>`;
+}
+function billSVG(k, o = {}) {
+  const B = BILLS[k], w = Math.round(132 * (o.scale || 1)), h = Math.round(w * .44), n = B.c / 100;
+  return `<svg class="bill" width="${w}" height="${h}" viewBox="0 0 132 58" role="img" aria-label="${esc(o.label || B.nm)}">
+    <rect x="1.5" y="1.5" width="129" height="55" rx="5" fill="#d8e8d5" stroke="#4a7a52" stroke-width="2.5"/>
+    <rect x="7" y="7" width="118" height="44" rx="3" fill="none" stroke="#4a7a52" stroke-width="1"/>
+    <circle cx="66" cy="29" r="15" fill="#c3d9c0" stroke="#4a7a52" stroke-width="1.2"/>
+    <ellipse cx="66" cy="31" rx="7" ry="9" fill="#4a7a52" opacity=".45"/>
+    <circle cx="66" cy="22" r="4" fill="#4a7a52" opacity=".45"/>
+    <text x="20" y="20" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="800" fill="#2f5c38">${n}</text>
+    <text x="112" y="46" text-anchor="middle" font-family="Georgia, serif" font-size="15" font-weight="800" fill="#2f5c38">${n}</text>
+    <text x="66" y="52" text-anchor="middle" font-family="Georgia, serif" font-size="7" fill="#2f5c38" letter-spacing=".5">${n === 1 ? 'ONE DOLLAR' : n === 5 ? 'FIVE DOLLARS' : n === 10 ? 'TEN DOLLARS' : 'TWENTY DOLLARS'}</text>
+  </svg>`;
+}
+const artSVG = (k, o) => BILLS[k] ? billSVG(k, o) : coinSVG(k, o);
+const purseHTML = (list, o = {}) => `<div class="purse">${list.map(k => artSVG(k, o)).join('')}</div>`;
+
+
+/* ---------- more money art: a debit/credit card, a bank book, a stock chart ---------- */
+function cardSVG(o = {}) {
+  const w = Math.round(190 * (o.scale || 1)), credit = o.credit;
+  const a = credit ? '#8d4bbd' : '#2f63c9', b = credit ? '#c89af0' : '#8fb4f2';
+  return `<svg class="bill" width="${w}" height="${Math.round(w * .63)}" viewBox="0 0 190 120" role="img" aria-label="${credit ? 'A credit card' : 'A debit card'}">
+    <rect x="2" y="2" width="186" height="116" rx="12" fill="${a}"/>
+    <rect x="2" y="2" width="186" height="116" rx="12" fill="none" stroke="${b}" stroke-width="2"/>
+    <rect x="16" y="40" width="30" height="24" rx="4" fill="#e8c86a" stroke="#b9972f" stroke-width="1.5"/>
+    <path d="M16 52h30M31 40v24" stroke="#b9972f" stroke-width="1.2"/>
+    <text x="16" y="88" font-family="Georgia, serif" font-size="15" fill="#fff" letter-spacing="2">1234 5678</text>
+    <text x="16" y="106" font-family="Georgia, serif" font-size="10" fill="#fff" opacity=".85">JACK SMULEVITZ</text>
+    <text x="174" y="28" text-anchor="end" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#fff">${credit ? 'CREDIT' : 'DEBIT'}</text>
+    <circle cx="150" cy="96" r="14" fill="#fff" opacity=".25"/><circle cx="166" cy="96" r="14" fill="#fff" opacity=".4"/>
+  </svg>`;
+}
+/* a little bar chart: years of savings growing */
+function growSVG(rows, o = {}) {
+  const w = 300, h = 150, max = Math.max(...rows.map(r => r.v)) * 1.12, bw = w / rows.length;
+  return `<svg class="bill" width="100%" height="${h + 34}" viewBox="0 0 ${w} ${h + 34}" style="max-width:340px" role="img" aria-label="${esc(o.label || 'Money growing each year')}">
+    ${rows.map((r, i) => { const bh = Math.max(3, r.v / max * h), x = i * bw + bw * .18, y = h - bh;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * .64).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${i === rows.length - 1 ? '#f2b544' : '#2b7a4b'}"/>
+      <text x="${(x + bw * .32).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${dollars(r.v)}</text>
+      <text x="${(x + bw * .32).toFixed(1)}" y="${h + 17}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${esc(r.lbl)}</text>`; }).join('')}
+    <line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="currentColor" stroke-width="1.5" opacity=".4"/>
+  </svg>`;
+}
+/* a share-price line: up and down */
+function stockSVG(pts, o = {}) {
+  const w = 300, h = 140, max = Math.max(...pts) * 1.1, min = Math.min(...pts) * .9, span = max - min || 1;
+  const X = i => i * (w / (pts.length - 1)), Y = v => h - (v - min) / span * h;
+  const d = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+  const up = pts[pts.length - 1] >= pts[0];
+  return `<svg class="bill" width="100%" height="${h + 26}" viewBox="-6 -10 ${w + 12} ${h + 36}" style="max-width:340px" role="img" aria-label="${esc(o.label || 'A share price going up and down')}">
+    <path d="${d}" fill="none" stroke="${up ? '#2b9a68' : '#d9534f'}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4" fill="${up ? '#2b9a68' : '#d9534f'}"/>`).join('')}
+    <text x="0" y="${(Y(pts[0]) - 12).toFixed(1)}" font-size="13" font-weight="800" fill="currentColor">${dollars(pts[0])}</text>
+    <text x="${w}" y="${(Y(pts[pts.length - 1]) - 12).toFixed(1)}" text-anchor="end" font-size="13" font-weight="800" fill="currentColor">${dollars(pts[pts.length - 1])}</text>
+  </svg>`;
+}
+/* a checking-register table */
+function regHTML(rows, start) {
+  let bal = start;
+  return `<table class="reg"><thead><tr><th>What happened</th><th>In</th><th>Out</th><th>Balance</th></tr></thead><tbody>
+    <tr><td class="w">Starting balance</td><td></td><td></td><td class="b">${dollars(start)}</td></tr>
+    ${rows.map(r => { bal += r.amt; return `<tr><td class="w">${esc(r.w)}</td><td class="b">${r.amt > 0 ? dollars(r.amt) : ''}</td><td class="b">${r.amt < 0 ? dollars(-r.amt) : ''}</td><td class="b">${r.hide ? '<b>?</b>' : dollars(bal)}</td></tr>`; }).join('')}
+  </tbody></table>`;
+}
+
+/* ---------- the 20 levels, in five stages ----------
+   One new level can be banked a day, and only on a perfect round, so the $10 takes weeks, not an
+   afternoon. Bosses are beat-the-clock. Each stage ends with a boss; level 20 is the Money Wiz Test.
+   `teach` is the "Show me how" cards that come before a level is played the first time. */
+const C4 = ['penny', 'nickel', 'dime', 'quarter'];
+const C5 = ['penny', 'nickel', 'dime', 'quarter', 'half'];
+const STAGES = [
+  { n: 'Coins',     lv: [1, 2, 3, 4],     ico: '\u{1FA99}' },
+  { n: 'Dollars',   lv: [5, 6, 7, 8],     ico: '\u{1F4B5}' },
+  { n: 'Spending',  lv: [9, 10, 11, 12],  ico: '\u{1F6D2}' },
+  { n: 'Banking',   lv: [13, 14, 15, 16], ico: '\u{1F3E6}' },
+  { n: 'Investing', lv: [17, 18, 19, 20], ico: '\u{1F4C8}' }
+];
+const stageOf = n => STAGES.findIndex(s => s.lv.includes(n));
+const LV = {
+  1:  { name: 'Meet the coins', desc: 'Penny, nickel, dime and quarter \u2014 what is each one worth? Real coins have no numbers on them!', kind: 'normal', reward: 2, coins: C4, mix: { name: 4, value: 6 },
+        teach: [{ h: 'Real coins don\u2019t say their number', b: 'Look at a real quarter. It says <b>QUARTER DOLLAR</b> \u2014 not "25". You have to know the coins by their <b>size, color and words</b>.' },
+                { h: 'The four coins', b: 'Smallest to biggest value:', show: C4 },
+                { h: 'A trick', b: 'The <b>dime</b> is the <i>smallest</i> coin but it is worth <b>more</b> than the bigger nickel. Size does not tell you the value!' }] },
+  2:  { name: 'Count one kind', desc: 'Six nickels, seven dimes, four quarters. Skip-count them!', kind: 'normal', reward: 2, coins: C5, mix: { same: 7, value: 3 },
+        teach: [{ h: 'Skip-count the same coin', b: 'Nickels go <b>5, 10, 15, 20\u2026</b> Dimes go <b>10, 20, 30\u2026</b> Quarters go <b>25, 50, 75, 100</b>.' },
+                { h: 'Four quarters = a dollar', b: '25 + 25 + 25 + 25 = <b>100\u00A2</b>, and 100\u00A2 is <b>$1.00</b>. Two half dollars make a dollar too.' }] },
+  3:  { name: 'Boss: coin values', desc: '\u26A1 Speed round! How much is each coin, and how much is a pile of one kind?', kind: 'boss', reward: 5, secs: 75, target: 12, coins: C5, types: ['value', 'value', 'same'] },
+  4:  { name: 'Mixed coins', desc: 'A handful of different coins. Start with the biggest and count up.', kind: 'normal', reward: 2, coins: C4, mix: { mix: 8, same: 2 },
+        teach: [{ h: 'Biggest first', b: 'Put the coins in order, <b>biggest value first</b>, then count up: quarter (25), quarter (50), dime (60), nickel (65), penny (66) \u2192 <b>66\u00A2</b>.' }] },
+  5:  { name: 'Dollars and cents', desc: 'Bills, the dot, and writing money the grown-up way: $3.45.', kind: 'normal', reward: 2, coins: C4, mix: { write: 4, bills: 4, say: 2 },
+        teach: [{ h: 'The dot splits dollars from cents', b: 'In <b>$3.45</b>, the <b>3</b> is dollars and the <b>45</b> is cents. Always write <b>two</b> numbers after the dot: $3.<b>40</b>, not $3.4.' },
+                { h: 'The bills', b: 'Bills are dollars, not cents:', show: ['b1', 'b5', 'b10', 'b20'] },
+                { h: '100 cents = 1 dollar', b: 'So 250\u00A2 is <b>$2.50</b>, and $7.05 is <b>705\u00A2</b>.' }] },
+  6:  { name: 'Boss: count the money', desc: '\u26A1 Speed round! Coins and bills all mixed together.', kind: 'boss', reward: 5, secs: 90, target: 10, coins: C5, types: ['mix', 'bills', 'mix'] },
+  7:  { name: 'Make the amount', desc: 'Tap coins to make exactly 47\u00A2. Any way you like!', kind: 'normal', reward: 2, coins: C4, mix: { make: 10 },
+        teach: [{ h: 'Build it up', b: 'To make <b>47\u00A2</b>: a quarter (25), two dimes (45), two pennies (47). There is more than one right way \u2014 any coins that add up exactly will do.' }] },
+  8:  { name: 'Fewest coins', desc: 'Make the amount with the <b>fewest coins you can</b>. Biggest coins first!', kind: 'normal', reward: 2, coins: C4, mix: { few: 10 },
+        teach: [{ h: 'Greedy wins', b: 'Take the <b>biggest coin that still fits</b>, over and over. For 68\u00A2: quarter, quarter (50), dime (60), nickel (65), penny, penny, penny \u2014 <b>7 coins</b>. Nothing beats it.' }] },
+  9:  { name: 'Boss: make it fast', desc: '\u26A1 Speed round! Build the amount before the clock runs out.', kind: 'boss', reward: 5, secs: 110, target: 8, coins: C4, types: ['make', 'few'] },
+  10: { name: 'Adding money', desc: 'Two prices together. Line up the dot!', kind: 'normal', reward: 2, coins: C4, mix: { add: 6, addc: 4 },
+        teach: [{ h: 'Line up the dots', b: 'Stack the numbers so the <b>dots line up</b>, then add like normal: $2.45 + $1.30 = <b>$3.75</b>.' },
+                { h: 'Carrying cents', b: '85\u00A2 + 70\u00A2 = 155\u00A2. That is more than 100, so it becomes <b>$1.55</b>.' }] },
+  11: { name: 'Change, please', desc: 'You pay with a bill \u2014 how much change comes back?', kind: 'normal', reward: 2, coins: C4, mix: { sub: 5, enough: 2, store: 3 },
+        teach: [{ h: 'Change = what you gave \u2212 the price', b: 'A $5 bill for a $3.65 toy: <b>$5.00 \u2212 $3.65 = $1.35</b> change.' },
+                { h: 'Count up instead', b: 'Easier way: count <b>up</b> from the price. $3.65 \u2192 $3.75 (dime) \u2192 $4.00 (quarter) \u2192 $5.00 (dollar). That is $1.35.' }] },
+  12: { name: 'Boss: at the store', desc: '\u26A1 Speed round! Buy things, add them up, and work out the change.', kind: 'boss', reward: 5, secs: 120, target: 8, coins: C4, types: ['store', 'sub', 'enough'] },
+  13: { name: 'Checking account', desc: 'The account money goes in and out of \u2014 and the debit card that spends it.', kind: 'normal', reward: 3, coins: C4, mix: { concept13: 3, bal: 4, debit: 3 },
+        teach: [{ h: 'What a checking account is', b: 'A <b>checking account</b> is a safe box at the <b>bank</b> where your money lives. Money goes <b>in</b> (a paycheck, birthday money) and <b>out</b> (things you buy). What is left is your <b>balance</b>.', card: 0 },
+                { h: 'A debit card is not free money', b: 'A <b>debit card</b> spends <b>your own</b> money straight out of your checking account. Swipe it for $12 and your balance drops $12. If the balance is too low, the card gets <b>declined</b>.' },
+                { h: 'Keeping track', b: 'Every deposit (in) and withdrawal (out) changes the balance. Grown-ups check it so they never spend money they do not have.' }] },
+  14: { name: 'Savings and interest', desc: 'Why money in a savings account grows all by itself.', kind: 'normal', reward: 3, coins: C4, mix: { concept14: 3, interest: 4, grow: 3 },
+        teach: [{ h: 'A savings account pays you', b: 'A <b>savings account</b> is for money you are <b>not</b> spending yet. The bank <b>borrows</b> your money to lend to other people, and pays you for letting them. That payment is called <b>interest</b>.' },
+                { h: 'How interest is worked out', b: 'Interest is a <b>percent</b> each year. 10% means <b>10 out of every 100 dollars</b>. Put in $100 at 10% \u2192 the bank pays you <b>$10</b> that year, so you have <b>$110</b>.' },
+                { h: 'The magic part', b: 'Next year the interest is paid on <b>$110</b>, not $100 \u2014 so you earn <b>$11</b>. Money making money is called <b>compounding</b>, and it is how savings grow faster and faster.' }] },
+  15: { name: 'Credit cards', desc: 'Borrowing money \u2014 and why paying it back late costs a fortune.', kind: 'normal', reward: 3, coins: C4, mix: { concept15: 4, credit: 4, mincard: 2 },
+        teach: [{ h: 'A credit card is a loan', b: 'A <b>credit card</b> is <b>not</b> your money. The bank pays the store for you, and you owe the bank. Every swipe is <b>borrowing</b>.', card: 1 },
+                { h: 'Pay it all, pay nothing extra', b: 'Pay the <b>whole bill</b> by the due date and the card costs you <b>$0</b>. That is the only way to use one well.' },
+                { h: 'Leave some, and it grows', b: 'Leave $100 owing at 24% a year and the bank charges you about <b>$2 every month</b> on top. Pay only the small <b>minimum</b> and the debt can take <b>years</b> to clear \u2014 interest working <b>against</b> you.' },
+                { h: 'Debit vs credit', b: '<b>Debit</b> = spends money you have. <b>Credit</b> = spends money you do not have yet, and you must pay it back.' }] },
+  16: { name: 'Boss: at the bank', desc: '\u26A1 Speed round! Balances, interest, and what you owe.', kind: 'boss', reward: 6, secs: 130, target: 8, coins: C4, types: ['bal', 'interest', 'credit', 'debit'] },
+  17: { name: 'What is a stock?', desc: 'Owning a tiny piece of a real company.', kind: 'normal', reward: 3, coins: C4, mix: { concept17: 4, shares: 6 },
+        teach: [{ h: 'A stock is a piece of a company', b: 'A company like a sneaker maker is cut into millions of tiny pieces called <b>shares</b>. Buy one share and you own a tiny slice of that company \u2014 you are a part <b>owner</b>.' },
+                { h: 'Why companies sell shares', b: 'They sell shares to raise money to build factories and make more sneakers. The people who buy the shares hope the company grows.' },
+                { h: 'Share price', b: 'Each share has a <b>price</b>. 4 shares at $12 each costs <b>4 \u00D7 $12 = $48</b>. All the shares together are worth more than the money in anyone\u2019s pocket.' }] },
+  18: { name: 'Up and down', desc: 'Share prices move. Sometimes you gain, sometimes you lose.', kind: 'normal', reward: 3, coins: C4, mix: { concept18: 3, stockmove: 5, risk: 2 },
+        teach: [{ h: 'Prices change every day', b: 'If people think the company will do well, more of them want the shares and the price goes <b>up</b>. If they are worried, the price goes <b>down</b>.' },
+                { h: 'Gain and loss', b: 'Buy 5 shares at $10 ($50). If the price goes to $14, your shares are worth $70 \u2014 a <b>$20 gain</b>. If it drops to $8, they are worth $40 \u2014 a <b>$10 loss</b>.' },
+                { h: 'Risk', b: 'A savings account is <b>safe but slow</b>. Stocks can grow much faster but you can <b>lose money</b>. That is why grown-ups keep money they need soon in the bank, and invest only money they can leave alone for years.' }] },
+  19: { name: 'Save, spend, invest', desc: 'Your own money plan \u2014 what to do with every dollar.', kind: 'normal', reward: 3, coins: C4, mix: { concept19: 3, budget: 4, choose: 3 },
+        teach: [{ h: 'Three jobs for a dollar', b: 'Every dollar can <b>spend</b> (use now), <b>save</b> (keep safe for soon), or <b>invest</b> (grow for years). Smart money people use all three on purpose.' },
+                { h: 'Pay yourself first', b: 'When money comes in, put some into saving <b>before</b> spending any. If you wait to see what is left, there is never anything left.' },
+                { h: 'Needs before wants', b: 'A <b>need</b> is something you must have. A <b>want</b> is something nice. Needs get paid first \u2014 then wants, from what is really left.' }] },
+  20: { name: 'The Money Wiz Test', desc: '\u{1F9D9} 25 questions from every single level. No hints, one try a day. Pass it and the $10 is yours.', kind: 'test', reward: 10, coins: C5 }
+};
+const LAST = 20;
+const modeOf = n => LV[n].kind === 'boss' ? 'boss' + n : n === LAST ? 'test' : 'lv' + n;
+const BOSS_PENALTY = 5, TEST_PASS = 23, ROUND = 10, TEST_N = 25;
+
+/* ---------- state: levels banked, the $10 prize, the screen-time bank ---------- */
+const lvAll = () => store.get('lv', {});
+const lvState = n => Object.assign({ stars: 0, best: null, plays: 0, banked: false, noHint: false }, lvAll()[n] || {});
+function lvSet(n, patch) { const a = lvAll(); a[n] = Object.assign(lvState(n), patch); store.set('lv', a); }
+const isBanked = n => !!(lvAll()[n] || {}).banked;
+const bankedList = () => { const a = lvAll(); return Object.keys(a).filter(k => a[k].banked).map(Number).sort((x, y) => x - y); };
+const bankedToday = () => Object.values(lvAll()).some(s => s.banked && s.bankT && dayKey(s.bankT) === today());
+const testTriedToday = () => store.get('testDay', '') === today();
+const prizeWon = () => isBanked(LAST);
+const stagesDone = () => STAGES.filter(s => s.lv.every(isBanked)).length;
+const prizeEarned = () => stagesDone() * 2;            /* $2 a stage, $10 when all five are done */
+/* 'banked' | 'open' | 'tomorrow' (one new level a day) | 'locked' */
+function lvStatus(n) {
+  if (isBanked(n)) return 'banked';
+  if (n > 1 && !isBanked(n - 1)) return 'locked';
+  if (n === LAST && testTriedToday()) return 'tomorrow';
+  return bankedToday() ? 'tomorrow' : 'open';
+}
+const canPlay = n => ['banked', 'open'].includes(lvStatus(n));
+const curLevel = () => { for (let n = 1; n <= LAST; n++) if (!isBanked(n)) return n; return LAST; };
+
+/* screen-time minutes: a level banked always pays, practice pays at most CAP a day */
+const CAP = () => store.get('cap', 3);
+const bankGet = () => Object.assign({ bal: 0, earned: 0, cashed: 0, hist: [] }, store.get('bank', {}));
+const practiceToday = () => { const k = today(); return bankGet().hist.filter(h => h.kind === 'practice' && dayKey(h.t) === k).reduce((s, h) => s + h.amt, 0); };
+function snap() { const b = bankGet(); return { banked: bankedList(), bal: b.bal, earned: b.earned, cashed: b.cashed, stages: stagesDone(), cash: prizeEarned(), prize: prizeWon() }; }
+function bankAdd(amt, why, kind) {
+  if (!amt) return 0;
+  if (kind === 'practice') { amt = Math.max(0, Math.min(amt, CAP() - practiceToday())); if (!amt) return 0; }
+  const b = bankGet();
+  b.bal += amt; if (amt > 0) b.earned += amt; else b.cashed += -amt;
+  b.hist.push({ t: Date.now(), amt: amt, why: why, kind: kind }); if (b.hist.length > 300) b.hist.splice(0, b.hist.length - 300);
+  store.set('bank', b);
+  pushLog({ game: 'money', bank: amt, why: why, kind: kind, snap: snap() });
+  return amt;
+}
+
+/* ---------- avatars: one for every level, plus a few special ones. Once earned, never taken away ---------- */
+const AV = [
+  { e: '\u{1FA99}', n: 'Coin Collector', lv: 1 }, { e: '\u{1F437}', n: 'Piggy Banker', lv: 2 }, { e: '\u26A1', n: 'Quick Counter', lv: 3 },
+  { e: '\u{1F932}', n: 'Handful Hero', lv: 4 }, { e: '\u{1F4B5}', n: 'Dollar Dude', lv: 5 }, { e: '\u{1F9FE}', n: 'Cashier', lv: 6 },
+  { e: '\u{1F528}', n: 'Coin Builder', lv: 7 }, { e: '\u{1F3AF}', n: 'Sharp Shooter', lv: 8 }, { e: '\u{1F3C3}', n: 'Speed Builder', lv: 9 },
+  { e: '\u2795', n: 'The Adder', lv: 10 }, { e: '\u{1F3EA}', n: 'Shopkeeper', lv: 11 }, { e: '\u{1F6D2}', n: 'Store Boss', lv: 12 },
+  { e: '\u{1F3E6}', n: 'Account Holder', lv: 13 }, { e: '\u{1F331}', n: 'Interest Grower', lv: 14 }, { e: '\u{1F4B3}', n: 'Card Smart', lv: 15 },
+  { e: '\u{1F9EE}', n: 'Bank Boss', lv: 16 }, { e: '\u{1F4C8}', n: 'Shareholder', lv: 17 }, { e: '\u{1F3A2}', n: 'Market Rider', lv: 18 },
+  { e: '\u{1F9ED}', n: 'Money Planner', lv: 19 }, { e: '\u{1F9D9}', n: 'MONEY WIZ', lv: 20 },
+  { e: '\u{1F525}', n: 'On Fire', spec: 'streak', need: 3, txt: 'Bank 3 levels in a row with no mistakes' },
+  { e: '\u{1F48E}', n: 'No Hints', spec: 'nohint', need: 5, txt: 'Bank 5 levels without opening a hint' },
+  { e: '\u{1F451}', n: 'Stage Master', spec: 'stage', need: 5, txt: 'Finish all 5 stages' },
+  { e: '\u{1F4B0}', n: 'Ten Dollars', spec: 'cash', need: 10, txt: 'Earn the whole $10' }
+];
+function avStats() {
+  const a = lvAll();
+  return { banked: new Set(bankedList()), streak: store.get('bestStreak', 0), nohint: Object.values(a).filter(s => s.banked && s.noHint).length,
+           stage: stagesDone(), cash: prizeEarned(), keep: new Set(store.get('avKeep', [])) };
+}
+function avReq(v, S) {
+  if (v.lv) return { txt: 'Bank level ' + v.lv + ': ' + LV[v.lv].name, ok: S.keep.has(v.e) || S.banked.has(v.lv), have: S.banked.has(v.lv) ? 1 : 0, need: 1 };
+  const have = S[v.spec] || 0;
+  return { txt: v.txt, ok: S.keep.has(v.e) || have >= v.need, have: have, need: v.need };
+}
+function avSync() {   /* earned avatars are remembered, so they are never taken away */
+  const S = avStats(), keep = store.get('avKeep', []), add = [];
+  AV.forEach(v => { if (!keep.includes(v.e) && avReq(v, S).ok) { keep.push(v.e); add.push(v); } });
+  if (add.length) store.set('avKeep', keep);
+  return add;
+}
+const avWorn = () => { const w = store.get('av', ''), S = avStats(); return w && AV.some(v => v.e === w && avReq(v, S).ok) ? w : (window.JackPoints ? JackPoints.worn() : '\u{1F9E2}'); };
+
+/* ---------- concept questions (the banking and investing ideas) ---------- */
+const CONCEPTS = {
+  13: [
+    { q: 'What is a checking account?', a: ['A safe place at the bank where your money lives, and you can take it out whenever you need it', 'Money the bank gives you for free', 'A card that never runs out', 'A list of things you want to buy'], c: 0, why: 'It is your own money, kept safe at the bank, going in and out.' },
+    { q: 'You swipe your <b>debit</b> card. Whose money just got spent?', a: ['Your own money, out of your checking account', 'The bank\u2019s money, and you pay it back later', 'The store\u2019s money', 'Nobody\u2019s \u2014 debit cards are free'], c: 0, why: 'A debit card spends money you already have. It is like handing over cash.' },
+    { q: 'Your balance is $20 and you try to buy something for $35 with your debit card. What happens?', a: ['The card is declined \u2014 there is not enough money in the account', 'The bank gives you the extra $15 as a present', 'Your balance goes to $35', 'The store has to let you take it'], c: 0, why: 'You cannot spend money that is not in the account.' },
+    { q: 'What does your <b>balance</b> mean?', a: ['How much money is in the account right now', 'How much you spent this year', 'How much the bank owes everybody', 'The number on the front of your card'], c: 0, why: 'Balance = what is left after everything in and out.' },
+    { q: 'Which of these makes your checking balance go <b>up</b>?', a: ['Depositing your birthday money', 'Buying a game', 'Swiping your debit card', 'Taking cash out of the machine'], c: 0, why: 'Deposits go in; everything else on that list goes out.' }
+  ],
+  14: [
+    { q: 'Why does the bank pay you <b>interest</b> on a savings account?', a: ['Because the bank borrows your money to lend to other people, and pays you for letting them', 'Because the bank feels bad for you', 'Because the government makes them give out free money', 'Because you asked nicely'], c: 0, why: 'Your money is useful to the bank, so they pay you to keep it there.' },
+    { q: 'You have $100 in savings at <b>10% a year</b>. After one year you have\u2026', a: ['$110', '$10', '$1,000', '$100.10'], c: 0, why: '10% of $100 is $10, and $100 + $10 = $110.' },
+    { q: 'What does <b>compounding</b> mean?', a: ['The interest you already earned starts earning interest too', 'The bank charges you a fee every month', 'You have to put the same amount in every year', 'Your money is locked up forever'], c: 0, why: 'Year 2 pays interest on the bigger pile, so growth speeds up.' },
+    { q: 'Which account is for money you are <b>not</b> spending soon?', a: ['A savings account', 'A checking account', 'A credit card', 'Your pocket'], c: 0, why: 'Checking is for spending; savings is for growing.' },
+    { q: 'Money sitting in a jar under your bed for a year earns how much interest?', a: ['Nothing at all', 'The same as the bank', 'Double', '10%'], c: 0, why: 'A jar pays no interest. Money at the bank works for you.' }
+  ],
+  15: [
+    { q: 'When you pay with a <b>credit</b> card, whose money pays the store?', a: ['The bank\u2019s \u2014 and you owe the bank that money', 'Your own, out of your savings', 'The store\u2019s own money', 'Nobody has to pay'], c: 0, why: 'Credit = borrowing. Every swipe is a small loan you must pay back.' },
+    { q: 'What is the <b>only</b> way a credit card costs you nothing extra?', a: ['Pay the whole bill before the due date', 'Pay just the minimum every month', 'Never look at the bill', 'Use it only on weekends'], c: 0, why: 'Pay in full and there is no interest. Leave any part owing and interest starts.' },
+    { q: 'You owe $100 on a card and pay only the small <b>minimum</b> each month. What happens?', a: ['Interest gets added, so it can take years and cost much more than $100', 'The rest is forgiven', 'Nothing \u2014 minimum payments are the smart way', 'The bank closes the card and you keep the stuff'], c: 0, why: 'Interest keeps piling on what is still owed. That is how people get stuck.' },
+    { q: 'What is the difference between a <b>debit</b> card and a <b>credit</b> card?', a: ['Debit spends money you have; credit borrows money you have to pay back', 'They are exactly the same', 'Credit cards are only for children', 'Debit cards charge interest'], c: 0, why: 'One spends, the other borrows.' },
+    { q: 'Interest on a <b>savings account</b> and interest on a <b>credit card</b>\u2026', a: ['One pays you, the other costs you', 'Are both money for you', 'Are both charged by the government', 'Are the same thing'], c: 0, why: 'Saving: interest works for you. Borrowing: interest works against you.' }
+  ],
+  17: [
+    { q: 'What is a <b>stock</b> (a share)?', a: ['A tiny piece of a real company that you own', 'A loan you give a friend', 'A coupon for a store', 'Money the bank keeps for you'], c: 0, why: 'Buy a share and you are a part owner of that company.' },
+    { q: 'Why does a company sell shares?', a: ['To raise money so it can grow \u2014 build more, make more, hire more', 'To give its money away', 'Because the bank makes it', 'To pay its taxes twice'], c: 0, why: 'Selling shares brings in money the company uses to grow.' },
+    { q: 'You own 3 shares of a sneaker company. That means\u2026', a: ['You own a very small part of the whole company', 'You get 3 free pairs of sneakers', 'You are the boss of the company', 'The company owes you 3 dollars'], c: 0, why: 'Shares are ownership, not free stuff.' },
+    { q: 'Shares of a company cost $20 each. Ten shares cost\u2026', a: ['$200', '$20', '$30', '$2'], c: 0, why: '10 \u00D7 $20 = $200.' }
+  ],
+  18: [
+    { q: 'Why does a share price go <b>up</b>?', a: ['More people want to buy it, usually because they think the company will do well', 'The company asks the bank nicely', 'Prices always go up every day', 'Somebody paints the building'], c: 0, why: 'Lots of buyers push the price up; worried sellers push it down.' },
+    { q: 'What is the big difference between a savings account and stocks?', a: ['Savings is safe but slow; stocks can grow faster but you can lose money', 'Stocks are safer than a bank', 'Savings accounts lose money every year', 'There is no difference'], c: 0, why: 'More reward usually means more risk.' },
+    { q: 'Money you will need <b>next month</b> should go\u2026', a: ['In the bank, where it is safe', 'All into one exciting stock', 'Under your pillow', 'Onto a credit card'], c: 0, why: 'Only money you can leave alone for years belongs in stocks.' },
+    { q: 'You bought a share for $30 and it is now worth $22. Right now you have\u2026', a: ['A loss of $8', 'A gain of $8', 'A gain of $22', 'Exactly what you started with'], c: 0, why: '$30 \u2212 $22 = $8 less than you paid.' }
+  ],
+  19: [
+    { q: 'What does \u201Cpay yourself first\u201D mean?', a: ['Put some money into savings before you spend any of it', 'Buy yourself a treat before anything else', 'Ask for your allowance early', 'Spend it all and save next time'], c: 0, why: 'If you wait until the end, there is usually nothing left.' },
+    { q: 'Which of these is a <b>need</b>, not a want?', a: ['Food for supper', 'A new video game', 'A third pair of sneakers', 'Candy at the register'], c: 0, why: 'Needs come first; wants come out of what is really left.' },
+    { q: 'The three jobs a dollar can do are\u2026', a: ['Spend, save, invest', 'Hide, lose, find', 'Borrow, owe, ignore', 'Count, fold, stack'], c: 0, why: 'Smart money people use all three on purpose.' },
+    { q: 'You get $20 for your birthday and want a $45 toy. The best plan is\u2026', a: ['Save it and add to it until you reach $45', 'Put the toy on a credit card', 'Spend the $20 on something else right away', 'Borrow $25 from a friend and forget about it'], c: 0, why: 'Saving up costs nothing. Borrowing costs interest.' }
+  ]
+};
+const STORE_ITEMS = [
+  { e: '\u{1F34E}', n: 'apple', lo: 45, hi: 95 }, { e: '\u{1F96A}', n: 'sandwich', lo: 225, hi: 450 },
+  { e: '\u270F\uFE0F', n: 'pencil', lo: 25, hi: 75 }, { e: '\u{1F4D3}', n: 'notebook', lo: 125, hi: 275 },
+  { e: '\u{1F9C3}', n: 'juice', lo: 110, hi: 199 }, { e: '\u26BD', n: 'ball', lo: 350, hi: 650 },
+  { e: '\u{1F36A}', n: 'cookies', lo: 180, hi: 320 }, { e: '\u{1F9E6}', n: 'socks', lo: 199, hi: 499 },
+  { e: '\u{1F3AE}', n: 'game', lo: 850, hi: 1600 }, { e: '\u{1F58D}\uFE0F', n: 'crayons', lo: 150, hi: 299 },
+  { e: '\u{1F955}', n: 'carrots', lo: 99, hi: 189 }, { e: '\u{1F9C1}', n: 'cupcake', lo: 125, hi: 250 }
+];
+const price = it => Math.round(between(it.lo, it.hi) / 5) * 5;
+const itemHTML = (it, p) => `<div class="item"><div class="emo" aria-hidden="true">${it.e}</div><div class="nm">${it.n}</div><div class="pr">${dollars(p)}</div></div>`;
+
+/* ---------- building a question ----------
+   Every question: { t, item, prompt, art, mode:'type'|'pick'|'build', unit:'c'|'$', ans, choices, why }
+   'type'  \u2192 keypad, ans is the answer in cents (or a plain number for a count)
+   'pick'  \u2192 choices, ans is the index of the right one
+   'build' \u2192 tap coins into the tray, ans is the amount in cents (few: also the fewest-coin count) */
+function pickItems(n) { return shuffle(STORE_ITEMS).slice(0, n).map(it => ({ it: it, p: price(it) })); }
+function conceptQ(key) {
+  const bank = CONCEPTS[key], src = pickOne(bank), right = src.a[src.c];
+  const opts = shuffle(src.a);
+  return { t: 'concept' + key, item: 'c' + key + '|' + src.q.slice(0, 24), prompt: src.q, art: '', mode: 'pick',
+           choices: opts, ans: opts.indexOf(right), why: src.why };
+}
+function makeQ(type, L) {
+  const coins = L.coins || C4;
+  switch (type) {
+    case 'name': {
+      const k = pickOne(coins), opts = shuffle(shuffle(coins.filter(x => x !== k)).slice(0, 3).concat([k]));
+      return { t: type, item: 'name|' + k, prompt: 'What is this coin called?', art: coinSVG(k, { scale: 1.6, label: 'a coin' }), mode: 'pick',
+               choices: opts.map(x => COINS[x].nm), ans: opts.indexOf(k), why: `It says <b>${COINS[k].face}</b> on it. A ${COINS[k].nm} is worth <b>${money(COINS[k].c)}</b>.` };
+    }
+    case 'value': {
+      const k = pickOne(coins);
+      return { t: type, item: 'val|' + k, prompt: 'How many cents is this coin worth?', art: coinSVG(k, { scale: 1.6, label: 'a coin' }), mode: 'type', unit: 'c',
+               ans: COINS[k].c, why: `That is a <b>${COINS[k].nm}</b> \u2014 it says ${COINS[k].face}. It is worth <b>${COINS[k].c}\u00A2</b>.` };
+    }
+    case 'same': {
+      const k = pickOne(coins.filter(x => x !== 'penny')), n = between(3, k === 'penny' ? 9 : 7), tot = n * COINS[k].c;
+      return { t: type, item: 'same|' + k + '|' + n, prompt: `How much money is this?`, art: purseHTML(Array(n).fill(k), { scale: .9 }), mode: 'type', unit: tot < 100 ? 'c' : '$',
+               ans: tot, why: `${n} ${COINS[k].pl}. Skip-count by ${COINS[k].c}: ${Array.from({ length: n }, (_, i) => (i + 1) * COINS[k].c).join(', ')} \u2192 <b>${money(tot)}</b>.` };
+    }
+    case 'mix': {
+      const n = between(3, 6), list = handful(coins, n), tot = sumOf(list);
+      return { t: type, item: 'mix|' + list.join(','), prompt: 'How much money is this altogether?', art: purseHTML(list, { scale: .9 }), mode: 'type', unit: tot < 100 ? 'c' : '$',
+               ans: tot, why: 'Biggest first, then count up: ' + countSteps(list).map(s => s.run).join(', ') + ` \u2192 <b>${money(tot)}</b>.` };
+    }
+    case 'bills': {
+      const bl = shuffle(['b1', 'b1', 'b5', 'b10']).slice(0, between(1, 2)), cl = handful(coins, between(2, 4));
+      const list = bl.concat(cl), tot = sumOf(list);
+      return { t: type, item: 'bil|' + list.join(','), prompt: 'How much money is this altogether?', art: purseHTML(list, { scale: .9 }), mode: 'type', unit: '$',
+               ans: tot, why: `The bills are ${money(sumOf(bl))} and the coins are ${money(sumOf(cl))}. Together: <b>${dollars(tot)}</b>.` };
+    }
+    case 'write': {
+      const tot = between(1, 9) * 100 + between(0, 99);
+      return { t: type, item: 'wr|' + tot, prompt: `Write this as money:<br><span class="tag">${sayMoney(tot)}</span>`, art: '', mode: 'type', unit: '$',
+               ans: tot, why: `${Math.floor(tot / 100)} dollars and ${tot % 100} cents is written <b>${dollars(tot)}</b> \u2014 two numbers after the dot.` };
+    }
+    case 'say': {
+      const tot = between(1, 8) * 100 + between(1, 99);
+      const wrongs = [tot + 100, Math.floor(tot / 100) * 100 + ((tot % 100) + 9) % 100, (tot % 100) * 100 + Math.floor(tot / 100)].filter(x => x !== tot);
+      const opts = shuffle([tot].concat(shuffle(wrongs).slice(0, 3)));
+      return { t: type, item: 'say|' + tot, prompt: `Which one is <b>${sayMoney(tot)}</b>?`, art: '', mode: 'pick',
+               choices: opts.map(dollars), ans: opts.indexOf(tot), why: `Dollars go before the dot, cents after: <b>${dollars(tot)}</b>.` };
+    }
+    case 'make': {
+      const tot = between(2, 19) * 5 + (Math.random() < .35 ? between(1, 4) : 0);
+      return { t: type, item: 'mk|' + tot, prompt: `Tap coins to make exactly <b>${money(tot)}</b>`, art: '', mode: 'build', unit: 'c', ans: tot,
+               why: `One way: ${fewest(tot).map(k => COINS[k].nm).join(' + ')} = <b>${money(tot)}</b>. Any coins that add up exactly are right.` };
+    }
+    case 'few': {
+      const tot = between(3, 19) * 5 + (Math.random() < .4 ? between(1, 4) : 0), best = fewest(tot);
+      return { t: type, item: 'fw|' + tot, prompt: `Make <b>${money(tot)}</b> with the <b>fewest coins</b> you can`, art: '', mode: 'build', unit: 'c', ans: tot, few: best.length,
+               why: `The fewest is <b>${best.length} coins</b>: ${best.map(k => COINS[k].nm).join(' + ')}. Always take the biggest coin that still fits.` };
+    }
+    case 'add': {
+      const a = between(1, 7) * 100 + between(0, 19) * 5, b = between(1, 5) * 100 + between(0, 19) * 5;
+      return { t: type, item: 'ad|' + a + '+' + b, prompt: `${dollars(a)} + ${dollars(b)} = ?`, art: '', mode: 'type', unit: '$',
+               ans: a + b, why: `Line up the dots. ${a % 100} + ${b % 100} cents = ${(a % 100) + (b % 100)}\u00A2, and ${Math.floor(a / 100)} + ${Math.floor(b / 100)} dollars. Altogether <b>${dollars(a + b)}</b>.` };
+    }
+    case 'addc': {
+      const a = between(5, 19) * 5, b = between(5, 19) * 5, tot = a + b;
+      return { t: type, item: 'ac|' + a + '+' + b, prompt: `${a}\u00A2 + ${b}\u00A2 = ?`, art: '', mode: 'type', unit: tot < 100 ? 'c' : '$',
+               ans: tot, why: tot >= 100 ? `${a} + ${b} = ${tot}\u00A2. That is more than 100, so it is <b>${dollars(tot)}</b>.` : `${a} + ${b} = <b>${tot}\u00A2</b>.` };
+    }
+    case 'sub': {
+      const paid = pickOne([500, 1000, 2000, 500, 1000]), cost = Math.round(between(Math.floor(paid * .25), paid - 25) / 5) * 5;
+      return { t: type, item: 'sb|' + paid + '-' + cost, prompt: `Something costs <b>${dollars(cost)}</b>. You pay with ${dollars(paid)}.<br>How much change do you get?`,
+               art: purseHTML(paid === 500 ? ['b5'] : paid === 1000 ? ['b10'] : ['b20'], { scale: 1 }), mode: 'type', unit: '$',
+               ans: paid - cost, why: `${dollars(paid)} \u2212 ${dollars(cost)} = <b>${dollars(paid - cost)}</b>. Or count up from ${dollars(cost)} to ${dollars(paid)}.` };
+    }
+    case 'enough': {
+      const have = between(3, 18) * 50, cost = have + pickOne([-150, -75, -25, 25, 75, 150]);
+      const yes = have >= cost;
+      return { t: type, item: 'en|' + have + '|' + cost, prompt: `You have <b>${dollars(have)}</b>. It costs <b>${dollars(cost)}</b>.<br>Can you buy it?`, art: '', mode: 'pick',
+               choices: ['Yes \u2014 and I get ' + dollars(Math.abs(have - cost)) + ' back', 'No \u2014 I need ' + dollars(Math.abs(cost - have)) + ' more'],
+               ans: yes ? 0 : 1, why: yes ? `${dollars(have)} is more than ${dollars(cost)}, so you can \u2014 with ${dollars(have - cost)} left.` : `${dollars(cost)} \u2212 ${dollars(have)} = <b>${dollars(cost - have)}</b> short.` };
+    }
+    case 'store': {
+      let two = pickItems(2);
+      for (let g = 0; g < 20 && two[0].p + two[1].p > 1800; g++) two = pickItems(2);
+      const tot = two[0].p + two[1].p, paid = [500, 1000, 2000].find(p => p > tot) || 2000;
+      const askChange = Math.random() < .5;
+      return { t: type, item: 'st|' + two.map(x => x.it.n + x.p).join(','), mode: 'type', unit: '$',
+               prompt: askChange ? `You buy the ${two[0].it.n} and the ${two[1].it.n} and pay with ${dollars(paid)}.<br>How much <b>change</b>?` : `You buy the ${two[0].it.n} and the ${two[1].it.n}.<br>How much <b>altogether</b>?`,
+               art: `<div class="shelf">${two.map(x => itemHTML(x.it, x.p)).join('')}</div>`,
+               ans: askChange ? paid - tot : tot,
+               why: askChange ? `${dollars(two[0].p)} + ${dollars(two[1].p)} = ${dollars(tot)}. Then ${dollars(paid)} \u2212 ${dollars(tot)} = <b>${dollars(paid - tot)}</b>.` : `${dollars(two[0].p)} + ${dollars(two[1].p)} = <b>${dollars(tot)}</b>.` };
+    }
+    case 'bal': {
+      const start = between(4, 40) * 500, rows = [];
+      const inAmt = between(2, 20) * 100; let outAmt = between(2, 25) * 100;
+      if (outAmt === inAmt) outAmt += 300;
+      rows.push({ w: pickOne(['Birthday money in', 'Chores money in', 'Deposit at the bank']), amt: inAmt });
+      rows.push({ w: pickOne(['Bought a game', 'Bought sneakers', 'Bought a book']), amt: -outAmt, hide: true });
+      return { t: type, item: 'bal|' + start + '|' + inAmt + '|' + outAmt, prompt: 'What is the balance at the end?', art: regHTML(rows, start), mode: 'type', unit: '$',
+               ans: start + inAmt - outAmt, why: `${dollars(start)} + ${dollars(inAmt)} = ${dollars(start + inAmt)}, then \u2212 ${dollars(outAmt)} = <b>${dollars(start + inAmt - outAmt)}</b>.` };
+    }
+    case 'debit': {
+      const bal = between(3, 30) * 500, spend = between(2, 28) * 250, ok = spend <= bal;
+      if (!ok) return { t: type, item: 'db|' + bal + '|' + spend, prompt: `Your checking balance is <b>${dollars(bal)}</b>.<br>You swipe your debit card for <b>${dollars(spend)}</b>.`, art: cardSVG({ scale: .9 }), mode: 'pick',
+               choices: ['The card is declined \u2014 there is not enough in the account', 'The balance becomes ' + dollars(0) + ' and the rest is forgiven', 'The bank pays the rest as a gift', 'The balance stays the same and you keep it'],
+               ans: 0, why: `${dollars(spend)} is more than ${dollars(bal)}. A debit card can only spend money that is really there.` };
+      return { t: type, item: 'db|' + bal + '|' + spend, prompt: `Your checking balance is <b>${dollars(bal)}</b>. You swipe your debit card for <b>${dollars(spend)}</b>.<br>What is the new balance?`,
+               art: cardSVG({ scale: .9 }), mode: 'type', unit: '$', ans: bal - spend,
+               why: `A debit card takes it straight out: ${dollars(bal)} \u2212 ${dollars(spend)} = <b>${dollars(bal - spend)}</b>.` };
+    }
+    case 'interest': {
+      const p = pickOne([100, 200, 300, 400, 500, 600, 800, 1000]) * 100, r = pickOne([5, 10, 20, 25, 50]);
+      const int = Math.round(p * r / 100), askTotal = Math.random() < .5;
+      return { t: type, item: 'in|' + p + '|' + r, mode: 'type', unit: '$',
+               prompt: `You put <b>${dollars(p)}</b> in savings. The bank pays <b>${r}% a year</b>.<br>${askTotal ? 'How much do you have after one year?' : 'How much <b>interest</b> do you earn in one year?'}`,
+               art: '', ans: askTotal ? p + int : int,
+               why: `${r}% means ${r} out of every 100. ${r}% of ${dollars(p)} is <b>${dollars(int)}</b> of interest${askTotal ? `, so you have ${dollars(p)} + ${dollars(int)} = <b>${dollars(p + int)}</b>` : ''}.` };
+    }
+    case 'grow': {
+      const p = pickOne([100, 200, 400, 500]) * 100, r = pickOne([10, 20, 50]);
+      const rows = [{ lbl: 'Start', v: p }]; let v = p;
+      for (let y = 1; y <= 2; y++) { v = v + Math.round(v * r / 100); rows.push({ lbl: 'Year ' + y, v: v }); }
+      const next = v + Math.round(v * r / 100);
+      return { t: type, item: 'gr|' + p + '|' + r, prompt: `At <b>${r}% a year</b>, how much is there after <b>year 3</b>?`, art: growSVG(rows, { label: 'savings growing' }), mode: 'type', unit: '$',
+               ans: next, why: `Year 3 earns ${r}% of ${dollars(v)} = ${dollars(Math.round(v * r / 100))}, so ${dollars(v)} + that = <b>${dollars(next)}</b>. Each year the interest is bigger \u2014 that is compounding.` };
+    }
+    case 'credit': {
+      const owe = pickOne([50, 80, 100, 120, 200, 300]) * 100, r = pickOne([2, 3]), pay = Math.round(owe * pickOne([.1, .2, .25]) / 100) * 100;
+      const int = Math.round(owe * r / 100), left = owe - pay + int;
+      return { t: type, item: 'cr|' + owe + '|' + pay + '|' + r, mode: 'type', unit: '$',
+               prompt: `You owe <b>${dollars(owe)}</b> on a credit card. You pay <b>${dollars(pay)}</b> this month, and the bank adds <b>${r}%</b> interest on what is still owed.<br>How much do you owe now?`,
+               art: cardSVG({ scale: .85, credit: true }), ans: left,
+               why: `${dollars(owe)} \u2212 ${dollars(pay)} = ${dollars(owe - pay)}, then the bank adds ${r}% of ${dollars(owe)} = ${dollars(int)} \u2192 <b>${dollars(left)}</b>. Paying only part keeps the debt alive.` };
+    }
+    case 'mincard': {
+      const owe = pickOne([100, 200, 400]) * 100;
+      return { t: type, item: 'mn|' + owe, prompt: `You owe <b>${dollars(owe)}</b> on a credit card and the bank only makes you pay a small minimum each month.<br>What is the smart thing to do?`,
+               art: cardSVG({ scale: .85, credit: true }), mode: 'pick',
+               choices: ['Pay the whole ' + dollars(owe) + ' now so no interest is ever charged', 'Pay the minimum and relax \u2014 the bank is being nice', 'Ignore the bill until next year', 'Buy more things so the payments spread out'],
+               ans: 0, why: 'The minimum keeps you in debt for years while interest piles up. Paying in full costs nothing extra.' };
+    }
+    case 'shares': {
+      const n = between(2, 9), p = pickOne([5, 8, 10, 12, 15, 20, 25]) * 100;
+      return { t: type, item: 'sh|' + n + '|' + p, prompt: `One share of a company costs <b>${dollars(p)}</b>.<br>How much do <b>${n} shares</b> cost?`, art: '', mode: 'type', unit: '$',
+               ans: n * p, why: `${n} \u00D7 ${dollars(p)} = <b>${dollars(n * p)}</b>. You would own ${n} tiny pieces of that company.` };
+    }
+    case 'stockmove': {
+      const n = between(2, 8), buy = pickOne([10, 12, 15, 20, 25]) * 100;
+      const pct = pickOne([-40, -30, -20, -10, 10, 20, 30, 40, 50]);
+      const now = buy + Math.max(50, Math.round(buy * Math.abs(pct) / 100 / 50) * 50) * Math.sign(pct);
+      const diff = (now - buy) * n, up = diff > 0;
+      const pts = [buy, buy + Math.round((now - buy) * .4), buy + Math.round((now - buy) * .2), buy + Math.round((now - buy) * .8), now];
+      return { t: type, item: 'sm|' + n + '|' + buy + '|' + now, mode: 'type', unit: '$',
+               prompt: `You bought <b>${n} shares</b> at <b>${dollars(buy)}</b> each. Now each share is worth <b>${dollars(now)}</b>.<br>How much have you <b>${up ? 'gained' : 'lost'}</b>?`,
+               art: stockSVG(pts, { label: 'the share price over time' }), ans: Math.abs(diff),
+               why: `Each share ${up ? 'gained' : 'lost'} ${dollars(Math.abs(now - buy))}. With ${n} shares that is ${n} \u00D7 ${dollars(Math.abs(now - buy))} = <b>${dollars(Math.abs(diff))}</b>.` };
+    }
+    case 'risk': {
+      const opts = shuffle(['Keep it in a savings account where it is safe', 'Put it all in one stock and hope', 'Spend it now and worry later', 'Lend it to a friend who forgets things']);
+      return { t: type, item: 'rk|' + rnd(99), prompt: 'You need your money in <b>two months</b> for something important. Where should it go?', art: '', mode: 'pick',
+               choices: opts, ans: opts.indexOf('Keep it in a savings account where it is safe'),
+               why: 'Stocks can drop right when you need the money. Money you need soon belongs somewhere safe.' };
+    }
+    case 'budget': {
+      const got = pickOne([20, 30, 40, 50, 60, 100]) * 100, part = pickOne([.5, .25, .2, .1]);
+      const save = Math.round(got * part / 100) * 100;
+      return { t: type, item: 'bd|' + got + '|' + part, prompt: `You got <b>${dollars(got)}</b> and you save <b>${part === .5 ? 'half' : part === .25 ? 'a quarter' : Math.round(part * 100) + '%'}</b> of it first.<br>How much is left to spend?`,
+               art: '', mode: 'type', unit: '$', ans: got - save,
+               why: `You save ${dollars(save)}, so ${dollars(got)} \u2212 ${dollars(save)} = <b>${dollars(got - save)}</b> left. Pay yourself first, then spend what is really left.` };
+    }
+    case 'choose': {
+      const scen = pickOne([
+        { q: 'Money you want to grow for <b>ten years</b> should go\u2026', r: 'Into stocks, where it has years to grow', w: ['Into your pocket', 'Onto a credit card', 'Into a jar under the bed'], why: 'Long-time money can ride out the ups and downs.' },
+        { q: 'Money for a field trip <b>next week</b> should go\u2026', r: 'Into checking, ready to spend', w: ['Into stocks', 'Into a 10-year savings bond', 'On a credit card'], why: 'Money you need right away stays where you can reach it.' },
+        { q: 'You want a $60 scooter and get $15 a month. The plan is\u2026', r: 'Save $15 a month for four months', w: ['Borrow $60 and pay interest', 'Give up and buy candy', 'Ask the bank for free money'], why: '4 \u00D7 $15 = $60, and saving up costs nothing extra.' }
+      ]);
+      const opts = shuffle([scen.r].concat(scen.w));
+      return { t: type, item: 'ch|' + scen.q.slice(0, 20), prompt: scen.q, art: '', mode: 'pick', choices: opts, ans: opts.indexOf(scen.r), why: scen.why };
+    }
+    default:
+      if (type.startsWith('concept')) return conceptQ(+type.slice(7));
+      return makeQ('value', L);
+  }
+}
+
+/* ---------- building a round ---------- */
+function roundTypes(n) {
+  const L = LV[n];
+  if (L.kind === 'boss') return null;                       /* bosses make questions as they go */
+  if (L.kind === 'test') {                                  /* the Money Wiz Test: everything, weighted to the later stages */
+    const pool = [];
+    for (let i = 1; i < LAST; i++) { const m = LV[i].mix; if (!m) continue; Object.keys(m).forEach(t => pool.push({ t: t, lv: i })); }
+    const early = pool.filter(x => x.lv <= 12), late = pool.filter(x => x.lv > 12);
+    const pick = shuffle(late).slice(0, 13).concat(shuffle(early).slice(0, TEST_N - 13));
+    return shuffle(pick);
+  }
+  const out = []; Object.keys(L.mix).forEach(t => { for (let i = 0; i < L.mix[t]; i++) out.push({ t: t, lv: n }); });
+  return shuffle(out).slice(0, ROUND);
+}
+const qFor = spec => makeQ(spec.t, LV[spec.lv] || LV[1]);
+
+/* ---------- the map ---------- */
+function mapSVG() {
+  const cur = curLevel(), rowH = 92, top = 34, H = top + STAGES.length * rowH + 170;
+  let rows = '';
+  STAGES.forEach((S, si) => {
+    const y = top + si * rowH + 46;
+    rows += `<text class="maplbl" x="210" y="${y - 32}">${S.ico} ${S.n}</text>`;
+    S.lv.forEach((n, i) => {
+      const x = 58 + i * 98, st = lvStatus(n), L = LV[n];
+      const cls = st === 'banked' ? 'banked' : st === 'open' ? 'open' + (n === cur ? ' cur' : '') : 'locked';
+      const stars = lvState(n).stars;
+      rows += `<g class="lvbtn ${cls}" data-lv="${n}" role="button" tabindex="0" aria-label="Level ${n}: ${esc(L.name)}${st === 'banked' ? ', banked' : st === 'open' ? ', open' : st === 'tomorrow' ? ', opens tomorrow' : ', locked'}">
+        <circle class="b" cx="${x}" cy="${y}" r="30"/>
+        <text class="n" x="${x}" y="${y + 10}">${st === 'locked' ? '\u{1F512}' : st === 'tomorrow' ? '\u{1F319}' : n}</text>
+        ${stars ? `<text class="st" x="${x}" y="${y + 44}">${'\u2605'.repeat(stars)}</text>` : ''}</g>`;
+    });
+  });
+  const banked = bankedList().length, pigY = top + STAGES.length * rowH + 34;
+  const fillH = Math.round(62 * banked / LAST);
+  return `<svg class="map" viewBox="0 0 420 ${H}" role="group" aria-label="Jack's money map: ${banked} of ${LAST} levels banked">
+    <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#f2b544"/><stop offset="1" stop-color="#d99a1f"/></linearGradient></defs>
+    ${rows}
+    <g transform="translate(130 ${pigY})">
+      <ellipse class="pigbody" cx="80" cy="52" rx="78" ry="48"/>
+      <rect class="pigfill" x="14" y="${100 - 14 - fillH}" width="132" height="${fillH}" rx="6"/>
+      <ellipse class="pigbody" cx="80" cy="52" rx="78" ry="48" fill="none"/>
+      <circle class="pigdark" cx="150" cy="44" r="16"/><circle class="pigeye" cx="152" cy="40" r="3"/><circle class="pigeye" cx="146" cy="48" r="3"/>
+      <path class="pigbody" d="M18 18 L6 2 L30 10 Z"/>
+      <rect class="pigslot" x="58" y="12" width="44" height="7" rx="3.5"/>
+      <rect class="pigbody" x="30" y="92" width="16" height="16" rx="4"/><rect class="pigbody" x="112" y="92" width="16" height="16" rx="4"/>
+      <text x="80" y="60" text-anchor="middle" font-size="26" font-weight="800" fill="#7a4b5e" font-family="var(--f-ui)">$${prizeEarned()}</text>
+      <text class="maplbl" x="80" y="128">${prizeWon() ? 'The whole $10 is yours! \u{1F389}' : 'of $10 earned'}</text>
+    </g>
+  </svg>`;
+}
+function renderMap() {
+  const banked = bankedList(), cur = curLevel(), b = bankGet(), left = LAST - banked.length;
+  const done = bankedToday() && !prizeWon();
+  app.innerHTML = `
+    <div class="topbar"><a class="iconbtn" href="../" aria-label="Back to Jack's Games">\u2190</a>
+      <h1>Money Wiz</h1>
+      <button class="avbtn" id="avB" aria-label="Choose your avatar">${avWorn()}</button></div>
+    <p class="goal">${prizeWon() ? '\u{1F389} <b>You are a Money Wiz \u2014 the $10 is yours!</b>' : '\u{1F4B0} Bank all 20 levels to win <b>$10</b>'}<span class="pill">${banked.length} of ${LAST}</span></p>
+    ${done ? `<p class="say" style="text-align:center">\u{1F319} You banked a level today! The next one opens <b>tomorrow</b>. You can still practice the ones you finished.</p>` : ''}
+    ${mapSVG()}
+    <div class="card prize">${store.get('photo', '') ? `<img src="${store.get('photo', '')}" alt="Jack's prize">` : '<div class="prizeart" aria-hidden="true">\u{1F4B5}</div>'}
+      <div style="flex:1"><div class="lbl">My $10 prize</div><div class="bar"><i style="width:${Math.round(prizeEarned() / 10 * 100)}%"></i></div>
+      <div class="muted small">${prizeWon() ? 'All five stages done \u2014 earned! \u{1F389}' : `<b>$${prizeEarned()}</b> earned \u00B7 $2 more for each stage you finish${left ? ` \u00B7 ${left} ${left === 1 ? 'level' : 'levels'} to go` : ''}`}</div></div></div>
+    <div class="card"><h3>\u23F3 Screen time I earned</h3>
+      <div class="pill" style="font-size:30px;color:var(--ink)">${b.bal} min</div>
+      <ul class="steps small muted"><li><span class="amt">+2\u20136</span><span>bank a new level (one a day)</span></li>
+        <li><span class="amt">+${LV[LAST].reward}</span><span>pass the Money Wiz Test</span></li>
+        <li><span class="amt">+1</span><span>replay a banked level and get \u2605\u2605\u2605 (up to ${CAP()} a day)</span></li></ul>
+      <div class="actions"><button class="ghost" id="cashB"${b.bal <= 0 ? ' disabled' : ''}>Use my minutes</button></div></div>
+    <p class="say small" style="text-align:center;margin-top:16px">A grown-up pays out the $10 and the minutes.</p>`;
+  app.querySelectorAll('.lvbtn').forEach(g => {
+    const n = +g.dataset.lv;
+    const go = () => { if (lvStatus(n) === 'locked') { buzz(); toast('Finish level ' + (n - 1) + ' first!'); return; } openLevel(n); };
+    g.addEventListener('click', go);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  $('avB').onclick = avSheet;
+  $('cashB').onclick = cashSheet;
+}
+
+/* ---------- sheets ---------- */
+function sheet(html, onClose) {
+  const s = document.createElement('div'); s.className = 'scrim'; s.innerHTML = `<div class="lsheet" role="dialog" aria-modal="true">${html}</div>`;
+  s.addEventListener('click', e => { if (e.target === s) { s.remove(); if (onClose) onClose(); } });
+  document.body.appendChild(s); return s;
+}
+function openLevel(n) {
+  const L = LV[n], st = lvState(n), s = lvStatus(n), sg = STAGES[stageOf(n)];
+  const ok = `<div class="actions"><button class="ghost" data-x="1">Close</button></div>`;
+  let body;
+  if (s === 'tomorrow' && n === LAST) body = `<p>\u{1F319} One Money Wiz Test a day. Try again tomorrow!</p><p class="muted">Practice the levels you banked to get ready.</p>${ok}`;
+  else if (s === 'tomorrow') body = `<p>\u{1F319} You already banked a level today. Level ${n} opens <b>tomorrow</b>!</p><p class="muted">You can still practice the levels you banked.</p>${ok}`;
+  else if (s === 'locked') body = `<p>\u{1F512} Bank level ${n - 1} first.</p>${ok}`;
+  else {
+    const av = AV.find(v => v.lv === n);
+    const reward = st.banked ? 'Banked! Play again for practice minutes.' : `Prize: <b>+${L.reward} min</b> screen time${av ? ` and the ${av.e} <b>${esc(av.n)}</b> avatar` : ''}.`;
+    const goal = L.kind === 'boss' ? `Get <b>${L.target} right in ${L.secs} seconds</b>. A wrong answer costs ${BOSS_PENALTY} seconds.`
+      : L.kind === 'test' ? `<b>${TEST_N} questions</b>, no hints. Get <b>${TEST_PASS}</b> right to pass.`
+      : `<b>${ROUND} questions.</b> Get them <b>all right</b> to bank this level.`;
+    body = `<p>${goal}</p><p class="muted small">${reward}</p>
+      ${st.best != null ? `<p class="muted small">Your best: <b>${st.best}</b>${L.kind === 'boss' ? ' right' : ' of ' + (L.kind === 'test' ? TEST_N : ROUND)} \u00B7 ${'\u2605'.repeat(st.stars) || 'no stars yet'}</p>` : ''}
+      <div class="actions">${L.teach ? `<button class="ghost" data-teach="1">\u{1F4A1} Show me how</button>` : ''}<button class="btnbig" data-play="1">${st.banked ? 'Practice' : 'Play'} \u25B6</button></div>
+      <div class="actions"><button class="ghost" data-x="1">Close</button></div>`;
+  }
+  const el = sheet(`<div class="lshead"><span class="lsnum${st.banked ? ' banked' : ''}">${n}</span>
+    <div><h2>${esc(L.name)}</h2><div class="muted small">${sg ? sg.ico + ' ' + sg.n + ' \u00B7 ' : ''}${L.desc}</div></div></div>${body}`);
+  el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => el.remove());
+  const t = el.querySelector('[data-teach]'); if (t) t.onclick = () => { el.remove(); teach(n, 0); };
+  const p = el.querySelector('[data-play]'); if (p) p.onclick = () => { el.remove(); startRound(n); };
+}
+function avSheet() {
+  const S = avStats(), worn = avWorn();
+  const rows = AV.map(v => { const r = avReq(v, S);
+    return `<button class="ch" data-av="${r.ok ? v.e : ''}" style="display:flex;gap:12px;align-items:center;text-align:left;${r.ok ? '' : 'opacity:.5'}" ${r.ok ? '' : 'disabled'}>
+      <span style="font-size:30px">${r.ok ? v.e : '\u{1F512}'}</span><span style="flex:1"><b>${esc(v.n)}</b><br><span class="muted small">${r.ok ? (v.e === worn ? 'Wearing it now' : 'Unlocked') : esc(r.txt)}</span></span></button>`; }).join('');
+  const el = sheet(`<h2>My avatars <span class="pill">${AV.filter(v => avReq(v, S).ok).length} of ${AV.length}</span></h2>
+    <div class="choices" style="margin-top:10px">${rows}</div><div class="actions"><button class="ghost" data-x="1">Close</button></div>`);
+  el.querySelector('[data-x]').onclick = () => el.remove();
+  el.querySelectorAll('[data-av]').forEach(b => { if (b.dataset.av) b.onclick = () => { store.set('av', b.dataset.av); if (window.JackPoints) { try { JackPoints.wear(b.dataset.av); } catch (e) {} } ding(); el.remove(); renderMap(); }; });
+}
+function cashSheet() {
+  const b = bankGet();
+  const el = sheet(`<h2>\u23F3 Use my minutes</h2><p>You have <b>${b.bal} minutes</b> of screen time saved up.</p>
+    <p class="muted small">A grown-up taps how many you are using now.</p>
+    <div class="choices two" style="margin-top:10px">${[5, 10, 15, 30].map(m => `<button class="ch" data-m="${m}"${m > b.bal ? ' disabled' : ''}>${m} min</button>`).join('')}</div>
+    <div class="actions"><button class="ghost" data-all="1"${b.bal <= 0 ? ' disabled' : ''}>Use all ${b.bal}</button><button class="ghost" data-x="1">Close</button></div>`);
+  const use = m => { bankAdd(-m, 'screen time', 'cash'); sendLog(); el.remove(); renderMap(); toast(`Used ${m} minutes. ${bankGet().bal} left.`); };
+  el.querySelectorAll('[data-m]').forEach(x => x.onclick = () => use(+x.dataset.m));
+  el.querySelector('[data-all]').onclick = () => use(b.bal);
+  el.querySelector('[data-x]').onclick = () => el.remove();
+}
+
+/* ---------- "show me how" cards ---------- */
+function teach(n, i) {
+  const cards = LV[n].teach || [], c = cards[i];
+  if (!c) { openLevel(n); return; }
+  const art = c.show ? purseHTML(c.show, { scale: 1.1 }) : c.card != null ? `<div class="purse">${cardSVG({ credit: !!c.card })}</div>` : '';
+  app.innerHTML = `
+    <div class="topbar"><button class="iconbtn" id="bk" aria-label="Back">\u2190</button><h1>${esc(LV[n].name)}</h1><span class="pill">${i + 1}/${cards.length}</span></div>
+    <div class="card"><h3 style="margin-top:0">${c.h}</h3><p>${c.b}</p>${art}</div>
+    <div class="actions"><button class="btnbig" id="nx">${i + 1 < cards.length ? 'Next \u2192' : 'Got it \u2014 let\u2019s play!'}</button></div>`;
+  $('bk').onclick = () => { if (i) teach(n, i - 1); else { renderMap(); openLevel(n); } };
+  $('nx').onclick = () => { ding(); if (i + 1 < cards.length) teach(n, i + 1); else { store.set('taught' + n, 1); renderMap(); openLevel(n); } };
+}
+
+/* ---------- playing ---------- */
+let G = null;
+function startRound(n) {
+  const L = LV[n];
+  G = { n: n, L: L, mode: modeOf(n), specs: roundTypes(n), idx: 0, right: 0, wrong: 0, hints: 0, tray: [], typed: '', done: false,
+        total: L.kind === 'boss' ? L.target : L.kind === 'test' ? TEST_N : ROUND, left: (L.secs || 0) * 1000, t0: Date.now(), locked: false };
+  if (L.kind === 'test') store.set('testDay', today());
+  nextQ();
+}
+function nextQ() {
+  if (!G) return;
+  if (G.L.kind === 'boss') { if (G.right >= G.L.target || G.left <= 0) return finishRound(); G.q = makeQ(pickOne(G.L.types), G.L); }
+  else { if (G.idx >= G.specs.length) return finishRound(); G.q = qFor(G.specs[G.idx]); }
+  G.tray = []; G.typed = ''; G.locked = false;
+  drawQ();
+  if (G.L.kind === 'boss' && !G.tick) {
+    G.tick = setInterval(() => { G.left -= 200; const el = $('tm');
+      if (el) { const s = Math.max(0, Math.ceil(G.left / 1000)); el.textContent = s + 's'; el.classList.toggle('low', s <= 15); }
+      if (G.left <= 0) { clearInterval(G.tick); G.tick = null; finishRound(); } }, 200);
+  }
+}
+function keypadHTML(unit) {
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', unit === '$' ? '.' : '0', unit === '$' ? '0' : '\u232B', unit === '$' ? '\u232B' : 'go'];
+  return `<div class="readout" id="ro">${unit === '$' ? '$' : ''}<span id="rov"></span>${unit === 'c' ? '\u00A2' : ''}</div>
+    <div class="keys">${['1','2','3','4','5','6','7','8','9','.','0','\u232B'].filter(k => unit === '$' || k !== '.').map(k => `<button class="key" data-k="${k}">${k}</button>`).join('')}</div>
+    <div class="actions"><button class="btnbig" id="go">Check</button></div>`;
+}
+function drawQ() {
+  const q = G.q, L = G.L, isTest = L.kind === 'test';
+  const prog = L.kind === 'boss' ? `<span class="timer" id="tm">${Math.ceil(G.left / 1000)}s</span>` : `<div class="prog"><i style="width:${Math.round(G.idx / G.specs.length * 100)}%"></i></div>`;
+  let ansHTML = '';
+  if (q.mode === 'pick') ansHTML = `<div class="choices${q.choices.every(c => String(c).length < 14) ? ' two' : ''}">${q.choices.map((c, i) => `<button class="ch" data-i="${i}">${c}</button>`).join('')}</div>`;
+  else if (q.mode === 'build') ansHTML = `<div class="tray" id="tray"><span class="traynote">Tap coins below</span></div>
+      <div class="muted small" style="text-align:center;margin-top:6px" id="tsum">0\u00A2 so far</div>
+      <div class="picker">${(L.coins || C4).map(k => `<div class="pickwrap"><button class="tapcoin" data-c="${k}" aria-label="Add a ${COINS[k].nm}">${coinSVG(k, { scale: .95 })}</button><div class="cnt">${money(COINS[k].c)}</div></div>`).join('')}</div>
+      <div class="actions"><button class="ghost" id="undo">Take one back</button><button class="btnbig" id="go">Check</button></div>`;
+  else ansHTML = keypadHTML(q.unit);
+  app.innerHTML = `
+    <div class="hbar"><button class="iconbtn" id="quit" aria-label="Stop and go back">\u2190</button>
+      ${prog}
+      <span class="pill">${L.kind === 'boss' ? G.right + ' / ' + L.target : (G.idx + 1) + ' / ' + G.specs.length}</span></div>
+    <div class="playgrid${q.art ? ' split' : ''}">
+      <div class="qside"><p class="prompt">${q.prompt}</p>${q.art.startsWith('<svg') ? '<div class="purse">' + q.art + '</div>' : q.art}</div>
+      <div class="aside"><div id="fb" class="fb"></div><div id="ans">${ansHTML}</div>
+        ${isTest || L.kind === 'boss' ? '' : `<div class="actions"><button class="ghost" id="hintB">\u{1F4A1} Hint</button></div>`}
+        <div id="hint"></div></div></div>`;
+  $('quit').onclick = () => { if (G.tick) clearInterval(G.tick); G = null; renderMap(); };
+  const hb = $('hintB'); if (hb) hb.onclick = () => { if ($('hint').innerHTML) return; G.hints++; G.q.usedHint = true; $('hint').innerHTML = `<div class="hint">${q.why}</div>`; };
+  if (q.mode === 'pick') app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => answer(+b.dataset.i, b));
+  else if (q.mode === 'build') {
+    app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (G.locked) return; G.tray.push(b.dataset.c); clink(); drawTray(); });
+    $('undo').onclick = () => { if (G.locked) return; G.tray.pop(); drawTray(); };
+    $('go').onclick = () => answer(sumOf(G.tray));
+    drawTray();
+  } else {
+    app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      if (G.locked) return; const k = b.dataset.k;
+      if (k === '\u232B') G.typed = G.typed.slice(0, -1);
+      else if (k === '.') { if (!G.typed.includes('.')) G.typed += G.typed ? '.' : '0.'; }
+      else if (G.typed.replace(/[^0-9]/g, '').length < 7 && !/\.\d\d$/.test(G.typed)) G.typed += k;
+      $('rov').textContent = G.typed;
+    });
+    $('go').onclick = () => { if (!G.typed) { buzz(); return; } answer(parseTyped(G.typed, G.q.unit)); };
+  }
+}
+function drawTray() {
+  const tray = $('tray'), sum = sumOf(G.tray);
+  tray.innerHTML = G.tray.length ? G.tray.map(k => coinSVG(k, { scale: .8 })).join('') : '<span class="traynote">Tap coins below</span>';
+  tray.classList.toggle('full', sum === G.q.ans);
+  $('tsum').innerHTML = `<b>${money(sum)}</b> so far \u00B7 ${G.tray.length} ${G.tray.length === 1 ? 'coin' : 'coins'}${G.q.few ? '' : ''}`;
+}
+/* "3.45" \u2192 345 cents; "4" with unit $ \u2192 400; "47" with unit c \u2192 47 */
+function parseTyped(s, unit) {
+  const v = parseFloat(s); if (isNaN(v)) return NaN;
+  return unit === '$' ? Math.round(v * 100) : Math.round(v);
+}
+function answer(given, btn) {
+  if (G.locked) return;
+  const q = G.q, L = G.L;
+  let ok;
+  if (q.mode === 'pick') ok = given === q.ans;
+  else if (q.mode === 'build') ok = given === q.ans && (!q.few || G.tray.length === q.few);
+  else ok = given === q.ans;
+  G.locked = true;
+  if (ok) { G.right++; ding(); } else { G.wrong++; buzz(); if (L.kind === 'boss') G.left = Math.max(0, G.left - BOSS_PENALTY * 1000); }
+  logAnswer({ mode: G.mode, item: q.item, kind: q.t, ok: ok, typed: String(given), help: q.usedHint || undefined, lvl: G.n });
+  const fb = $('fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  let msg = ok ? pickOne(['Yes!', 'Nice!', 'Got it!', 'Exactly!', 'Sharp!']) : 'Not quite.';
+  if (!ok && q.mode !== 'pick') msg += ' The answer is <b>' + (q.unit === 'c' ? money(q.ans) : dollars(q.ans)) + '</b>' + (q.few && G.tray.length !== q.few ? ` in <b>${q.few} coins</b>` : '') + '.';
+  if (!ok && q.mode === 'pick') msg += ' The answer is <b>' + q.choices[q.ans] + '</b>.';
+  fb.innerHTML = msg;
+  if (q.mode === 'pick') app.querySelectorAll('[data-i]').forEach(b => { b.disabled = true; if (+b.dataset.i === q.ans) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); });
+  if (!ok && L.kind !== 'test') $('hint').innerHTML = `<div class="hint">${q.why}</div>`;
+  const go = $('go'); if (go) { go.textContent = 'Next \u2192'; go.onclick = step; }
+  if (!go || q.mode === 'pick') setTimeout(step, ok ? 850 : 2600);
+  else if (ok) setTimeout(() => { if (G && G.locked) step(); }, 900);
+  function step() { if (!G || !G.locked) return; G.locked = false; G.idx++; nextQ(); }
+}
+
+/* ---------- the end of a round ---------- */
+function finishRound() {
+  if (G.tick) { clearInterval(G.tick); G.tick = null; }
+  const n = G.n, L = G.L, st = lvState(n), was = st.banked;
+  const score = G.right, total = L.kind === 'boss' ? L.target : G.specs.length;
+  const win = L.kind === 'boss' ? G.right >= L.target : L.kind === 'test' ? G.right >= TEST_PASS : G.wrong === 0 && G.right === total;
+  const pct = score / total;
+  const stars = win ? 3 : pct >= .8 ? 2 : pct >= .6 ? 1 : 0;
+  const stageWas = stagesDone();
+  let mins = 0, newAv = [], banked = false;
+
+  if (win && !was && lvStatus(n) !== 'tomorrow') {
+    banked = true;
+    lvSet(n, { banked: true, bankT: Date.now(), noHint: G.hints === 0 });
+    mins = bankAdd(L.reward, 'level ' + n + ' banked', 'level');
+    const s = store.get('streak', 0) + (G.hints === 0 ? 1 : 0);
+    store.set('streak', G.hints === 0 ? s : 0);
+    store.set('bestStreak', Math.max(store.get('bestStreak', 0), G.hints === 0 ? s : 0));
+  } else if (was && stars === 3) {
+    mins = bankAdd(1, 'practice: level ' + n, 'practice');
+  }
+  lvSet(n, { stars: Math.max(st.stars, stars), best: st.best == null ? score : Math.max(st.best, score), plays: st.plays + 1 });
+  newAv = avSync();
+  const stageNow = stagesDone(), stageUp = stageNow > stageWas;
+  const t = logRound({ mode: G.mode, score: score, total: total, stars: stars, lvl: n, banked: banked || undefined,
+                       label: `${LV[n].name}: ${score}/${total}`, secs: Math.round((Date.now() - G.t0) / 1000), hints: G.hints, snap: snap() });
+  sendLog();
+  if (win) { fanfare(); confetti(); } else if (stars) ding();
+
+  const sg = STAGES[stageOf(n)];
+  let head;
+  if (banked && n === LAST) head = `<div class="wonart" aria-hidden="true">\u{1F9D9}</div><h2 style="text-align:center">MONEY WIZ!</h2><p style="text-align:center"><b>You passed the Money Wiz Test and earned the whole $10.</b> Coins, dollars, change, checking, savings, interest, credit cards and stocks \u2014 you know all of it.</p>`;
+  else if (banked) head = `<h2 style="text-align:center">\u{1F4B0} Level ${n} banked!</h2><p style="text-align:center" class="muted">${esc(LV[n].name)} \u2014 ${score} out of ${total}.</p>`;
+  else if (L.kind === 'boss') head = `<h2 style="text-align:center">${win ? '\u26A1 Boss beaten!' : 'Time\u2019s up!'}</h2><p style="text-align:center" class="muted">${score} right${win ? '' : ` \u2014 you needed ${L.target}`}.</p>`;
+  else if (L.kind === 'test') head = `<h2 style="text-align:center">${win ? '\u{1F389} You passed!' : 'So close!'}</h2><p style="text-align:center" class="muted">${score} of ${total}${win ? '' : ` \u2014 you need ${TEST_PASS}. One try a day; come back tomorrow.`}</p>`;
+  else head = `<h2 style="text-align:center">${was ? 'Practice done' : 'Nearly!'}</h2><p style="text-align:center" class="muted">${score} of ${total}${was ? '' : ' \u2014 all ' + total + ' right banks the level. Try again!'}</p>`;
+
+  app.innerHTML = `
+    <div class="topbar"><button class="iconbtn" id="bk" aria-label="Back to the map">\u2190</button><h1>${esc(LV[n].name)}</h1></div>
+    ${head}
+    <div class="stars">${'\u2605'.repeat(stars)}${'\u2606'.repeat(3 - stars)}</div>
+    ${mins ? `<p style="text-align:center"><span class="tag">+${mins} min screen time</span> \u00B7 ${bankGet().bal} min saved up</p>` : ''}
+    ${stageUp ? `<div class="card" style="text-align:center"><h3 style="margin-top:0">${sg.ico} Stage finished: ${esc(sg.n)}!</h3><p><b>+$2</b> \u2014 you have earned <b>$${prizeEarned()}</b> of your $10.</p></div>` : ''}
+    ${newAv.length ? `<div class="card"><h3 style="margin-top:0">\u{1F513} New avatar${newAv.length > 1 ? 's' : ''}!</h3>${newAv.map(v => `<p style="margin:4px 0"><span style="font-size:28px">${v.e}</span> <b>${esc(v.n)}</b></p>`).join('')}<div class="actions"><button class="ghost" id="avB2">Wear one</button></div></div>` : ''}
+    ${G.hints ? `<p class="say small" style="text-align:center">You used ${G.hints} hint${G.hints > 1 ? 's' : ''}. Bank a level with no hints for the \u{1F48E} No Hints avatar.</p>` : ''}
+    <div class="actions">${lvStatus(n) === 'tomorrow' && !was ? '' : `<button class="btnbig" id="again">Play again</button>`}<button class="ghost" id="map">The map</button></div>
+    ${rankHTML(G.mode, t)}`;
+  const nn = n;
+  $('bk').onclick = $('map').onclick = () => { G = null; renderMap(); };
+  const ag = $('again'); if (ag) ag.onclick = () => startRound(nn);
+  const a2 = $('avB2'); if (a2) a2.onclick = () => { G = null; renderMap(); avSheet(); };
+  G = null;
+}
+
+/* ---------- go ---------- */
+renderMap();
+/* jack-points.js loads after this script, so draw the map again once the shared avatar is known */
+window.addEventListener('load', () => { if (!G) renderMap(); });
+</script>
+<script src="../results-sync.js?v=1" charset="utf-8"></script>
+<script src="../jack-points.js?v=1" charset="utf-8"></script>
+</body>
+</html>

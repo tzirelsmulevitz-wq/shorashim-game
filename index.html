@@ -66,6 +66,7 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
 .write .stripe { background: repeating-linear-gradient(90deg, #d0478a 0 28px, #f8dcea 28px 56px); }
 .pasuk .stripe { background: repeating-linear-gradient(90deg, #b8860b 0 28px, #f6e7bf 28px 56px); }
 .shoes .stripe { background: repeating-linear-gradient(90deg, #e07a2e 0 28px, #fde3c8 28px 56px); }
+.money .stripe { background: repeating-linear-gradient(90deg, #2b7a4b 0 28px, #d8eee1 28px 56px); }
 
 /* player card and daily mission */
 .player { display: flex; align-items: center; gap: 16px; background: var(--sand); border: 2px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); padding: 14px 18px; margin: 18px 0 14px; }
@@ -159,6 +160,18 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
         <circle cx="60" cy="60" r="5" fill="#1d2b45"/></svg></div>
       <div class="text"><span class="testbadge" id="clockBadge" hidden></span><b>Telling Time</b><span>Light up 12 numbers to win a watch</span></div>
     </a>
+    <a class="game money" href="money/">
+      <div class="stripe"></div>
+      <div class="art"><svg width="118" height="118" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="42" cy="72" r="32" fill="#c9ccd2" stroke="#8e9299" stroke-width="3"/>
+        <text x="42" y="78" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#3f4248">QUARTER</text>
+        <rect x="52" y="22" width="60" height="30" rx="4" fill="#d8e8d5" stroke="#4a7a52" stroke-width="2.5"/>
+        <circle cx="82" cy="37" r="9" fill="#c3d9c0" stroke="#4a7a52" stroke-width="1"/>
+        <text x="61" y="33" text-anchor="middle" font-family="Georgia, serif" font-size="10" font-weight="800" fill="#2f5c38">5</text>
+        <circle cx="86" cy="84" r="24" fill="#d6b25f" stroke="#a3822f" stroke-width="3"/>
+        <text x="86" y="92" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="800" fill="#5a4312">$</text></svg></div>
+      <div class="text"><span class="testbadge" id="moneyBadge" hidden></span><b>Money Wiz</b><span>Coins to credit cards and stocks — win $10</span></div>
+    </a>
     <a class="game shoes" href="shoes/">
       <div class="stripe"></div>
       <div class="art"><div class="book">👟</div></div>
@@ -187,6 +200,20 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
     var lit = Object.keys(lv).filter(function (k) { return lv[k] && lv[k].lit; }).length, bal = bank.bal || 0;
     if (!lit && !bal) return;
     el.textContent = '⌚ ' + lit + '/12 · ' + bal + ' min'; el.hidden = false;
+  } catch (e) {}
+})();
+</script>
+<script>
+/* Money Wiz: levels banked, dollars earned and screen-time minutes (saved on this iPad) */
+(function () {
+  var el = document.getElementById('moneyBadge'); if (!el) return;
+  try {
+    var lv = JSON.parse(localStorage.getItem('jackmoney:lv') || '{}'), bank = JSON.parse(localStorage.getItem('jackmoney:bank') || '{}');
+    var done = Object.keys(lv).filter(function (k) { return lv[k] && lv[k].banked; }).map(Number);
+    var stages = [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]].filter(function (g) {
+      return g.every(function (n) { return done.indexOf(n) >= 0; }); }).length;
+    if (!done.length && !(bank.bal || 0)) return;
+    el.textContent = '\u{1F4B0} ' + done.length + '/20 \u00B7 $' + (stages * 2) + ' \u00B7 ' + (bank.bal || 0) + ' min'; el.hidden = false;
   } catch (e) {}
 })();
 </script>

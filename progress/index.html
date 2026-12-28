@@ -141,6 +141,11 @@ h2 .seg { font-size: 15px; }
     <div class="card" id="ready"></div>
   </section>
 
+  <section id="moneyWrap" hidden>
+    <h2>Money Wiz: levels, the $10 and screen time</h2>
+    <div class="card" id="moneyCard"></div>
+  </section>
+
   <section id="clockWrap" hidden>
     <h2>Telling Time: watch and screen time</h2>
     <div class="card" id="clockCard"></div>
@@ -180,8 +185,8 @@ h2 .seg { font-size: 15px; }
 <script src="../chumash/ready.js?v=2" charset="utf-8"></script>
 <script>
 const NAMES = { reading: 'Reading', shorashim: 'Shorashim', vocab: 'Vocabulary', times: 'Times Tables', chumash: 'Chumash', clock: 'Telling Time',
-  pasuk: 'Build the Pasuk', writing: 'Writing', math: 'Math: next units', mission: 'Daily mission' };
-const GAME_ORDER = ['mission', 'reading', 'pasuk', 'writing', 'math', 'clock', 'shorashim', 'vocab', 'times', 'chumash'];
+  pasuk: 'Build the Pasuk', writing: 'Writing', math: 'Math: next units', mission: 'Daily mission', money: 'Money Wiz' };
+const GAME_ORDER = ['mission', 'reading', 'pasuk', 'writing', 'math', 'money', 'clock', 'shorashim', 'vocab', 'times', 'chumash'];
 const MODES = {
   reading: { story: 'Story', adventure: 'Choose your path' },
   times: { clock: 'Beat the Clock', quiz: 'Star Quiz' },
@@ -190,6 +195,11 @@ const MODES = {
     /* the harder watch (from Dec 7) */
     x1: '1. Quarters', x2: '2. Count by 5s', xboss3: '3. Boss: 5-minute times', x4: '4. To the minute', x5: '5. Time words', xboss6: '6. Boss: any time',
     x7: '7. Real watch (lines)', x8: '8. Roman numerals', xboss9: '9. Boss: all the faces', x10: '10. AM, PM and noon', x11: '11. How long?', xtest: '12. The Watch Test (harder)' },
+  money: { lv1: '1. Meet the coins', lv2: '2. Count one kind', boss3: '3. Boss: coin values', lv4: '4. Mixed coins',
+    lv5: '5. Dollars and cents', boss6: '6. Boss: count the money', lv7: '7. Make the amount', lv8: '8. Fewest coins',
+    boss9: '9. Boss: make it fast', lv10: '10. Adding money', lv11: '11. Change, please', boss12: '12. Boss: at the store',
+    lv13: '13. Checking account', lv14: '14. Savings and interest', lv15: '15. Credit cards', boss16: '16. Boss: at the bank',
+    lv17: '17. What is a stock?', lv18: '18. Up and down', lv19: '19. Save, spend, invest', test: '20. The Money Wiz Test' },
   shorashim: { quiz: 'Quiz', match: 'Match' },
   pasuk: { level: 'Levels', blitz: 'Word Blitz (boss)' },
   writing: { w1: 'Capitals and End Marks', w2: 'Odd One Out', w3: 'Verbs That Match', w4: 'Best Opening Sentence', wb1: 'Boss: Editor’s Desk',
@@ -464,6 +474,38 @@ function renderReady(entries) {
     ${tests.length ? tests.map(t => `<div class="gm">${whenStr(t.t)} · <b>${esc(t.label)}</b>${ptestMiss(t)}</div>`).join('') : '<div class="empty">No practice test yet. It’s on the Chumash page, under “Ready for the test?”.</div>'}`;
 }
 
+/* ---------- Money Wiz: 20 levels, the $10 (earned $2 a stage) and the screen time bank ----------
+   Every money round and bank entry carries a snapshot (snap), so the newest one is the current state. */
+const MSTAGES = [{ n: 'Coins', lv: [1, 2, 3, 4] }, { n: 'Dollars', lv: [5, 6, 7, 8] }, { n: 'Spending', lv: [9, 10, 11, 12] },
+                 { n: 'Banking', lv: [13, 14, 15, 16] }, { n: 'Investing', lv: [17, 18, 19, 20] }];
+function renderMoney(entries) {
+  const wrap = $('moneyWrap'), el = $('moneyCard');
+  const me = entries.filter(e => e.game === 'money'), last = me.filter(e => e.snap).slice(-1)[0];
+  if (!last) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  const S = last.snap, done = new Set(S.banked || []), names = MODES.money;
+  const all = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+  const nextN = all.find(n => !done.has(n));
+  const modeKey = n => n === 20 ? 'test' : ([3,6,9,12,16].includes(n) ? 'boss' : 'lv') + n;
+  const bank = [];
+  me.filter(e => e.bank != null).forEach(e => {
+    const k = String(e.why || ''), l = bank[bank.length - 1];
+    if (l && l.k === k && e.t - l.t < 120000 && Math.sign(e.bank) === Math.sign(l.bank)) { l.bank += e.bank; l.n++; l.t = e.t; }
+    else bank.push({ k, why: k, bank: e.bank, n: 1, t: e.t, t0: e.t, kind: e.kind });
+  });
+  bank.reverse(); bank.length = Math.min(bank.length, 10);
+  const weekAgo = Date.now() - 7 * 86400000, earnedWeek = me.filter(e => e.bank != null && e.kind !== 'cash' && e.t >= weekAgo).reduce((n, e) => n + e.bank, 0);
+  const lastBank = me.filter(e => e.round && e.banked).slice(-1)[0];
+  el.innerHTML = `<div class="rtop"><div><b>${done.size} of 20</b> levels banked \u00B7 <b>$${S.cash != null ? S.cash : 0}</b> of $10</div>
+      <div class="gm">${S.prize ? 'Money Wiz \u2014 the $10 is won \u{1F389}' : nextN ? 'Working on ' + esc(names[modeKey(nextN)]) : ''}</div></div>
+    <div class="bar"><i style="width:${Math.round(done.size / 20 * 100)}%"></i></div>
+    ${MSTAGES.map(g => `<div class="gm" style="margin-top:6px"><b>${esc(g.n)}</b> <span class="todo" style="display:inline">${g.lv.map(n => `<span class="chip ui${done.has(n) ? '' : ' new'}" title="${esc(names[modeKey(n)])}">${done.has(n) ? '\u2B50' : ''}${n}</span>`).join('')}</span></div>`).join('')}
+    <div class="gm" style="margin-top:8px">One new level a day, and only on a perfect round, so the $10 takes weeks. ${lastBank ? 'Last level banked ' + whenStr(lastBank.t) + '.' : ''}</div>
+    <h3>Screen time bank: ${S.bal} min</h3>
+    <div class="gm">Earned ${S.earned} min so far (${earnedWeek} in the last 7 days) \u00B7 used ${S.cashed} min.</div>
+    ${bank.length ? bank.map(e => `<div class="row"><div><div class="name" style="font-weight:600">${esc(e.why)}${e.n > 1 ? ` <span class="gm">\u00D7${e.n}</span>` : ''}</div><div class="gm">${whenStr(e.t0)}</div></div><div class="pct ${e.bank > 0 ? 'good' : ''}">${e.bank > 0 ? '+' : '\u2212'}${Math.abs(e.bank)}</div></div>`).join('') : ''}`;
+}
+
 /* ---------- Telling Time: the watch (12 numbers to light up) and the screen time bank ----------
    Every clock round and bank entry carries a snapshot (snap) of the numbers lit up and the bank, so the
    newest one is the current state even after old entries roll off the log. */
@@ -560,7 +602,7 @@ function renderGoals(entries) {
 }
 function renderAll() {
   const entries = jackOnly(current()), ix = buildIndex(entries);
-  renderGoals(entries); renderDay(ix); renderReady(entries); renderClock(entries); renderHistory(ix); renderTrends(ix); renderLists(entries); renderTotals(entries);
+  renderGoals(entries); renderDay(ix); renderReady(entries); renderMoney(entries); renderClock(entries); renderHistory(ix); renderTrends(ix); renderLists(entries); renderTotals(entries);
   window.__IX = ix;
 }
 let rsz = null;

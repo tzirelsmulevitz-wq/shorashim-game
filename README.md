@@ -145,6 +145,34 @@ Learning to read a clock, with a real watch as the prize. Play it at https://tzi
 
 **Saved on the iPad** under `jackclock:` (levels `lv`, `bank`, `days`, `seen`, `testDay`, avatars `av`/`avGot`/`avKeep`, `pin`/`pinv`, `cap`, `photo`, `wname`, `openAll`, `watch`, `season`, `s2intro`). **Logged** in `jacklog` with `game: 'clock'`: answers (`mode` x1…x11, xboss3/6/9 or xtest for the harder watch; lv1…, boss…, test for the first one; `item`, `ok`, `typed`, `help`), rounds (`round: true`, `score`, `total`, `label`, `stars`), bank entries (`bank`: + or − minutes, `why`, `kind`: level, practice, streak, cash, adjust or fix), the watch (`watch: true`), the harder watch starting (`season: 2`) and PIN events (`pin`: set, reset or changed). Rounds and bank entries carry `snap` (numbers lit, bank balance, earned, cashed, watch won), so the Progress page shows the watch and the bank from the newest entry. The boss levels and the Watch Test have high-score lists.
 
+## Money Wiz
+`money/index.html` — Jack's money game: coins and bills through to banking and stocks, with **$10** as the prize.
+
+- **20 levels in five stages**: Coins (1-4), Dollars (5-8), Spending (9-12), Banking (13-16), Investing (17-20).
+  Each stage ends with a timed boss; level 20 is the Money Wiz Test (25 questions, pass 23).
+- **How it is paced.** A level is "banked" only on a **perfect round** (10 out of 10; bosses need the target
+  before the clock runs out), and **at most one new level a day**. Replaying a banked level is practice.
+  So the $10 takes weeks, not an afternoon — the lesson from the first telling-time game.
+- **The $10**: $2 for each stage finished, shown filling the piggy bank on the map. A grown-up pays it out.
+- **Screen time** on top: +2 to +6 minutes for banking a level, +10 for the Money Wiz Test, +1 for replaying a
+  banked level with three stars (up to 3 a day). Cashed in on the "Use my minutes" button.
+- **24 avatars**: one for each of the 20 levels, plus On Fire (3 levels in a row with no hints), No Hints,
+  Stage Master and Ten Dollars. Earned avatars are kept in `jackmoney:avKeep` and never taken away.
+- **What it teaches.** Coins have no numerals on them, so level 1 is reading `ONE CENT`, `QUARTER DOLLAR` and so
+  on from the coin itself. Then skip-counting, mixed handfuls, dollars-and-cents notation, building an amount,
+  fewest coins, adding, change, and store word problems. The banking stage covers a checking account and what a
+  debit card really spends, savings interest and compounding, and a credit card as a loan whose interest works
+  against you. The investing stage covers what a share is, gain and loss when the price moves, risk versus a
+  savings account, and save/spend/invest choices. Each of those levels opens with "Show me how" cards.
+- **Question types** are generated, never a fixed list: `name value same mix bills write say make few add addc
+  sub enough store concept13 bal debit concept14 interest grow concept15 credit mincard concept17 shares
+  concept18 stockmove risk concept19 budget choose`.
+- **Saved on the iPad** under `jackmoney:` — `lv` (levels, stars, when each was banked), `bank` (screen-time
+  minutes), `av`/`avKeep` (avatars), `testDay`, `streak`/`bestStreak`.
+- **Logged** to `jacklog` like the other games: answers, rounds (with `banked`), and bank entries, each round
+  and bank entry carrying a `snap` of the levels banked, the dollars earned and the minutes, which is what the
+  Progress page and the menu badge read.
+
 ## Math
 
 The menu tile says Math; the page is still `math/`.
