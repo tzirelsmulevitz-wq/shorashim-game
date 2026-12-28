@@ -231,6 +231,67 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'scooter-cup-squeak', title: 'The Squeaky Scooter Cup', topic: 'Scooter race', emoji: '🛴',
+    paras: [
+      'BEEEEEP! Jack’s scooter horn blasted as loud as a fire truck, and a squirrel tumbled off the fence.',
+      'It was Sunday afternoon, and the first-ever Cedar Lane Scooter Cup was about to begin. Four racers lined up: Jack, Ezra, Eitan, and Ben. Race around the block. Touch the mailbox at every corner. The first one across the finish line wins the prize, a soup can that Eitan’s mom had painted gold.',
+      '“Nobody beats my Comet,” said Ezra, patting his glowing scooter. Ben’s scooter was old and rusty, and it squeaked like a mouse. “Slow and steady,” Ben said with a grin.',
+      'TWEEEEET! They were off! Ezra zoomed ahead like a rocket. Jack stayed right behind him, and Eitan huffed and puffed in third. Ben squeaked along at the back. Jack slapped the first mailbox. *Slap!* Then the second. *Slap!*',
+      'Ezra whooshed around the third corner at top speed. Jack frowned. Ezra’s hands never left his handlebars. He had skipped the mailbox!',
+      'Jack’s heart pounded. If he stayed quiet, he could win. But that wouldn’t be fair. “EZRA!” he shouted. “You missed the third mailbox!”',
+      'Ezra skidded to a stop and spun around twice like a top. “Oh no!” he groaned. He raced back and slapped the mailbox. By then, Jack, Eitan, and Ben had all zipped past him.',
+      'Now Ezra was *determined*. That means he refused to give up. His wheels glowed brighter and brighter as he flew down the last block. Ben’s scooter squeaked and squeaked, right beside them.',
+      'Three scooters crossed the finish line in one big blur. “PHOTO FINISH!” cried Eitan’s mom. That means it was too close to call. She studied the picture on her phone. “The winner, by one squeaky wheel, is… BEN!”',
+      'Ben lifted the golden can high. *Sloosh!* He peeled off the lid. It was full of chicken soup! “I ran out of trophies,” said Eitan’s mom. “Who wants lunch?” Jack laughed so hard that he leaned on his horn. BEEEEEP! And the squirrel fell off the fence again.'
+    ],
+    predict: { after: 3, q: 'What do you think will go wrong for Ezra?',
+      a: ['He will forget to touch a mailbox', 'His scooter will fly away', 'A squirrel will steal his scooter'],
+      clue: 'Touch the mailbox at every corner.', reveal: 4 },
+    clues: [
+      { q: 'How do you know Jack cared about playing fair?',
+        a: ['He warned Ezra even though staying quiet could help him win', 'He painted the can gold', 'He had the loudest horn', 'He raced at the back'],
+        look: ['If he stayed quiet, he could win. But that wouldn’t be fair.'] },
+      { q: 'Why did the squirrel fall off the fence at the start?',
+        a: ['Jack’s horn was super loud', 'The fence was wet', 'Ben’s scooter squeaked', 'It wanted soup'],
+        look: ['Jack’s scooter horn blasted as loud as a fire truck, and a squirrel tumbled off the fence.'] }
+    ],
+    retell: ['The racers lined up for the Scooter Cup', 'Ezra zoomed ahead and skipped a mailbox', 'Jack shouted to warn Ezra', 'A photo showed that Ben won', 'The golden can was full of soup'],
+    details: [
+      { i: 1, a: ['His hands never left his handlebars', 'He fell off his scooter', 'His wheel came off'] },
+      { i: 3, a: ['Eitan’s mom studied a picture on her phone', 'The racers voted', 'Jack counted the wheels'] }
+    ],
+    qs: [
+      { q: 'What did the racers have to touch at every corner?',
+        a: ['A mailbox', 'A tree', 'A fence', 'A squirrel'],
+        why: 'The rules said to touch the mailbox at every corner.',
+        look: ['Touch the mailbox at every corner.'] },
+      { q: 'What was inside the golden can?',
+        a: ['Chicken soup', 'Chocolate coins', 'Nothing', 'A small trophy'],
+        why: 'Ben peeled off the lid and found that the can was full of chicken soup.',
+        look: ['It was full of chicken soup!'] },
+      { q: 'Why did Jack frown at the third corner?',
+        a: ['Ezra skipped the mailbox', 'His horn broke', 'He was tired', 'Ben passed him'],
+        why: 'Ezra’s hands never left his handlebars, so he never touched the mailbox.',
+        look: ['Ezra’s hands never left his handlebars. He had skipped the mailbox!'] },
+      { q: 'Why did Ezra race back to the third mailbox?',
+        a: ['The rules said to touch every mailbox', 'He dropped his hat', 'He wanted to see the squirrel', 'His mom called him'],
+        why: 'Jack told him he missed a mailbox, and the rules said to touch every one.',
+        look: ['“You missed the third mailbox!”'] },
+      { q: 'What does “determined” mean?',
+        a: ['Refusing to give up', 'Very sleepy', 'Super loud', 'Painted gold'],
+        why: 'The story tells you: determined means he refused to give up.',
+        look: ['That means he refused to give up.'] },
+      { q: 'What does “squeaked like a mouse” tell you about Ben’s scooter?',
+        a: ['It made a small, high noise', 'It was very fast', 'It was covered in cheese', 'It was brand new'],
+        why: 'A mouse makes a tiny, high squeak, so the scooter did too.',
+        look: ['it squeaked like a mouse'] },
+      { q: 'What is the big lesson of this story?',
+        a: ['Playing fair matters more than winning', 'Always go the fastest', 'Never race a friend', 'Soup is the best prize'],
+        why: 'Jack spoke up to keep the race fair, and it ended happily for everyone.',
+        look: ['But that wouldn’t be fair.'] }
+    ]
+  },
+  {
     id: 'vanishing-gold-card', title: 'The Case of the Vanishing Gold Card', topic: 'Card mystery', emoji: '🃏',
     paras: [
       'GASP! The Golden Comet card was gone.',
