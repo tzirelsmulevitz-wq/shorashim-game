@@ -231,6 +231,67 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'mount-fizzy-eruption', title: 'The Mount Fizzy Meltdown', topic: 'Science fair', emoji: '🌋',
+    paras: [
+      'KA-SPLORT! A fountain of pink foam burst out of the volcano, and it was not supposed to happen yet.',
+      'It was Science Fair morning in the school gym. Jack, Sammy, Barry, and Elan had built Mount Fizzy, a cardboard volcano. The judge, Mrs. Perlman, was ten minutes away. A big blue bucket sat under the table for cleanup.',
+      '“Barry!” Sammy yelped. “What did you do?” Barry held up an empty jug of vinegar. “I wanted it extra bubbly,” he gulped. “So I poured in the whole jug.” “That is *way* too much!” said Elan.',
+      'The foam kept growing like a mountain of whipped cream. It oozed across the table, creeping toward a wobbly paper model of Saturn. If the foam touched it, SQUISH!',
+      'Sammy grabbed napkins. Barry flapped his hat. Nothing worked. “We need a plan!” Elan cried in a *frantic* voice. That means wild and panicked.',
+      'Jack looked at the foam. Then he spotted the big flat piece of cardboard from the volcano’s box. “Foam flows downhill,” he said. “So let’s give it a hill!”',
+      'Jack folded the cardboard into a long, curved slide. He leaned one end on the volcano and pointed the other at the blue bucket. Sammy and Barry scooped foam onto it with paper plates. Elan held it steady. *Whoosh!* The foam zoomed down the slide. *Plop!* *Plop!* *PLOP!*',
+      'The bucket got fuller and fuller. The last wobbly bubble stopped one inch from the paper Saturn. “Whew!” the friends sighed. Then they heard clicking shoes. Mrs. Perlman had arrived.',
+      'Mrs. Perlman looked at the bucket piled high with foam. She looked at the foam on Barry’s nose. “Every year, the volcanoes are neat and boring,” she said. “This is the first one where the whole gym stopped to watch. First prize goes to Mount Fizzy!”',
+      'Everybody cheered! Then Mrs. Perlman handed Jack his prize. It was a mop. “Winners clean up,” she said with a wink. Jack laughed so hard that he got foam in his hair. The gym smelled like pickles for a week.'
+    ],
+    predict: { after: 4, q: 'What do you think Jack will do with the foam?',
+      a: ['Send it into the bucket', 'Hide it under a tablecloth', 'Run to get the principal'],
+      clue: 'A big blue bucket sat under the table for cleanup.', reveal: 6 },
+    clues: [
+      { q: 'How can you tell Barry meant well, even though he made a mess?',
+        a: ['He only wanted the volcano to be extra bubbly', 'He poured the vinegar on Saturn', 'He ran away from the table', 'He took the mop for himself'],
+        look: ['“I wanted it extra bubbly,” he gulped.'] },
+      { q: 'Why do you think the gym smelled like pickles?',
+        a: ['Vinegar from the volcano soaked everything', 'Someone was selling pickles', 'The mop was old', 'Saturn was made of pickles'],
+        look: ['Barry held up an empty jug of vinegar.', 'The gym smelled like pickles for a week.'] }
+    ],
+    retell: ['Mount Fizzy erupted ten minutes early', 'Barry said he poured in the whole jug', 'Jack built a slide to the bucket', 'The foam stopped before it hit Saturn', 'Mrs. Perlman gave first prize and a mop'],
+    details: [
+      { i: 2, a: ['Jack folded cardboard into a curved slide', 'Jack made a tent from napkins', 'Jack built a wall of paper plates'] },
+      { i: 3, a: ['The last bubble stopped one inch away', 'The foam smashed the model', 'The foam turned blue'] }
+    ],
+    qs: [
+      { q: 'What did Barry pour into the volcano?',
+        a: ['A whole jug of vinegar', 'A bucket of paint', 'A cup of juice', 'A bag of ice'],
+        why: 'Barry said he poured in the whole jug of vinegar.',
+        look: ['So I poured in the whole jug.'] },
+      { q: 'What did Jack make to move the foam to the bucket?',
+        a: ['A cardboard slide', 'A paper-towel wall', 'A net', 'A tunnel of napkins'],
+        why: 'Jack folded the big piece of cardboard into a long, curved slide.',
+        look: ['Jack folded the cardboard into a long, curved slide.'] },
+      { q: 'Why did Jack say, “Let’s give it a hill”?',
+        a: ['Foam flows downhill into the bucket', 'He wanted to climb it', 'He liked slides', 'The volcano was too short'],
+        why: 'Jack knew foam flows downhill, so a slope would carry it to the bucket.',
+        look: ['“Foam flows downhill,” he said.'] },
+      { q: 'What does “frantic” mean?',
+        a: ['Wild and panicked', 'Calm and quiet', 'Hungry', 'Very proud'],
+        why: 'The story tells you: frantic means wild and panicked.',
+        look: ['That means wild and panicked.'] },
+      { q: 'What does “like a mountain of whipped cream” tell you about the foam?',
+        a: ['It was big, thick, and fluffy', 'It was cold and sweet', 'It was very tiny', 'It was hard as rock'],
+        why: 'A mountain of whipped cream is tall, thick, and fluffy, just like the foam.',
+        look: ['The foam kept growing like a mountain of whipped cream.'] },
+      { q: 'Why did Mrs. Perlman pick Mount Fizzy for first prize?',
+        a: ['It was exciting and the friends thought fast', 'It was neat and boring', 'It was the tallest', 'It never erupted'],
+        why: 'She said the whole gym stopped to watch, and she loved the quick thinking.',
+        look: ['This is the first one where the whole gym stopped to watch.'] },
+      { q: 'What is the big lesson of this story?',
+        a: ['Stay calm and make a plan when things go wrong', 'Never use vinegar', 'Always hide your mistakes', 'Volcanoes are boring'],
+        why: 'Jack stayed calm, made a plan, and fixed the mess as a team.',
+        look: ['“Foam flows downhill,” he said. “So let’s give it a hill!”'] }
+    ]
+  },
+  {
     id: 'scooter-cup-squeak', title: 'The Squeaky Scooter Cup', topic: 'Scooter race', emoji: '🛴',
     paras: [
       'BEEEEEP! Jack’s scooter horn blasted as loud as a fire truck, and a squirrel tumbled off the fence.',
@@ -1121,7 +1182,7 @@ const STORIES = [
           'Barry sparkled like a disco ball. Sammy sneezed glitter. Eitan had glitter in his ears.',
           'And the door at the back of the art room? It only led to a closet full of paint.',
           'The lights flicked on. Mrs. Diaz, the art teacher, stared at them with her mouth wide open. “Boys! To the sink. NOW.”',
-          'By the time they scrubbed off, the assembly was over. But the hallway sparkled for a whole week.'
+          'By the time they scrubbed off, the assembly was over. But the hallway sparkled for a week.'
         ],
         ending: { kind: 'oops', title: 'The Sparkle Detectives', tip: 'A shortcut that is only “probably” a shortcut is risky. Stick to the plan!' }
       },
