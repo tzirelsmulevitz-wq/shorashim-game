@@ -345,6 +345,10 @@ button.qw:active { transform: translateY(2px); box-shadow: none; }
 .lvb:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--block-edge); }
 .lico { font-size: 36px; line-height: 1; }
 .lv.cleared .lvb { background: var(--good); border-color: #1e7a52; box-shadow: 0 5px 0 #1e7a52, 0 8px 18px rgba(29,43,69,.18); }
+.prizes { margin-top: 12px; }
+.prizes .ph { text-align: center; font-size: 19px; margin: 0 0 8px; }
+.prize.p1 { background: linear-gradient(135deg, #46178f 0%, #7b2ff7 60%, #e21b3c 100%); }
+.prize .pips i:empty { background: rgba(255,255,255,.28); }
 .prize { margin-top: 12px; padding: 14px 16px; border-radius: 18px; color: #fff; text-align: center;
   background: linear-gradient(135deg, #c8102e 0%, #e03a1b 55%, #f2a007 100%); box-shadow: 0 6px 0 rgba(29,43,69,.18); }
 .prize.won { background: linear-gradient(135deg, #1a8f5a 0%, #2fbf74 60%, #f2c438 100%); }
@@ -353,10 +357,12 @@ button.qw:active { transform: translateY(2px); box-shadow: none; }
 .prize .when { font-weight: 800; opacity: .95; }
 .prize .need { margin-top: 8px; font-size: 17px; font-weight: 700; }
 .prize .pips { display: flex; gap: 7px; justify-content: center; margin-top: 10px; }
-.prize .pips i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.28); font-style: normal;
-  font-size: 15px; font-weight: 900; line-height: 26px; }
+.prize .pips { flex-wrap: wrap; }
+.prize .pips i { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.28); font-style: normal;
+  font-size: 13px; font-weight: 900; line-height: 22px; }
 .prize .pips i.on { background: #fff; color: #c8102e; }
 .prize.won .pips i.on { color: #1a8f5a; }
+.prize.p1 .pips i.on { color: #46178f; }
 .pickany { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: var(--good-bg); color: var(--good); font-weight: 800; font-size: 17px; text-align: center; }
 .lv.locked .lvb { background: var(--line); border-color: var(--line); box-shadow: 0 5px 0 rgba(29,43,69,.15); }
 .lv.locked .lico { opacity: .35; filter: grayscale(1); }
@@ -601,22 +607,33 @@ function countdownHTML() {
   if (days === 0) return `<div class="countdown"><div class="cd-num">⭐</div><div><b>The Chumash test is today!</b><span>You’ve got this, Jack!</span></div></div>`;
   return `<div class="countdown"><div class="cd-num">${days}</div><div><b>${days === 1 ? 'day until the Chumash test' : 'days until the Chumash test'}</b><span>${days === 1 ? `It’s tomorrow, ${TEST.label}! A little review tonight.` : `${TEST.label} · a little review every day helps`}</span></div></div>`;
 }
-/* ---------- Jack's prize: the Hawks game with Leora, Friday at 12 ----------
-   Earned by clearing the six main levels (Story through Build the Answer). */
-const PRIZE = { goal: 6, what: 'the Hawks game with Leora', when: 'Friday at 12' };
+/* ---------- Jack's real-life prizes: a ladder of two ----------
+   1. The Hawks game with Leora, Friday at 12 — clear the six main levels (Story → Build the Answer).
+   2. Kahoot on the iPad — clear every level on the map. */
+const PRIZES = [
+  { e: '\u{1F3C0}', goal: 6, what: 'the Hawks game', sub: 'Leora takes you, Friday at 12',
+    won: 'Leora is taking you Friday at 12!', how: 'Clear the first 6 levels' },
+  { e: '\u{1F7E3}', goal: null, what: 'Kahoot on the iPad', sub: 'Your own Kahoot, on this iPad',
+    won: 'Kahoot is yours \u2014 ask Abba to put it on!', how: 'Clear every level on the map' }
+];
 function prizeHTML(st) {
-  const done = st.slice(0, PRIZE.goal).filter(s => s.passed).length, won = done >= PRIZE.goal;
-  if (won && !store.get('prizeWon', false)) { store.set('prizeWon', true); setTimeout(() => { confetti(); fanfare(); }, 400); }
-  const pips = `<div class="pips">${Array.from({ length: PRIZE.goal }, (_, i) =>
-    `<i class="${i < done ? 'on' : ''}">${i < done ? '\u2713' : i + 1}</i>`).join('')}</div>`;
-  const left = PRIZE.goal - done;
-  return `<div class="prize${won ? ' won' : ''}">
-    <div class="ball">\u{1F3C0}</div>
-    <b>${won ? 'You earned it!' : 'Play for the Hawks game'}</b>
-    <div class="when">${won ? `Leora is taking you \u2014 ${PRIZE.when}!` : `Leora takes you, ${PRIZE.when}`}</div>
-    <div class="need">${won ? 'All six levels cleared. Go for \u2b50\u2b50\u2b50 now!'
-      : `Clear the first ${PRIZE.goal} levels \u2014 <b style="display:inline">${left} to go</b>`}</div>
-    ${pips}</div>`;
+  PRIZES[1].goal = st.length;
+  const cards = PRIZES.map((P, k) => {
+    const done = st.slice(0, P.goal).filter(s => s.passed).length, won = done >= P.goal, left = P.goal - done;
+    const key = 'prizeWon' + k;
+    if (won && !store.get(key, false)) { store.set(key, true); setTimeout(() => { confetti(); fanfare(); }, 400 + k * 200); }
+    const show = Math.min(P.goal, 15);
+    const pips = `<div class="pips">${Array.from({ length: show }, (_, i) =>
+      `<i class="${i < done ? 'on' : ''}">${i < done ? '\u2713' : ''}</i>`).join('')}</div>`;
+    return `<div class="prize p${k}${won ? ' won' : ''}">
+      <div class="ball">${P.e}</div>
+      <b>${won ? 'You earned ' + P.what + '!' : P.what}</b>
+      <div class="when">${won ? P.won : P.sub}</div>
+      <div class="need">${won ? 'Done! \u2b50 Now go for three stars everywhere.'
+        : `${P.how} \u2014 <b style="display:inline">${left} to go</b>`}</div>
+      ${pips}</div>`;
+  });
+  return `<section class="prizes"><h2 class="ph">\u{1F3C6} Playing for</h2>${cards.join('')}</section>`;
 }
 const storyTotal = () => STORY.chapters.reduce((s, c) => s + c.qs.length, 0);
 
