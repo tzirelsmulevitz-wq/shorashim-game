@@ -345,6 +345,18 @@ button.qw:active { transform: translateY(2px); box-shadow: none; }
 .lvb:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--block-edge); }
 .lico { font-size: 36px; line-height: 1; }
 .lv.cleared .lvb { background: var(--good); border-color: #1e7a52; box-shadow: 0 5px 0 #1e7a52, 0 8px 18px rgba(29,43,69,.18); }
+.prize { margin-top: 12px; padding: 14px 16px; border-radius: 18px; color: #fff; text-align: center;
+  background: linear-gradient(135deg, #c8102e 0%, #e03a1b 55%, #f2a007 100%); box-shadow: 0 6px 0 rgba(29,43,69,.18); }
+.prize.won { background: linear-gradient(135deg, #1a8f5a 0%, #2fbf74 60%, #f2c438 100%); }
+.prize .ball { font-size: 40px; line-height: 1; }
+.prize b { display: block; font-size: 21px; margin-top: 4px; }
+.prize .when { font-weight: 800; opacity: .95; }
+.prize .need { margin-top: 8px; font-size: 17px; font-weight: 700; }
+.prize .pips { display: flex; gap: 7px; justify-content: center; margin-top: 10px; }
+.prize .pips i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.28); font-style: normal;
+  font-size: 15px; font-weight: 900; line-height: 26px; }
+.prize .pips i.on { background: #fff; color: #c8102e; }
+.prize.won .pips i.on { color: #1a8f5a; }
 .pickany { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: var(--good-bg); color: var(--good); font-weight: 800; font-size: 17px; text-align: center; }
 .lv.locked .lvb { background: var(--line); border-color: var(--line); box-shadow: 0 5px 0 rgba(29,43,69,.15); }
 .lv.locked .lico { opacity: .35; filter: grayscale(1); }
@@ -588,6 +600,23 @@ function countdownHTML() {
   if (days < 0) return '';
   if (days === 0) return `<div class="countdown"><div class="cd-num">⭐</div><div><b>The Chumash test is today!</b><span>You’ve got this, Jack!</span></div></div>`;
   return `<div class="countdown"><div class="cd-num">${days}</div><div><b>${days === 1 ? 'day until the Chumash test' : 'days until the Chumash test'}</b><span>${days === 1 ? `It’s tomorrow, ${TEST.label}! A little review tonight.` : `${TEST.label} · a little review every day helps`}</span></div></div>`;
+}
+/* ---------- Jack's prize: the Hawks game with Leora, Friday at 12 ----------
+   Earned by clearing the six main levels (Story through Build the Answer). */
+const PRIZE = { goal: 6, what: 'the Hawks game with Leora', when: 'Friday at 12' };
+function prizeHTML(st) {
+  const done = st.slice(0, PRIZE.goal).filter(s => s.passed).length, won = done >= PRIZE.goal;
+  if (won && !store.get('prizeWon', false)) { store.set('prizeWon', true); setTimeout(() => { confetti(); fanfare(); }, 400); }
+  const pips = `<div class="pips">${Array.from({ length: PRIZE.goal }, (_, i) =>
+    `<i class="${i < done ? 'on' : ''}">${i < done ? '\u2713' : i + 1}</i>`).join('')}</div>`;
+  const left = PRIZE.goal - done;
+  return `<div class="prize${won ? ' won' : ''}">
+    <div class="ball">\u{1F3C0}</div>
+    <b>${won ? 'You earned it!' : 'Play for the Hawks game'}</b>
+    <div class="when">${won ? `Leora is taking you \u2014 ${PRIZE.when}!` : `Leora takes you, ${PRIZE.when}`}</div>
+    <div class="need">${won ? 'All six levels cleared. Go for \u2b50\u2b50\u2b50 now!'
+      : `Clear the first ${PRIZE.goal} levels \u2014 <b style="display:inline">${left} to go</b>`}</div>
+    ${pips}</div>`;
 }
 const storyTotal = () => STORY.chapters.reduce((s, c) => s + c.qs.length, 0);
 
@@ -1151,6 +1180,7 @@ function home() {
       ${countdownHTML()}
     </div>
     ${playerCardHTML(pts)}
+    ${isJack ? prizeHTML(st) : ''}
     ${isJack ? '' : `<section class="guest"><p>${pemo(player)} <b>${esc(player)}</b> is playing. Every level is open. Beat Jack’s best score on a level to take the 👑!</p><button class="btnbig" id="backJack">${pemo('Jack')} Switch back to Jack</button></section>`}
     ${mapHTML(st)}
     ${isJack ? readyCardHTML() : ''}
