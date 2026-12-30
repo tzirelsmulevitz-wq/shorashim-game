@@ -231,6 +231,136 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'operation-almond-tree', type: 'adventure', title: 'Operation Almond Tree', topic: 'Tu BiShvat mission', emoji: '🌳',
+    start: 'start',
+    nodes: {
+      'start': {
+        paras: [
+          '“It’s gone!” Zaide shouted from the backyard. “My sapling is gone!”',
+          'Jack, Yonatan, Eitan, and Ezra raced outside. A sapling is a baby tree, and this one was special. It was a tiny almond tree in a clay pot. Zaide was saving it for Tu BiShvat, the birthday of the fruit trees.',
+          'Now the porch step was empty. All that was left was a smear of dirt and a trail of tiny crumbs.',
+          'Zaide wrung his hands. “A freezing night is coming, and the cold would hurt that little tree. I salted the front walk this morning, but the side path is still solid ice. Please find my sapling!”'
+        ],
+        check: { q: 'What kind of tree was missing?',
+          a: ['An almond tree', 'An apple tree', 'A palm tree'],
+          why: 'The story says it was a tiny almond tree in a clay pot.',
+          look: ['It was a tiny almond tree in a clay pot.'] },
+        choices: [
+          { text: 'Follow the dirt crumbs', to: 'trail' },
+          { text: 'Ask the neighbor, Mrs. Fine', to: 'fine' }
+        ]
+      },
+      'trail': {
+        paras: [
+          'The crumbs were dark and tiny, like a trail of chocolate sprinkles. Jack crouched low and followed it around the house.',
+          '“Shh,” he whispered. Eitan tiptoed. Yonatan tiptoed. Ezra tiptoed so carefully that he stepped right on a twig. *CRACK!*',
+          'Something furry exploded out of the bushes. It was a squirrel with a big acorn in his mouth! He chattered at the boys as if they had come to steal his lunch.',
+          '“He’s not the thief,” said Eitan. “He’s just guarding his acorn.”',
+          'The crumbs ended at the garden gate. A folded note flapped on the latch like a little white flag.'
+        ],
+        check: { q: 'What did the squirrel have in his mouth?',
+          a: ['A big acorn', 'A tiny almond', 'A glove'],
+          why: 'The squirrel had a big acorn in his mouth.',
+          look: ['It was a squirrel with a big acorn in his mouth!'] },
+        choices: [ { text: 'Unfold the note', to: 'note' } ]
+      },
+      'fine': {
+        paras: [
+          'Mrs. Fine opened her door in fuzzy slippers. She was holding a plate of oatmeal cookies.',
+          '“A missing tree? How awful!” she said. “Have a cookie while you think.”',
+          'Yonatan took one. Then he took another. *Crunch, crunch.*',
+          '“Wait,” said Mrs. Fine, tapping her chin. “This morning I saw your Nana carrying something heavy in both arms. Then she tied a note to the garden gate.”',
+          'Jack almost choked on his cookie. “The gate! Run!”'
+        ],
+        check: { q: 'What did Mrs. Fine give the boys?',
+          a: ['Oatmeal cookies', 'Hot soup', 'Fresh almonds'],
+          why: 'She held a plate of oatmeal cookies.',
+          look: ['She was holding a plate of oatmeal cookies.'] },
+        choices: [ { text: 'Race to the gate', to: 'note' } ]
+      },
+      'note': {
+        paras: [
+          'Jack unfolded the note. Nana’s neat handwriting filled the page.',
+          '*“Dear boys, I moved the sapling because tonight will be freezing. It needs sunshine, but it must stay out of the wind and the cold. It is sitting in the room with three walls made of windows. Love, Nana”*',
+          'Jack looked around. Zaide’s yard had three places a tree could hide. The old shed had a thick wooden door and no windows. The garage had one tiny window, high up near the roof. And the back porch was Nana’s plant room. Ezra had always called it “the fishbowl.”',
+          '“Think, think,” said Yonatan. “Which one?”'
+        ],
+        check: { q: 'Who wrote the note?',
+          a: ['Nana', 'Zaide', 'Mrs. Fine'],
+          why: 'The note ends with “Love, Nana.”',
+          look: ['Love, Nana'] },
+        choices: [
+          { text: 'Open the old shed', to: 'shed' },
+          { text: 'Lift the garage door', to: 'garage' },
+          { text: 'Push open the back porch door', to: 'porch' }
+        ]
+      },
+      'garage': {
+        paras: [
+          'The garage door rumbled up like thunder. A cold blast hit the boys’ faces. *Brrrr!*',
+          'Inside were two bikes, a snow shovel, and a tower of paint cans. No sapling. Jack’s breath puffed out in a cloud.',
+          '“It’s as cold as a freezer in here,” said Eitan, rubbing his arms. “A little tree would turn into an ice pop.”',
+          'Jack groaned. He had picked the wrong place, and two more minutes had ticked away.',
+          '“Come on,” he said. “Let’s read that note again.”'
+        ],
+        check: { q: 'How cold was the garage, said Eitan?',
+          a: ['As cold as a freezer', 'As hot as an oven', 'As warm as a blanket'],
+          why: 'Eitan said, “It’s as cold as a freezer in here.”',
+          look: ['It’s as cold as a freezer in here'] },
+        choices: [ { text: 'Run to the back porch', to: 'porch' } ]
+      },
+      'shed': {
+        paras: [
+          'Jack grabbed the shed door and yanked. It creaked like a rusty gate.',
+          '*WHOOSH!* A giant bag of birdseed had been leaning against the door. It tipped, split, and rained seeds all over the boys.',
+          'For one second, nothing happened. Then came the sound of wings.',
+          '*Flap-flap-flap!* Twenty hungry sparrows swooped down. They landed on heads, shoulders, and noses. Eitan froze as still as a statue with a sparrow on his nose. “Nobody. Move.”',
+          'Just then the back porch door squeaked open. Nana peeked out, holding a tiny almond tree. “Looking for this? It has been in the fishbowl all morning!”',
+          'Zaide laughed so hard he had to sit on a bucket. “Even the sparrows came to the birthday party!”'
+        ],
+        ending: { kind: 'oops', title: 'The Birdseed Blizzard', tip: 'Read Nana’s note again. Which place has three walls made of windows?' }
+      },
+      'porch': {
+        paras: [
+          'The fishbowl door squeaked. Warm air wrapped around the boys like a blanket.',
+          'Sunlight streamed through the glass on three sides. And there, on Nana’s plant shelf, sat the clay pot with the tiny almond tree. Its branches were bare, except for one little pink bud.',
+          '“It’s trying to blossom!” whispered Ezra. “Zaide says almond trees are believed to be the first trees in Israel to blossom.”',
+          'Jack lifted the pot and nearly dropped it. It was as heavy as a bowling ball! A tag from Nana hung on the rim: *Carry with two hands and two helpers. Zaide is waiting at the front steps.*',
+          'The front steps were on the far side of the house.'
+        ],
+        check: { q: 'What color was the bud on the tree?',
+          a: ['Pink', 'Yellow', 'Red'],
+          why: 'The branches were bare, except for one little pink bud.',
+          look: ['one little pink bud'] },
+        choices: [
+          { text: 'Take the short side path', to: 'ice' },
+          { text: 'Take the long way, down the front walk', to: 'super' }
+        ]
+      },
+      'ice': {
+        paras: [
+          'The side path sparkled in the sun like a mirror. Jack took one step. Two steps. *SKREEEEE!* His boots shot out from under him.',
+          '“Whoa!” yelled Ezra. The pot wobbled. The little tree tipped. Everything seemed to slow down.',
+          'Yonatan dove like a goalie. He caught the pot with both arms an inch before it hit the ice. Eitan grabbed the back of Jack’s coat.',
+          'Then all four boys slid down the path on their bottoms, like penguins on a snow slide, and landed *thump* in a snowbank beside the front steps. The tree did not lose a single twig.',
+          'Zaide stood there with his mouth open. “You found my sapling! But I told you the side path was ice!” He tried to look serious, then burst out laughing. Jack’s hat had ended up upside down.'
+        ],
+        ending: { kind: 'good', title: 'The Penguin Slide', tip: 'Remember what Zaide said about the side path and the front walk?' }
+      },
+      'super': {
+        paras: [
+          'The front walk was white with salt and dry as toast. The boys carried the pot in step, like a parade. Two hands each. Not one wobble.',
+          'Zaide waited on the front steps. Nana stood beside him with a plate of fruit. “Happy early birthday, little tree!” she said.',
+          'She handed each boy a dark brown pod. “Carob. Some people call it bokser. It’s a Tu BiShvat favorite.”',
+          'Jack took a big bite. His eyes went wide. “It tastes like chocolate that gave up halfway!”',
+          'Zaide turned the pot around. On the back, he had painted four names: Jack, Yonatan, Eitan, and Ezra. “This tree is yours now,” he said. “Water it every week, and someday it will give you almonds.”',
+          'Jack grinned at the tiny pink bud. “Operation Almond Tree,” he said, “is a success!”'
+        ],
+        ending: { kind: 'super', title: 'The Almond Tree Heroes', tip: 'You read the note and remembered the salt. That’s hero reading!' }
+      }
+    }
+  },
+  {
     id: 'mount-fizzy-eruption', title: 'The Mount Fizzy Meltdown', topic: 'Science fair', emoji: '🌋',
     paras: [
       'KA-SPLORT! A fountain of pink foam burst out of the volcano, and it was not supposed to happen yet.',
