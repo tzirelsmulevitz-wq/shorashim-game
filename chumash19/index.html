@@ -46,6 +46,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-o
 .iconbtn { min-width: 48px; height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--btn); cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
 .enbtn[aria-pressed="true"] { background: var(--good-bg); border-color: var(--good); color: var(--good); }
 .pill { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.pill.fire { color: #fff; background: linear-gradient(135deg, #f2a007, #e03a1b); padding: 3px 10px; border-radius: 999px; }
+.pill.fire.pop { animation: firepop .35s ease-out; }
+@keyframes firepop { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .he { font-family: var(--f-heb); direction: rtl; }
 
 /* ---------- English help and tap-a-word ---------- */
@@ -1097,6 +1100,22 @@ function tone(freqs, dur = .12) {
   } catch (e) {}
 }
 const yay = () => tone([523, 659, 784]);
+/* ---------- the \u{1F525} streak: Jack learns by repeating, so a run of right answers is worth showing off ---------- */
+const COMBO_WORDS = [[3, '\u{1F525} 3 in a row!'], [5, '\u{1F525} 5 in a row \u2014 on fire!'], [8, '\u26A1 8 in a row! Unstoppable!'],
+  [12, '\u{1F3C6} 12 in a row!!'], [18, '\u{1F929} 18 in a row \u2014 incredible!']];
+function bumpCombo(o, ok) {
+  if (!o) return;
+  if (ok) { o.combo = (o.combo || 0) + 1; o.bestCombo = Math.max(o.bestCombo || 0, o.combo); } else o.combo = 0;
+  const el = document.getElementById('combo');
+  if (el) {
+    el.hidden = o.combo < 3;
+    if (o.combo >= 3) { el.textContent = '\u{1F525} ' + o.combo; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  }
+  const w = COMBO_WORDS.find(x => x[0] === o.combo);
+  if (w) { toast(w[1]); fanfare(); }
+}
+const comboPill = '<span class="pill fire" id="combo" hidden></span>';
+const comboLine = o => o && o.bestCombo >= 3 ? `<div>\u{1F525} Best run: <b>${o.bestCombo} right in a row</b></div>` : '';
 const tick = () => tone([660], .08);
 const nope = () => tone([220, 196], .16);
 
@@ -1432,13 +1451,14 @@ const crossCount = it => it.q.filter(t => t.x).length + it.a.filter(a => typeof 
 /* Only the items Cross It Out actually walks (SEQ), not the whole sheet — otherwise the score is out of more than can be asked. */
 const crossTotal = () => SEQ.reduce((s, k) => s + (k === 'M' ? MALACHIM.length : crossCount(SHEET[k])), 0);
 function startCross() {
-  C = { i: 0, right: 0, total: crossTotal(), marks: [] };
+  C = { i: 0, right: 0, total: crossTotal(), marks: [], combo: 0, bestCombo: 0 };
   crossQ();
 }
 function crossDots() { return `<div class="dots">${Array.from({ length: C.total }, (_, n) => `<span class="dot ${C.marks[n] === true ? 'g' : C.marks[n] === false ? 'b' : ''}"></span>`).join('')}</div>`; }
 function crossStep(ok, item) {
   logAnswer({ mode: 'cross', item, ok });
   C.marks.push(ok); if (ok) C.right++;
+  bumpCombo(C, ok);
   C.miss = false;
   const d = document.querySelectorAll('.dots .dot')[C.marks.length - 1]; if (d) d.className = 'dot ' + (ok ? 'g' : 'b');
 }
@@ -1450,7 +1470,7 @@ function crossQ() {
   const it = curItem(), nx = it.q.filter(t => t.x).length;
   tapped = false;
   Object.assign(C, { phase: 'cross', miss: false, qMiss: false, logged: false, left: nx, fills: it.a.map((a, k) => typeof a === 'string' ? -1 : k).filter(k => k >= 0), fi: 0, newK: -1 });
-  app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${SEQ.length}</span>`) + crossDots() + `
+  app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${SEQ.length}</span>` + comboPill) + crossDots() + `
     <div class="panel" id="panel"><div class="qnum">Question ${it.n}</div>${qHTML(it, nx > 0)}<div class="ans he" lang="he" id="ans" hidden></div><div class="en" id="ansen" hidden></div></div>
     <div class="say" id="say">${nx > 1 ? `Cross out the ${nx} question words.` : nx ? 'Cross out the question word.' : 'No question word to cross out here!'}</div>
     <div class="opts" id="opts"></div>`;
@@ -1514,7 +1534,7 @@ function crossFill() {
 }
 function crossMalachim() {
   Object.assign(C, { phase: 'fill', miss: false, mi: 0 });
-  app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${SEQ.length}</span>`) + crossDots() + `
+  app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${SEQ.length}</span>` + comboPill) + crossDots() + `
     <div class="panel" id="panel"><div class="qnum">Question 5</div><div class="q he" lang="he">${hw(MQ)}</div><div class="en">${MQ_EN}</div><div class="ans he" lang="he" id="ans"></div></div>
     <div class="say" id="say">No question word to cross out here! What was each malach’s job?</div>
     <div class="opts" id="opts"></div>`;
@@ -1549,7 +1569,7 @@ function drawMalachim() {
 function finishCross() {
   sendLog();
   const r = C.right, n = C.total, stars = r >= n ? 3 : r >= n - 2 ? 2 : r >= n / 2 ? 1 : 0;
-  const best = store.get('bestCross2', null), isBest = best == null || r > best;
+  const best = store.get('bestCross2', null), isBest = best == null || r > best, run = C.bestCombo || 0;
   if (isBest) store.set('bestCross2', r);
   const rt = logRound({ mode: 'cross', score: r, total: n, label: `${r} / ${n}` });
   C = null;
@@ -1558,8 +1578,9 @@ function finishCross() {
       ${starsHTML(stars)}
       <div class="big">${r} / ${n}</div>
       <div>${r === n ? 'Perfect! Every step right the first time!' : stars >= 2 ? 'Great job!' : 'Keep practicing!'}${isBest && best != null ? ' New best!' : ''}</div>
+      ${comboLine({ bestCombo: run })}
       ${rankHTML('cross', false, rt, n)}
-      <div class="actions"><button class="btnbig" id="again">Play again</button><button class="ghost" id="key">Answer Key</button><button class="ghost" id="menu">Menu</button></div>
+      <div class="actions"><button class="btnbig" id="again">\u{1F504} ${r === n ? 'Play again' : 'Try again \u2014 beat ' + Math.max(r, best || 0) + ' / ' + n}</button><button class="ghost" id="key">Answer Key</button><button class="ghost" id="menu">Menu</button></div>
     </div>`;
   wireTop();
   $('again').onclick = startCross; $('key').onclick = answerKey; $('menu').onclick = home;
@@ -1568,16 +1589,22 @@ function finishCross() {
 /* ============================================================ STEP 3c: BUILD THE ANSWER
    The question shows with its question word already crossed out. Jack taps the pieces of
    the answer in order. A wrong piece shakes; after two misses the right piece glows. */
+const BUILD_ROUND = 6;   /* a short round he will play again, instead of one long slog through all 18 */
 function startBuild() {
-  B = { order: shuffle(SHEET.map((_, i) => i)), i: 0, mistakes: 0 };
+  const seen = store.get('buildSeen', []);
+  let pool = SHEET.map((_, i) => i).filter(i => !seen.includes(i));
+  if (pool.length < BUILD_ROUND) { pool = SHEET.map((_, i) => i); store.set('buildSeen', []); }
+  const order = shuffle(pool).slice(0, BUILD_ROUND);
+  store.set('buildSeen', store.get('buildSeen', []).concat(order));
+  B = { order, i: 0, mistakes: 0, combo: 0, bestCombo: 0 };
   buildQ();
 }
 function buildQ() {
   const n = B.order[B.i], it = SHEET[n];
   tapped = false;
   Object.assign(B, { placed: 0, bank: shuffle(it.tiles.map(w => ({ w, used: false }))), missQ: false, missSlot: 0 });
-  app.innerHTML = topbar('Build the Answer', `<span class="pill" id="mist">Mistakes: ${B.mistakes}</span>`) + `
-    <div class="panel" id="panel"><div class="qnum">Question ${it.n} · ${B.i + 1} of ${SHEET.length}</div>${qHTML(it, false)}<div class="ans he" lang="he" id="ans"></div><div class="en" id="ansen" hidden></div></div>
+  app.innerHTML = topbar('Build the Answer', `<span class="pill" id="mist">Mistakes: ${B.mistakes}</span>` + comboPill) + `
+    <div class="panel" id="panel"><div class="qnum">Question ${it.n} · ${B.i + 1} of ${B.order.length}</div>${qHTML(it, false)}<div class="ans he" lang="he" id="ans"></div><div class="en" id="ansen" hidden></div></div>
     <div class="say" id="say">Tap the pieces in order to build the answer.</div>
     <div class="bank he" lang="he" id="bank"></div>
     <div class="actions" id="act"></div>`;
@@ -1596,20 +1623,20 @@ function drawBuild() {
     $('panel').classList.add('ok');
     $('ansen').hidden = false; $('ansen').textContent = it.aen;
     $('say').className = 'say yes'; $('say').textContent = B.missQ ? 'You built it!' : 'Built it with no mistakes!';
-    $('act').innerHTML = `<button class="btnbig" id="next">${B.i + 1 < SHEET.length ? 'Next question ›' : 'See my score ›'}</button>`;
-    $('next').onclick = () => { B.i++; if (B.i >= SHEET.length) finishBuild(); else buildQ(); };
+    $('act').innerHTML = `<button class="btnbig" id="next">${B.i + 1 < B.order.length ? 'Next question ›' : 'See my score ›'}</button>`;
+    $('next').onclick = () => { B.i++; if (B.i >= B.order.length) finishBuild(); else buildQ(); };
   }
 }
 function pickTile(b) {
   if (!B) return;
   const it = SHEET[B.order[B.i]], t = B.bank[+b.dataset.idx];
   if (t.w === it.tiles[B.placed]) {
-    t.used = true; B.placed++; B.missSlot = 0;
+    t.used = true; B.placed++; B.missSlot = 0; bumpCombo(B, true);
     if (B.placed >= it.tiles.length) { yay(); logAnswer({ mode: 'build', item: `Build: Q${it.n} answer`, ok: !B.missQ }); logSkill('q' + it.n, !B.missQ, 'build'); } else tick();
     $('say').className = 'say'; $('say').textContent = B.placed < it.tiles.length ? 'Good! What comes next?' : '';
     drawBuild();
   } else {
-    nope(); B.mistakes++; B.missQ = true; B.missSlot++;
+    nope(); bumpCombo(B, false); B.mistakes++; B.missQ = true; B.missSlot++;
     $('mist').textContent = `Mistakes: ${B.mistakes}`;
     $('say').className = 'say no'; $('say').textContent = B.missSlot >= 2 ? 'Look for the glowing piece.' : 'Not yet. Read the question again: what comes next?';
     if (B.missSlot >= 2) drawBuild();
@@ -1618,18 +1645,19 @@ function pickTile(b) {
 }
 function finishBuild() {
   sendLog();
-  const m = B.mistakes, stars = m === 0 ? 3 : m <= 3 ? 2 : 1;
+  const m = B.mistakes, stars = m === 0 ? 3 : m <= 3 ? 2 : 1, qn = B.order.length, run = B.bestCombo || 0;
   const best = store.get('bestBuild2', null), isBest = best == null || m < best;
   if (isBest) store.set('bestBuild2', m);
-  const rt = logRound({ mode: 'build', score: m, total: SHEET.length, label: plural(m, 'mistake') });
+  const rt = logRound({ mode: 'build', score: m, total: qn, label: plural(m, 'mistake') });
   B = null;
   app.innerHTML = topbar('Build the Answer') + `
     <div class="result popin">
       ${starsHTML(stars)}
       <div class="big">All built!</div>
       <div>${m === 0 ? 'No mistakes at all!' : plural(m, 'mistake') + '.'}${isBest && best != null ? ' New best!' : ''}</div>
-      ${rankHTML('build', true, rt, SHEET.length)}
-      <div class="actions"><button class="btnbig" id="again">Play again</button><button class="ghost" id="menu">Menu</button></div>
+      ${comboLine({ bestCombo: run })}
+      ${rankHTML('build', true, rt, qn)}
+      <div class="actions"><button class="btnbig" id="again">\u{1F504} ${m === 0 ? 'Again \u2014 6 new questions' : 'Try again \u2014 beat ' + plural(m, 'mistake')}</button><button class="ghost" id="menu">Menu</button></div>
     </div>`;
   wireTop();
   $('again').onclick = startBuild; $('menu').onclick = home;
