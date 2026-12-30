@@ -345,6 +345,7 @@ button.qw:active { transform: translateY(2px); box-shadow: none; }
 .lvb:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--block-edge); }
 .lico { font-size: 36px; line-height: 1; }
 .lv.cleared .lvb { background: var(--good); border-color: #1e7a52; box-shadow: 0 5px 0 #1e7a52, 0 8px 18px rgba(29,43,69,.18); }
+.pickany { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: var(--good-bg); color: var(--good); font-weight: 800; font-size: 17px; text-align: center; }
 .lv.locked .lvb { background: var(--line); border-color: var(--line); box-shadow: 0 5px 0 rgba(29,43,69,.15); }
 .lv.locked .lico { opacity: .35; filter: grayscale(1); }
 .lock { position: absolute; right: -6px; bottom: -4px; font-size: 26px; }
@@ -1693,6 +1694,7 @@ const LEVELS = [
   { mode: 'ptest', ico: '👑', name: 'BOSS: Practice Test', boss: true, go: () => startSession('test') }
 ];
 LEVELS.forEach(L => { if (L.drill) Object.assign(L, { mode: 'd-' + L.drill, ico: DRILLS[L.drill].ico, name: DRILLS[L.drill].title, go: () => startDrill(L.drill) }); });
+const OPEN_AHEAD = 3;   /* how many level types ahead of the one he is on stay open */
 const LOW_MODE = m => m === 'words' || m === 'match' || m === 'build';   /* scored by mistakes: fewer is better */
 function roundStars(e) {
   const s = e.score, n = e.total;
@@ -1708,9 +1710,14 @@ function bossDayName() { return new Date(CHUMASH_TEST.y, CHUMASH_TEST.m - 1, CHU
 function levelState(who = player, skipT = null) {
   const rs = chRounds().filter(e => whoOf(e) === who && e.t !== skipT);
   const out = LEVELS.map(L => { const r = rs.filter(e => e.mode === L.mode); return { L, stars: r.reduce((m, e) => Math.max(m, roundStars(e)), 0), tries: r.length }; });
+  out.forEach(s => { s.passed = s.stars >= 2 || s.tries >= 3; });
+  /* Stuck on one level? The next few level types stay open too, so there is always something else to play. */
+  const front = out.findIndex(s => !s.passed);
   out.forEach((s, i) => {
-    s.passed = s.stars >= 2 || s.tries >= 3;
-    s.open = who !== 'Jack' || i === 0 || out[i - 1].passed || s.tries > 0 || (s.L.boss && chumashDaysLeft() <= 1);
+    s.open = who !== 'Jack' || i === 0 || out[i - 1].passed || s.tries > 0
+      || (!s.L.boss && front >= 0 && i <= front + OPEN_AHEAD)
+      || (s.L.boss && chumashDaysLeft() <= 1);
+    s.front = i === front;
   });
   return out;
 }
@@ -1917,12 +1924,14 @@ function mapHTML(st) {
   const seen = store.get('seen@' + player, null), fresh = seen ? st.map((s, i) => s.open && !seen.includes(s.L.mode) ? i : -1).filter(i => i >= 0) : [];
   store.set('seen@' + player, st.filter(s => s.open).map(s => s.L.mode));
   const cleared = st.filter(s => s.passed).length, stars = st.reduce((a, s) => a + s.stars, 0);
+  const openNow = st.filter(s => s.open && !s.passed).length;
   const node = (s, i) => {
     const x = xs[i], left = x >= 50, room = (left ? x : 100 - x) / 100 * W - 56, lw = Math.max(110, Math.min(200, Math.round(room)));
     const cls = [s.L.boss ? 'boss' : '', !s.open ? 'locked' : s.passed ? 'cleared' : 'open', i === cur ? 'cur' : '', fresh.includes(i) ? 'fresh' : ''].join(' ');
     const r = recs[s.L.mode], rh = r ? whoOf(r) : '';
     const recTag = r ? `<span class="crown${rh === player ? ' mine' : ''}">👑 ${rh === player ? 'You' : esc(rh)}: ${esc(r.label)}${rh !== player ? ' · beat it!' : ''}</span>` : '';
-    const sub = !s.open ? (s.L.boss ? `Opens ${bossDayName()}, or clear level ${n - 1}` : `Get ⭐⭐ on level ${i} to open`) : '';
+    const front = st.findIndex(x => !x.passed);
+    const sub = !s.open ? (s.L.boss ? `Opens ${bossDayName()}, or clear level ${n - 1}` : `Opens when you clear level ${front + 1}`) : '';
     return `<div class="lv ${cls}" style="left:${x.toFixed(1)}%;top:${ys[i]}px">
       <button class="lvb" data-lv="${i}" aria-label="Level ${i + 1}: ${esc(s.L.name)}${s.open ? '' : ' (locked)'}"><span class="lico">${s.L.ico}</span>${!s.open ? '<span class="lock">🔒</span>' : ''}${i === cur ? '<span class="play">PLAY</span>' : ''}${fresh.includes(i) ? '<span class="newb">NEW!</span>' : ''}</button>
       <div class="lvl ${left ? 'l' : 'r'}" style="width:${lw}px"><b>${i + 1}. ${esc(s.L.name)}</b>
@@ -1931,6 +1940,7 @@ function mapHTML(st) {
   };
   return `<section class="mapwrap" id="mapSec">
     <div class="maphead"><h2>🗺️ Level Map</h2><span>${cleared} of ${n} cleared · ⭐ ${stars} of ${n * 3}</span></div>
+    ${openNow > 1 ? `<div class="pickany">👇 Stuck? You can play <b>any ${openNow} open levels</b> — pick whichever you like.</div>` : ''}
     ${cur >= 0 ? `<button class="btnbig wide" style="margin-top:10px" data-golv="${cur}">▶ Play level ${cur + 1}: ${st[cur].L.ico} ${esc(st[cur].L.name)}</button>` : `<div class="unlocked">🏆 Every level is cleared! Go for ⭐⭐⭐ everywhere.</div>`}
     <div class="map" style="height:${H}px">
       <svg class="trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>
@@ -1944,7 +1954,8 @@ function wireMap(st) {
     const i = +b.dataset.lv, s = st[i];
     if (s.open) { tick(); return s.L.go(); }
     nope(); b.parentElement.classList.remove('shake'); void b.offsetWidth; b.parentElement.classList.add('shake');
-    toast(s.L.boss ? `👑 The Boss Level opens ${bossDayName()}, or as soon as you clear level ${st.length - 1}!` : `🔒 Get ⭐⭐ on level ${i}, ${esc(st[i - 1].L.name)}, to open this one (or play it 3 times).`);
+    const front = st.findIndex(x => !x.passed);
+    toast(s.L.boss ? `👑 The Boss Level opens ${bossDayName()}, or as soon as you clear level ${st.length - 1}!` : `🔒 Clear level ${front + 1}, ${esc(st[front].L.name)}, and this one opens. Any level without a 🔒 you can play right now!`);
   });
 }
 function familyHTML() {
