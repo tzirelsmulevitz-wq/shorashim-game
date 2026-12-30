@@ -1247,7 +1247,9 @@ function answerKey() {
    Each question: cross out the question word(s), then fill in the blanks of the answer.
    Questions 7 and 8 have no question word to cross out, so they start at the blank.
    Question 5: pick each malach's job. Score = steps done right on the first try. */
-const crossTotal = () => SHEET.reduce((s, it) => s + it.q.filter(t => t.x).length + it.a.filter(a => typeof a !== 'string').length, 0) + MALACHIM.length;
+const crossCount = it => it.q.filter(t => t.x).length + it.a.filter(a => typeof a !== 'string').length;
+/* Only the items Cross It Out actually walks (SEQ), not the whole sheet — otherwise the score is out of more than can be asked. */
+const crossTotal = () => SEQ.reduce((s, k) => s + (k === 'M' ? MALACHIM.length : crossCount(SHEET[k])), 0);
 function startCross() {
   C = { i: 0, right: 0, total: crossTotal(), marks: [] };
   crossQ();
