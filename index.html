@@ -189,7 +189,7 @@ h1 { font-size: clamp(40px, 8vw, 60px); line-height: 1.05; margin: 0 0 6px; text
 /* Countdown to Jack's Chumash tests (class 3D), on the Chumash tiles.
    Keep each date in step with TEST in chumash/index.html and chumash19/index.html. */
 (function () {
-  [['chumashTest', new Date(2026, 10, 25)], ['chumash19Test', new Date(2027, 0, 7)]].forEach(function (p) {
+  [['chumashTest', new Date(2026, 10, 25)], ['chumash19Test', new Date(2027, 0, 6)]].forEach(function (p) {
     var el = document.getElementById(p[0]); if (!el) return;
     var now = new Date(); now.setHours(0, 0, 0, 0);
     var days = Math.round((p[1] - now) / 86400000);

@@ -11,7 +11,7 @@
    name, h: / s: / t: + the word, and mimi: / tf: / said: + the position in MIMI / TF / SAID.
    When a new test comes, change the date and the sections here (and bump ready.js?v= in both pages). */
 var CHUMASH_TEST = {
-  y: 2027, m: 1, d: 7, label: 'Thursday, January 7',
+  y: 2027, m: 1, d: 6, label: 'Wednesday, January 6',
   sections: [
     { id: 'sheet1', name: "Questions 1–5", skills: [
       ["q1", "מָה קָרָה לִסְדוֹם וַעֲמֹרָה?"],
