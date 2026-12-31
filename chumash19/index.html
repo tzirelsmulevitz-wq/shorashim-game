@@ -89,6 +89,10 @@ body:not(.helper) .en { display: none !important; }
 .rcount { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--muted); }
 .rmini { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .rmini i { display: block; height: 100%; background: var(--good); }
+.wk { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.wk > .he { font-size: 26px; text-align: right; }
+.wk .ans { margin-top: 4px; }
+.newsheet { font-weight: 700; margin-top: 8px; }
 .rnote { color: var(--muted); font-size: 15px; margin: 12px 0 0; }
 .ready .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .secres { display: grid; gap: 6px; margin-top: 16px; text-align: left; }
@@ -486,7 +490,7 @@ button.avc:active { transform: translateY(2px); }
 <body>
 <div class="band" aria-hidden="true"></div>
 <main class="wrap" id="app" aria-live="polite"></main>
-<script src="ready.js?v=2" charset="utf-8"></script>
+<script src="ready.js?v=3" charset="utf-8"></script>
 <script>
 const $ = id => document.getElementById(id), app = $('app');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -520,21 +524,21 @@ const STORY = {
     { title: 'Two Malachim Come to Sedom', emoji: '🌆',
       paras: [
         'It was evening. Two malachim came to the city of Sedom. They were the same malachim who had been at Avraham’s tent: Gavriel, whose job was to destroy Sedom, and Refael, whose job was to save Lot.',
-        'Wait — didn’t they leave Avraham in the morning? Why did it take them all day to walk from Chevron to Sedom? Rashi says they were malachei rachamim, malachim of mercy. They walked slowly on purpose, because they were hoping Avraham would find a way to save Sedom.',
+        'Wait — didn’t they leave Avraham in the morning? Why did it take them all day to walk from Chevron to Sedom? Rashi says they were malachei rachamim, malachim of mercy. They walked slowly on purpose, to give Avraham time to daven to Hashem to save Sedom.',
         'Lot was sitting at the gate of Sedom. Rashi says that on that very day the people of Sedom had made Lot a judge.',
         'When Lot saw the two guests, he jumped up, bowed down, and begged them, “Please come to my house, sleep here, and wash your feet.”',
-        'Why did Lot want guests so much? He learned the mitzvah of hachnasat orchim from his uncle Avraham! But Lot was scared of the people of Sedom, who hated guests. Rashi says Lot told them to come by a crooked, twisty road, so that nobody in Sedom would see them walking into his house.',
+        'Why did Lot want guests so much? He learned the mitzvah of hachnasat orchim from his uncle Avraham! But in Sedom, guests were not allowed! So Lot told them to sneak in. Rashi says Lot told them to come by a crooked, twisty road, so that nobody in Sedom would see them walking into his house.',
         'The malachim said, “No, we will sleep in the street.” But Lot begged and begged (וַיִּפְצַר), until they came into his house. Lot made them a meal and baked matzos.'
       ],
       qs: [
         { q: 'Where was Lot sitting when the malachim came?', a: ['At the gate of Sedom', 'On the roof of his house', 'In the field', 'At Avraham’s tent'],
           why: 'Lot was sitting at the gate of Sedom. Rashi says he had been made a judge that very day.', look: ['Lot was sitting at the gate of Sedom.'] },
-        { q: 'Why did it take the malachim all day to get from Chevron to Sedom?', a: ['They were malachim of mercy and hoped Avraham would save Sedom', 'They got lost on the way', 'They stopped to eat', 'The road was closed'],
-          why: 'Rashi says they were malachei rachamim. They walked slowly, hoping Avraham would find a way to save Sedom.', look: ['Rashi says they were malachei rachamim, malachim of mercy.'] },
+        { q: 'Why did it take the malachim all day to get from Chevron to Sedom?', a: ['They were giving Avraham time to daven to Hashem', 'They got lost on the way', 'They stopped to eat', 'The road was closed'],
+          why: 'Rashi says they were malachei rachamim. They walked slowly to give Avraham time to daven.', look: ['They walked slowly on purpose, to give Avraham time to daven to Hashem to save Sedom.'] },
         { q: 'From whom did Lot learn the mitzvah of welcoming guests?', a: ['From Avraham', 'From the people of Sedom', 'From his sons-in-law', 'From his wife'],
           why: 'Lot learned hachnasat orchim from his uncle Avraham.', look: ['He learned the mitzvah of hachnasat orchim from his uncle Avraham!'] },
         { q: 'Why did Lot tell the guests to come by a crooked road?', a: ['So the people of Sedom wouldn’t see them coming to his house', 'Because the main road was muddy', 'To show them the city', 'Because it was shorter'],
-          why: 'Rashi says Lot took them a twisty way so nobody in Sedom would notice guests walking into his house.', look: ['Rashi says Lot told them to come by a crooked, twisty road, so that nobody in Sedom would see them walking into his house.'] },
+          why: 'Guests were not allowed in Sedom, so they had to sneak into Lot’s house without anyone noticing.', look: ['Rashi says Lot told them to come by a crooked, twisty road, so that nobody in Sedom would see them walking into his house.'] },
         { q: 'Which two malachim came to Sedom?', a: ['Gavriel and Refael', 'Michael and Gavriel', 'Michael and Refael', 'Gavriel alone'],
           why: 'Gavriel came to destroy Sedom and Refael came to save Lot.', look: ['Gavriel, whose job was to destroy Sedom, and Refael, whose job was to save Lot.'] }
       ] },
@@ -562,7 +566,7 @@ const STORY = {
         'The malachim told Lot, “Who else do you have here? A son-in-law, your sons, your daughters — take everyone out of this place! We are going to destroy it, because Hashem heard how bad they are.”',
         'Lot ran to tell his sons-in-law, “Get up, get out of this place, Hashem is going to destroy the city!” But they did not believe him. The pasuk says וַיְהִי כִמְצַחֵק בְּעֵינֵי חֲתָנָיו — Lot looked to them like a man making a joke. They laughed at him and stayed.',
         'When morning came, the malachim pushed Lot: “Get up! Take your wife and your two daughters who are here, or you will be swept away!”',
-        'But Lot did not hurry. Why not? Rashi says he was trying to save his money. He kept thinking about everything he would lose.',
+        'But Lot did not hurry. Why not? He was busy gathering all his belongings. Rashi says he wanted to save his money.',
         'So the malachim grabbed Lot’s hand, his wife’s hand, and his two daughters’ hands, and pulled them out of the city — because Hashem had rachmanus on him.',
         'Outside the city they said, “Run for your life! Don’t look behind you! Don’t stop anywhere in the whole valley. Escape to the mountain!”',
         'Who was on the mountain? Rashi tells us: Avraham. But Lot was afraid to go there. He said, “Please, let me run to that little city instead.” That city was called Tzoar, which means “little,” because Lot called it מִצְעָר — a small place. The malach agreed and said, “I can’t do anything until you get there.”'
@@ -570,8 +574,8 @@ const STORY = {
       qs: [
         { q: 'How did the sons-in-law react when Lot warned them?', a: ['They thought he was joking and did not believe him', 'They packed up right away', 'They told the whole city', 'They went to Avraham'],
           why: 'וַיְהִי כִמְצַחֵק בְּעֵינֵי חֲתָנָיו — Lot seemed to them like a man making a joke, so they stayed.', look: ['Lot looked to them like a man making a joke.'] },
-        { q: 'Why didn’t Lot hurry to leave?', a: ['He wanted to save his money', 'He was too tired', 'He was waiting for Avraham', 'He wanted to say goodbye to his friends'],
-          why: 'Rashi says Lot did not hurry because he was trying to save his money.', look: ['Rashi says he was trying to save his money.'] },
+        { q: 'Why didn’t Lot hurry to leave?', a: ['He was gathering his belongings', 'He was too tired', 'He was waiting for Avraham', 'He wanted to say goodbye to his friends'],
+          why: 'Lot was busy gathering his belongings. He did not want to lose his money and his things.', look: ['He was busy gathering all his belongings.'] },
         { q: 'Who was sitting on the mountain?', a: ['Avraham', 'Gavriel', 'The sons-in-law', 'The king of Sedom'],
           why: 'Rashi says Avraham was on the mountain. That is why Lot was afraid to run there.', look: ['Who was on the mountain? Rashi tells us: Avraham.'] },
         { q: 'Where did Lot ask to run instead?', a: ['To Tzoar, a little city', 'Back to Chevron', 'To the mountain', 'To Egypt'],
@@ -694,8 +698,22 @@ const VOCAB = [
   { h: 'תְּפִלַּת שַׁחֲרִית', en: 'the morning tefillah', emo: '🙏' },
   { h: 'צְחוֹק', en: 'a joke, laughing', emo: '😂' },
   { h: 'מָמוֹן', en: 'money', emo: '💰' },
-  { h: 'רַחֲמִים', en: 'mercy (rachamim)', emo: '💗' }
+  { h: 'רַחֲמִים', en: 'mercy (rachamim)', emo: '💗' },
+  { h: 'אָסוּר', en: 'not allowed', emo: '⛔' },
+  { h: 'לָסוּר', en: 'to sneak in, to turn in', emo: '🤫' },
+  { h: 'רְכוּשׁ', en: 'belongings, his things', emo: '🧳' },
+  { h: 'אָסַף', en: 'he gathered', emo: '🧺' },
+  { h: 'חָטְאָה', en: 'she sinned', emo: '😔' },
+  { h: 'הָפְכָה', en: 'she turned into', emo: '🔄' },
+  { h: 'לְהִתְפַּלֵּל', en: 'to daven', emo: '🙏' },
+  { h: 'זְמַן', en: 'time', emo: '⏰' },
+  { h: 'שִׁחֵת', en: 'He destroyed', emo: '☄️' }
 ];
+/* the words in the final review sheet come first in Flip Cards and fill most of each Word Match */
+const CORE_WORDS = ['אָסוּר', 'לָסוּר', 'רְכוּשׁ', 'אָסַף', 'חָטְאָה', 'הָפְכָה', 'לְהִתְפַּלֵּל', 'זְמַן', 'שִׁחֵת', 'עֹנֶשׁ', 'לִבְרֹחַ', 'לְהַצִּיל', 'לַהֲפֹךְ',
+  'שַׁעַר', 'אוֹרְחִים', 'נְצִיב מֶלַח', 'מֶלַח', 'צוֹעַר', 'זְכוּת', 'הַר', 'תַּפְקִיד', 'מַלְאָכִים', 'מִי', 'מָה', 'לָמָּה', 'אֵיפֹה'];
+const isCoreWord = v => CORE_WORDS.includes(v.h);
+VOCAB.sort((a, b) => isCoreWord(b) - isCoreWord(a));
 
 /* ============================================================
    SPELLING: the basic words from the review sheet, spelled the way the teacher writes them in her
@@ -707,7 +725,7 @@ const SPELL = [
   { w: 'לוט', n: 'לוֹט', en: 'Lot', say: 'Lot', emo: '🧔' },
   { w: 'אברהם', n: 'אַבְרָהָם', en: 'Avraham', say: 'Avraham', emo: '👴' },
   { w: 'סדום', n: 'סְדוֹם', en: 'Sedom', say: 'Sedom', emo: '🏙️' },
-  { w: 'עמרה', n: 'עֲמֹרָה', en: 'Amora', say: 'Amora', emo: '🏚️' },
+  { w: 'עמורה', n: 'עֲמוֹרָה', en: 'Amora', say: 'Amora', emo: '🏚️' },
   { w: 'שער', n: 'שַׁעַר', en: 'gate', say: 'shaar', emo: '🚧' },
   { w: 'שופט', n: 'שׁוֹפֵט', en: 'a judge', say: 'shofet', emo: '⚖️' },
   { w: 'עיר', n: 'עִיר', en: 'city', say: 'ir', emo: '🏙️' },
@@ -736,8 +754,13 @@ const SPELL = [
   { w: 'בקר', n: 'בֹּקֶר', en: 'morning', say: 'boker', emo: '🌅' },
   { w: 'לילה', n: 'לַיְלָה', en: 'night', say: 'layla', emo: '🌙' },
   { w: 'עונש', n: 'עוֹנֶשׁ', en: 'a punishment', say: 'onesh', emo: '⚡' },
-  { w: 'זכות', n: 'זְכוּת', en: 'a zechus', say: 'zechus', emo: '⭐' }
+  { w: 'זכות', n: 'זְכוּת', en: 'a zechus', say: 'zechus', emo: '⭐' },
+  { w: 'רכוש', n: 'רְכוּשׁ', en: 'belongings', say: 'rechush', emo: '🧳' },
+  { w: 'זמן', n: 'זְמַן', en: 'time', say: 'zman', emo: '⏰' },
+  { w: 'אסור', n: 'אָסוּר', en: 'not allowed', say: 'asur', emo: '⛔' }
 ];
+/* words he has to write in the answers on the final sheet: these come up before the others */
+const CORE_SPELL = ['לוט', 'סדום', 'עמורה', 'שער', 'בית', 'אורחים', 'אסור', 'נציב', 'מלח', 'צוער', 'אברהם', 'זכות', 'רכוש', 'הר', 'מלאכים', 'זמן'];
 const LNAME = { 'א': 'Aleph', 'ב': 'Bet', 'ג': 'Gimmel', 'ד': 'Dalet', 'ה': 'Hey', 'ו': 'Vav', 'ז': 'Zayin', 'ח': 'Chet', 'ט': 'Tet',
   'י': 'Yud', 'כ': 'Kaf', 'ך': 'Chaf sofit', 'ל': 'Lamed', 'מ': 'Mem', 'ם': 'Mem sofit', 'נ': 'Nun', 'ן': 'Nun sofit', 'ס': 'Samech',
   'ע': 'Ayin', 'פ': 'Pey', 'ף': 'Fey sofit', 'צ': 'Tzadi', 'ץ': 'Tzadi sofit', 'ק': 'Kuf', 'ר': 'Reish', 'ש': 'Shin', 'ת': 'Tav' };
@@ -756,24 +779,27 @@ const SP_ROUND = 10, SP_WROUND = 8;
    a: the answer. A string is written for him; { f, alt, lab } is a blank Jack fills in.
    tiles: the same answer cut into pieces for Build the Answer (must read the same as a).
    en / aen: the question and answer in English (shown when English help is on).
+   core: true = on the teacher's shorter FINAL review sheet (Dec 31, 2026), with her new answers. The levels,
+   Today's Practice and the Boss test use these. The rest are from her first, longer sheet and come up only
+   as extra practice once every core question is ready.
    ============================================================ */
 const SHEET = [
-  { n: 1, q: [{ w: 'מָה', x: true }, { w: 'קָרָה' }, { w: 'לִסְדוֹם' }, { w: 'וַעֲמֹרָה' }],
-    en: '<b>What</b> happened to Sedom and Amora?', aen: 'Hashem rained down burning sulphur and fire on them and turned over the cities.',
-    a: ['ה׳ הִמְטִיר עֲלֵיהֶם', { f: 'גָּפְרִית וָאֵשׁ', alt: ['גֶּשֶׁם וְרוּחַ', 'בָּרָד וְקֶרַח'], lab: 'Q1: what Hashem rained down' }, 'וְהָפַךְ אֶת הֶעָרִים'],
-    tiles: ['ה׳ הִמְטִיר', 'עֲלֵיהֶם', 'גָּפְרִית וָאֵשׁ', 'וְהָפַךְ', 'אֶת הֶעָרִים'] },
-  { n: 2, q: [{ w: 'אֵיפֹה', x: true }, { w: 'יָשַׁב' }, { w: 'לוֹט' }, { w: 'בְּאוֹתוֹ' }, { w: 'זְמַן' }],
-    en: '<b>Where</b> was Lot sitting at that time?', aen: 'Lot was sitting at the gate of Sedom, because that very day they had made him a judge.',
-    a: ['לוֹט יָשַׁב', { f: 'בְּשַׁעַר סְדוֹם', alt: ['עַל הַגַּג', 'בַּשָּׂדֶה'], lab: 'Q2: where Lot was sitting' }, 'כִּי בְּאוֹתוֹ יוֹם מִנּוּ אוֹתוֹ לְשׁוֹפֵט'],
-    tiles: ['לוֹט יָשַׁב', 'בְּשַׁעַר סְדוֹם', 'כִּי בְּאוֹתוֹ יוֹם', 'מִנּוּ אוֹתוֹ', 'לְשׁוֹפֵט'] },
-  { n: 3, q: [{ w: 'לָמָּה', x: true }, { w: 'לוֹט' }, { w: 'אָמַר' }, { w: 'לָסוּר' }, { w: 'לַבַּיִת' }, { w: 'שֶׁלּוֹ' }],
-    en: '<b>Why</b> did Lot tell them to turn in to his house?', aen: 'Lot told them to come to his house because he wanted to do the mitzvah of welcoming guests.',
-    a: ['לוֹט אָמַר לָסוּר לַבַּיִת שֶׁלּוֹ', { f: 'כִּי רָצָה לְהַכְנִיס אוֹרְחִים', alt: ['כִּי הָיָה קַר בַּחוּץ', 'כִּי רָצָה לָתֵת לָהֶם כֶּסֶף'], lab: 'Q3: why Lot invited them in' }],
-    tiles: ['לוֹט אָמַר', 'לָסוּר', 'לַבַּיִת שֶׁלּוֹ', 'כִּי רָצָה', 'לְהַכְנִיס אוֹרְחִים'] },
-  { n: 4, q: [{ w: 'מָה', x: true }, { w: 'קָרָה' }, { w: 'לְאֵשֶׁת' }, { w: 'לוֹט' }, { w: 'וְלָמָּה', x: true }, { w: 'זֶה' }, { w: 'הָיָה' }, { w: 'הָעֹנֶשׁ' }, { w: 'שֶׁלָּהּ' }],
-    en: '<b>What</b> happened to Lot’s wife, <b>and why</b> was that her punishment?', aen: 'She looked behind her and became a pillar of salt. Rashi: she sinned with salt, so she was punished with salt.',
-    a: ['אֵשֶׁת לוֹט', { f: 'הִבִּיטָה אַחֲרֶיהָ וְנַעֲשְׂתָה נְצִיב מֶלַח', alt: ['בָּרְחָה לְצוֹעַר', 'נִשְׁאֲרָה בִּסְדוֹם'], lab: 'Q4: what happened to Lot’s wife' }, 'כִּי', { f: 'בְּמֶלַח חָטְאָה וּבְמֶלַח נֶעֶנְשָׁה', alt: ['לֹא רָצְתָה לִבְרֹחַ', 'צָחֲקָה עַל הַמַּלְאָכִים'], lab: 'Q4: why salt was her punishment' }],
-    tiles: ['אֵשֶׁת לוֹט', 'הִבִּיטָה אַחֲרֶיהָ', 'וְנַעֲשְׂתָה נְצִיב מֶלַח', 'כִּי', 'בְּמֶלַח חָטְאָה', 'וּבְמֶלַח נֶעֶנְשָׁה'] },
+  { n: 1, core: true, q: [{ w: 'מָה', x: true }, { w: 'קָרָה', x: true }, { w: 'לִסְדוֹם' }, { w: 'וַעֲמֹרָה' }],
+    en: '<b>What happened</b> to Sedom and Amora?', aen: 'Hashem destroyed Sedom and Amora.',
+    a: ['ה׳', { f: 'שִׁחֵת', alt: ['הִצִּיל', 'בָּנָה'], lab: 'Q1: what Hashem did to Sedom' }, 'אֶת סְדוֹם וַעֲמֹרָה'],
+    tiles: ['ה׳', 'שִׁחֵת', 'אֶת סְדוֹם', 'וַעֲמֹרָה'] },
+  { n: 2, core: true, q: [{ w: 'אֵיפֹה', x: true }, { w: 'יָשַׁב' }, { w: 'לוֹט' }, { w: 'בְּאוֹתוֹ' }, { w: 'זְמַן' }],
+    en: '<b>Where</b> was Lot sitting at that time?', aen: 'Lot was sitting at that time at the gate of Sedom.',
+    a: ['לוֹט יָשַׁב בְּאוֹתוֹ זְמַן', { f: 'בְּשַׁעַר סְדוֹם', alt: ['עַל הַגַּג', 'בַּשָּׂדֶה'], lab: 'Q2: where Lot was sitting' }],
+    tiles: ['לוֹט יָשַׁב', 'בְּאוֹתוֹ זְמַן', 'בְּשַׁעַר', 'סְדוֹם'] },
+  { n: 3, core: true, q: [{ w: 'לָמָּה', x: true }, { w: 'לוֹט' }, { w: 'אָמַר' }, { w: 'לָסוּר' }, { w: 'לַבַּיִת' }, { w: 'שֶׁלּוֹ' }],
+    en: '<b>Why</b> did Lot tell them to sneak into his house?', aen: 'Lot told them to sneak into his house because guests were not allowed in Sedom.',
+    a: ['לוֹט אָמַר לָסוּר לַבַּיִת שֶׁלּוֹ', { f: 'כִּי אָסוּר אוֹרְחִים בִּסְדוֹם', alt: ['כִּי הָיָה קַר בַּחוּץ', 'כִּי רָצָה לָתֵת לָהֶם כֶּסֶף'], lab: 'Q3: why Lot said to sneak in' }],
+    tiles: ['לוֹט אָמַר', 'לָסוּר', 'לַבַּיִת שֶׁלּוֹ', 'כִּי אָסוּר', 'אוֹרְחִים בִּסְדוֹם'] },
+  { n: 4, core: true, q: [{ w: 'מָה', x: true }, { w: 'קָרָה', x: true }, { w: 'לְאֵשֶׁת' }, { w: 'לוֹט' }, { w: 'וְלָמָּה', x: true }, { w: 'זֶה' }, { w: 'הָיָה' }, { w: 'הָעֹנֶשׁ' }, { w: 'שֶׁלָּהּ' }],
+    en: '<b>What happened</b> to Lot’s wife, <b>and why</b> was that her punishment?', aen: 'Lot’s wife turned into a pillar of salt because she sinned with salt.',
+    a: ['אֵשֶׁת לוֹט', { f: 'הָפְכָה לִנְצִיב מֶלַח', alt: ['בָּרְחָה לְצוֹעַר', 'נִשְׁאֲרָה בִּסְדוֹם'], lab: 'Q4: what happened to Lot’s wife' }, 'כִּי', { f: 'הִיא חָטְאָה עִם מֶלַח', alt: ['הִיא לֹא רָצְתָה לִבְרֹחַ', 'הִיא צָחֲקָה עַל הַמַּלְאָכִים'], lab: 'Q4: why salt was her punishment' }],
+    tiles: ['אֵשֶׁת לוֹט', 'הָפְכָה', 'לִנְצִיב מֶלַח', 'כִּי', 'הִיא חָטְאָה', 'עִם מֶלַח'] },
   { n: 5, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'רָצוּ' }, { w: 'לַעֲזֹב' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
     en: '<b>Who</b> did not want to leave Sedom?', aen: 'Lot’s sons-in-law did not want to leave Sedom.',
     a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים', 'אַנְשֵׁי צוֹעַר'], lab: 'Q5: who would not leave Sedom' }, 'לֹא רָצוּ לַעֲזֹב אֶת סְדוֹם'],
@@ -798,26 +824,26 @@ const SHEET = [
     en: '<b>Who</b> thought that Lot was making a joke?', aen: 'Lot’s sons-in-law thought he was making a joke.',
     a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים', 'אַנְשֵׁי סְדוֹם'], lab: 'Q10: who thought Lot was joking' }, 'חָשְׁבוּ שֶׁלּוֹט עוֹשֶׂה צְחוֹק'],
     tiles: ['הַחֲתָנִים שֶׁל לוֹט', 'חָשְׁבוּ', 'שֶׁלּוֹט', 'עוֹשֶׂה צְחוֹק'] },
-  { n: 11, q: [{ w: 'לְאֵיפֹה', x: true }, { w: 'רָצָה' }, { w: 'לוֹט' }, { w: 'לִבְרֹחַ' }],
-    en: '<b>Where</b> did Lot want to run away to?', aen: 'Lot wanted to run to Tzoar, a little city.',
-    a: ['לוֹט רָצָה לִבְרֹחַ', { f: 'לְצוֹעַר,', alt: ['לְהַר חֶבְרוֹן,', 'לַעֲמֹרָה,'], lab: 'Q11: where Lot ran to' }, 'עִיר קְטַנָּה'],
-    tiles: ['לוֹט רָצָה', 'לִבְרֹחַ', 'לְצוֹעַר,', 'עִיר קְטַנָּה'] },
-  { n: 12, q: [{ w: 'לָמָּה', x: true }, { w: 'ה׳' }, { w: 'הִצִּיל' }, { w: 'אֶת' }, { w: 'לוֹט' }],
-    en: '<b>Why</b> did Hashem save Lot?', aen: 'Hashem saved Lot in the zechus of Avraham — “and Hashem remembered Avraham.”',
+  { n: 11, core: true, q: [{ w: 'לְאֵיפֹה', x: true }, { w: 'רָצָה' }, { w: 'לוֹט' }, { w: 'לִבְרֹחַ' }],
+    en: '<b>Where</b> did Lot want to run away to?', aen: 'Lot wanted to run away to Tzoar.',
+    a: ['לוֹט רָצָה לִבְרֹחַ', { f: 'לְצוֹעַר', alt: ['לְחֶבְרוֹן', 'לַעֲמֹרָה'], lab: 'Q11: where Lot ran to' }],
+    tiles: ['לוֹט', 'רָצָה', 'לִבְרֹחַ', 'לְצוֹעַר'] },
+  { n: 12, core: true, q: [{ w: 'לָמָּה', x: true }, { w: 'ה׳' }, { w: 'הִצִּיל' }, { w: 'אֶת' }, { w: 'לוֹט' }],
+    en: '<b>Why</b> did Hashem save Lot?', aen: 'Hashem saved Lot in the zechus of Avraham.',
     a: ['ה׳ הִצִּיל אֶת לוֹט', { f: 'בִּזְכוּת אַבְרָהָם', alt: ['בִּזְכוּת הַחֲתָנִים', 'כִּי הוּא הָיָה שׁוֹפֵט'], lab: 'Q12: why Hashem saved Lot' }],
     tiles: ['ה׳ הִצִּיל', 'אֶת לוֹט', 'בִּזְכוּת אַבְרָהָם'] },
-  { n: 13, q: [{ w: 'לָמָּה', x: true }, { w: 'לוֹט' }, { w: 'לֹא' }, { w: 'מִהֵר' }],
-    en: '<b>Why</b> didn’t Lot hurry?', aen: 'Rashi: Lot did not hurry because he wanted to save his money.',
-    a: ['לוֹט לֹא מִהֵר', { f: 'כִּי רָצָה לְהַצִּיל אֶת הַמָּמוֹן שֶׁלּוֹ', alt: ['כִּי הָיָה עָיֵף מְאֹד', 'כִּי חִכָּה לְאַבְרָהָם'], lab: 'Q13: why Lot did not hurry' }],
-    tiles: ['לוֹט לֹא מִהֵר', 'כִּי רָצָה', 'לְהַצִּיל', 'אֶת הַמָּמוֹן שֶׁלּוֹ'] },
-  { n: 14, q: [{ w: 'מִי', x: true }, { w: 'יוֹשֵׁב' }, { w: 'עַל' }, { w: 'הָהָר' }],
-    en: '<b>Who</b> was sitting on the mountain?', aen: 'Rashi: Avraham was on the mountain.',
+  { n: 13, core: true, q: [{ w: 'לָמָּה', x: true }, { w: 'לוֹט' }, { w: 'לֹא' }, { w: 'מִהֵר' }],
+    en: '<b>Why</b> didn’t Lot hurry?', aen: 'Lot did not hurry because he was gathering his belongings.',
+    a: ['לוֹט לֹא מִהֵר', { f: 'כִּי הוּא אָסַף אֶת הָרְכוּשׁ שֶׁלּוֹ', alt: ['כִּי הוּא הָיָה עָיֵף מְאֹד', 'כִּי הוּא חִכָּה לְאַבְרָהָם'], lab: 'Q13: why Lot did not hurry' }],
+    tiles: ['לוֹט', 'לֹא מִהֵר', 'כִּי הוּא', 'אָסַף', 'אֶת הָרְכוּשׁ שֶׁלּוֹ'] },
+  { n: 14, core: true, q: [{ w: 'מִי', x: true }, { w: 'יוֹשֵׁב' }, { w: 'עַל' }, { w: 'הָהָר' }],
+    en: '<b>Who</b> was sitting on the mountain?', aen: 'Avraham was sitting on the mountain.',
     a: [{ f: 'אַבְרָהָם', alt: ['גַּבְרִיאֵל', 'לוֹט'], lab: 'Q14: who was on the mountain' }, 'יוֹשֵׁב עַל הָהָר'],
     tiles: ['אַבְרָהָם', 'יוֹשֵׁב', 'עַל הָהָר'] },
-  { n: 15, q: [{ w: 'לָמָּה', x: true }, { w: 'לָקַח' }, { w: 'לַמַּלְאָכִים' }, { w: 'הַרְבֵּה' }, { w: 'זְמַן' }, { w: 'לָלֶכֶת' }, { w: 'מֵחֶבְרוֹן' }, { w: 'לִסְדוֹם' }],
-    en: '<b>Why</b> did it take the malachim so long to walk from Chevron to Sedom?', aen: 'They were malachim of mercy, and they waited in case Avraham would manage to protect Sedom.',
-    a: ['הֵם הָיוּ מַלְאֲכֵי רַחֲמִים', 'וְחִכּוּ', { f: 'אוּלַי אַבְרָהָם יַצְלִיחַ לְהָגֵן עַל סְדוֹם', alt: ['אוּלַי יֵרֵד גֶּשֶׁם', 'אוּלַי יָבוֹאוּ עוֹד אוֹרְחִים'], lab: 'Q15: why the malachim came slowly' }],
-    tiles: ['הֵם הָיוּ', 'מַלְאֲכֵי רַחֲמִים', 'וְחִכּוּ', 'אוּלַי אַבְרָהָם', 'יַצְלִיחַ לְהָגֵן', 'עַל סְדוֹם'] },
+  { n: 15, core: true, q: [{ w: 'לָמָּה', x: true }, { w: 'לָקַח' }, { w: 'לַמַּלְאָכִים' }, { w: 'הַרְבֵּה' }, { w: 'זְמַן' }, { w: 'לָלֶכֶת' }, { w: 'מֵחֶבְרוֹן' }, { w: 'לִסְדוֹם' }],
+    en: '<b>Why</b> did it take the malachim so long to walk from Chevron to Sedom?', aen: 'It took the malachim a long time to walk from Chevron to Sedom because they gave Avraham time to daven to Hashem.',
+    a: ['לָקַח לַמַּלְאָכִים הַרְבֵּה זְמַן לָלֶכֶת מֵחֶבְרוֹן לִסְדוֹם', { f: 'כִּי הֵם נָתְנוּ לְאַבְרָהָם זְמַן לְהִתְפַּלֵּל לַה׳', alt: ['כִּי הֵם רָצוּ לֶאֱכֹל', 'כִּי הֵם חִכּוּ לְעוֹד אוֹרְחִים'], lab: 'Q15: why the malachim took so long' }],
+    tiles: ['לָקַח לַמַּלְאָכִים', 'הַרְבֵּה זְמַן', 'לָלֶכֶת מֵחֶבְרוֹן לִסְדוֹם', 'כִּי הֵם נָתְנוּ', 'לְאַבְרָהָם זְמַן', 'לְהִתְפַּלֵּל לַה׳'] },
   { n: 17, q: [{ w: 'מִי', x: true }, { w: 'הָיוּ' }, { w: 'הַמַּלְאָכִים' }, { w: 'שֶׁהָלְכוּ' }, { w: 'לִסְדוֹם' }],
     en: '<b>Who</b> were the malachim that went to Sedom?', aen: 'Gavriel and Refael went to Sedom.',
     a: ['הַמַּלְאָכִים שֶׁהָלְכוּ לִסְדוֹם הָיוּ', { f: 'גַּבְרִיאֵל וּרְפָאֵל', alt: ['מִיכָאֵל וְגַבְרִיאֵל', 'מִיכָאֵל וּרְפָאֵל'], lab: 'Q17: which malachim went to Sedom' }],
@@ -831,8 +857,9 @@ const SHEET = [
     a: [{ f: 'אֵשֶׁת לוֹט בִּקְשָׁה מֶלַח מֵהַשְּׁכֵנִים', alt: ['הַחֲתָנִים סִפְּרוּ לָהֶם', 'הֵם רָאוּ אוֹתָם בָּרְחוֹב'], lab: 'Q19: how Sedom found out' }, 'בִּשְׁבִיל הָאוֹרְחִים'],
     tiles: ['אֵשֶׁת לוֹט', 'בִּקְשָׁה מֶלַח', 'מֵהַשְּׁכֵנִים', 'בִּשְׁבִיל הָאוֹרְחִים'] }
 ];
-/* Cross It Out walks a shorter path through the sheet, with question 16 (each malach's job, 'M') in the middle. */
-const SEQ = [0, 1, 2, 3, 'M', 5, 6, 8, 10, 11, 12, 16];
+/* The questions on the final sheet, in its order: 1-4, 11-15, then question 16 (each malach's job, 'M'). */
+const CORE = SHEET.map((it, i) => it.core ? i : -1).filter(i => i >= 0);
+const SEQ = [...CORE, 'M'];
 const MQ = 'מָה הָיָה הַתַּפְקִיד שֶׁל כָּל מַלְאָךְ?', MQ_EN = '<b>What</b> was each malach’s job?';
 const MALACHIM = [
   { k: 'א', name: 'גַּבְרִיאֵל', eng: 'Gavriel', job: 'לַהֲפֹךְ אֶת סְדוֹם', jen: 'to destroy Sedom' },
@@ -840,16 +867,16 @@ const MALACHIM = [
 ];
 const MAL_DECOY = 'לְבַשֵּׂר לְאַבְרָהָם עַל הַבֵּן';   /* Michael's job in perek 19 — a wrong choice here */
 const fullAnswer = it => it.tiles.join(' ') + '.';
-const mLine = m => `מַלְאָךְ ${m.k} – ${m.name} – ${m.job}.`;
+const mLine = m => `${m.name} – ${m.job}.`;
 
 /* ============================================================
    STEP 4: MORE FROM THE REVIEW SHEET (הַהִפּוּךְ, תְּחִלִּיּוֹת, סוֹפִית, מִי אֲנִי, מִי אָמַר אֶל מִי, עַל מִי נֶאֱמַר).
    ============================================================ */
 const HIPUCH = [   /* הַהִפּוּךְ: who did it (the letters at the start, and וּ at the end) + what they did, in the past */
-  { w: 'וַיֹּאמְרוּ', pre: 'וַיֹּ', mid: 'אמְר', end: 'וּ', who: 'הֵם', past: 'אָמְרוּ', en: 'said' },
-  { w: 'וַיִּקְרְאוּ', pre: 'וַיִּ', mid: 'קְרְא', end: 'וּ', who: 'הֵם', past: 'קָרְאוּ', en: 'called' },
-  { w: 'וַיִּשְׁלְחוּ', pre: 'וַיִּ', mid: 'שְׁלְח', end: 'וּ', who: 'הֵם', past: 'שָׁלְחוּ', en: 'sent' },
-  { w: 'וַיֵּצֵא', pre: 'וַיֵּ', mid: 'צֵא', end: '', who: 'הוּא', past: 'יָצָא', en: 'went out' },
+  { w: 'וַיֹּאמְרוּ', core: true, pre: 'וַיֹּ', mid: 'אמְר', end: 'וּ', who: 'הֵם', past: 'אָמְרוּ', en: 'said' },
+  { w: 'וַיִּקְרְאוּ', core: true, pre: 'וַיִּ', mid: 'קְרְא', end: 'וּ', who: 'הֵם', past: 'קָרְאוּ', en: 'called' },
+  { w: 'וַיִּשְׁלְחוּ', core: true, pre: 'וַיִּ', mid: 'שְׁלְח', end: 'וּ', who: 'הֵם', past: 'שָׁלְחוּ', en: 'sent' },
+  { w: 'וַיֵּצֵא', core: true, pre: 'וַיֵּ', mid: 'צֵא', end: '', who: 'הוּא', past: 'יָצָא', en: 'went out' },
   { w: 'וַיַּהֲפֹךְ', pre: 'וַיַּ', mid: 'הֲפֹךְ', end: '', who: 'הוּא', past: 'הָפַךְ', en: 'turned over (destroyed)' },
   { w: 'וַתְּהִי', pre: 'וַתְּ', mid: 'הִי', end: '', who: 'הִיא', past: 'הָיְתָה', en: 'became' },
   { w: 'וַיַּשְׁכֵּם', pre: 'וַיַּ', mid: 'שְׁכֵּם', end: '', who: 'הוּא', past: 'הִשְׁכִּים', en: 'got up early' },
@@ -857,7 +884,7 @@ const HIPUCH = [   /* הַהִפּוּךְ: who did it (the letters at the start
   { w: 'וַיִּזְכֹּר', pre: 'וַיִּ', mid: 'זְכֹּר', end: '', who: 'הוּא', past: 'זָכַר', en: 'remembered' }
 ];
 const WHO_EN = { 'הוּא': 'He', 'הֵם': 'They', 'הִיא': 'She' };
-const HIPUCH_RULE = 'וַיִּ means הוּא (he), וַתְּ means הִיא (she), and a וּ at the end means הֵם (they).';
+const HIPUCH_RULE = 'וַיִּ at the start and וּ at the end = הֵם (they). Only וַיִּ = הוּא (he).';
 const TCHILIYOT = [   /* תְּחִלִּיּוֹת: the letters added at the beginning, and what they mean */
   { w: 'כְּהוֹצִיאָם', pre: 'כְּ', rest: 'הוֹצִיאָם', pl: 'כ', pm: 'like, when', en: 'when they took them out' },
   { w: 'הַחוּצָה', pre: 'הַ', rest: 'חוּצָה', pl: 'ה', pm: 'the', en: 'outside' },
@@ -870,15 +897,15 @@ const TCHILIYOT = [   /* תְּחִלִּיּוֹת: the letters added at the be
   { w: 'מֵהַשְּׁכֵנִים', pre: 'מֵ', rest: 'הַשְּׁכֵנִים', pl: 'מ', pm: 'from', en: 'from the neighbors' }
 ];
 const PRE_POOL = ['from', 'and', 'the', 'to, for', 'I will', 'like, when', 'in, with', 'you will', 'he will', 'we will'];
-const SOFIYOT = [   /* סוֹפִית: the letters added at the end = שֶׁלִּי, שֶׁלְּךָ, שֶׁלּוֹ, שֶׁלָּהּ, שֶׁלָּנוּ */
-  { w: 'אִשְׁתִּי', rest: 'אִשְׁתִּ', suf: 'י', sh: 'שֶׁלִּי', sm: 'my, mine', en: 'my wife' },
-  { w: 'בֵּיתֶךָ', rest: 'בֵּיתֶ', suf: 'ךָ', sh: 'שֶׁלְּךָ', sm: 'yours', en: 'your house' },
-  { w: 'חֲתָנָיו', rest: 'חֲתָנָ', suf: 'יו', sh: 'שֶׁלּוֹ', sm: 'his', en: 'his sons-in-law' },
-  { w: 'בְּיָדָהּ', rest: 'בְּיָדָ', suf: 'הּ', sh: 'שֶׁלָּהּ', sm: 'hers', en: 'in her hand' },
-  { w: 'צַעֲקָתֵנוּ', rest: 'צַעֲקָתֵ', suf: 'נוּ', sh: 'שֶׁלָּנוּ', sm: 'ours', en: 'our cry' },
-  { w: 'וּבְנוֹתֶיךָ', rest: 'וּבְנוֹתֶ', suf: 'יךָ', sh: 'שֶׁלְּךָ', sm: 'yours', en: 'and your daughters' },
-  { w: 'וּבָנֶיךָ', rest: 'וּבָנֶ', suf: 'יךָ', sh: 'שֶׁלְּךָ', sm: 'yours', en: 'and your sons' },
-  { w: 'אִשְׁתְּךָ', rest: 'אִשְׁתְּ', suf: 'ךָ', sh: 'שֶׁלְּךָ', sm: 'yours', en: 'your wife' }
+const SOFIYOT = [   /* סוֹפִית: highlight the ending, say it in Hebrew (שֶׁלִּי...) and in English, like the sheet */
+  { w: 'אִשְׁתִּי', rest: 'אִשְׁתִּ', suf: 'י', sh: 'שֶׁלִּי', sm: 'my', en: 'my wife' },
+  { w: 'בֵּיתֵךְ', rest: 'בֵּיתֵ', suf: 'ךְ', sh: 'שֶׁלָּךְ', sm: 'your', en: 'your house' },
+  { w: 'חֲתָנָיו', rest: 'חֲתָנָי', suf: 'ו', sh: 'שֶׁלּוֹ', sm: 'his', en: 'his sons-in-law' },
+  { w: 'בְּיָדָהּ', rest: 'בְּיָדָ', suf: 'הּ', sh: 'שֶׁלָּהּ', sm: 'her', en: 'in her hand' },
+  { w: 'צַעֲקָתֵנוּ', rest: 'צַעֲקָתֵ', suf: 'נוּ', sh: 'שֶׁלָּנוּ', sm: 'our', en: 'our cry' },
+  { w: 'וּבְנוֹתֶיךָ', rest: 'וּבְנוֹתֶי', suf: 'ךָ', sh: 'שֶׁלְּךָ', sm: 'your', en: 'and your daughters' },
+  { w: 'וּבָנֶיךָ', rest: 'וּבָנֶי', suf: 'ךָ', sh: 'שֶׁלְּךָ', sm: 'your', en: 'and your sons' },
+  { w: 'אִשְׁתְּךָ', rest: 'אִשְׁתְּ', suf: 'ךָ', sh: 'שֶׁלְּךָ', sm: 'your', en: 'your wife' }
 ];
 const MIMI = [   /* מִי אֲנִי */
   { s: 'רָצָה לִשְׁמֹר עַל הָאוֹרְחִים שֶׁלּוֹ', en: 'I wanted to protect my guests.', a: 'לוֹט' },
@@ -908,6 +935,9 @@ const TF = [   /* עַל מִי נֶאֱמַר? */
 const TF_POOL = ['אֵשֶׁת לוֹט', 'הֶעָשָׁן שֶׁל סְדוֹם', 'ה׳', 'אַבְרָהָם'];
 /* What each Hebrew word means, for tap-a-word. */
 const GLOSS = {
+  'שִׁחֵת': 'destroyed', 'בָּנָה': 'built', 'אָסוּר': 'not allowed', 'הָפְכָה': 'turned into', 'לִנְצִיב': 'into a pillar of',
+  'לְחֶבְרוֹן': 'to Chevron', 'אָסַף': 'gathered', 'הָרְכוּשׁ': 'the belongings', 'רְכוּשׁ': 'belongings', 'לְהִתְפַּלֵּל': 'to daven', 'לַה׳': 'to Hashem',
+  'לֶאֱכֹל': 'to eat', 'חִכּוּ': 'waited', 'לְעוֹד': 'for more', 'בֵּיתֵךְ': 'your house', 'שֶׁלָּךְ': 'your, yours', 'אֶל': 'to',
   'מִי': 'who', 'מָה': 'what', 'לָמָּה': 'why', 'מַדּוּעַ': 'why', 'אֵיפֹה': 'where', 'לְאֵיפֹה': 'to where',
   'אֵיךְ': 'how', 'מִמִּי': 'from whom', 'וְלָמָּה': 'and why', 'הֵם': 'they', 'הוּא': 'he', 'הִיא': 'she',
   'ה׳': 'Hashem', 'לוֹט': 'Lot', 'אַבְרָהָם': 'Avraham', 'מֵאַבְרָהָם': 'from Avraham', 'לְאַבְרָהָם': 'to Avraham',
@@ -920,7 +950,7 @@ const GLOSS = {
   'יָשַׁב': 'sat', 'יוֹשֵׁב': 'is sitting', 'בְּאוֹתוֹ': 'at that same', 'זְמַן': 'time', 'יוֹם': 'day',
   'בְּשַׁעַר': 'at the gate of', 'שַׁעַר': 'gate', 'מִנּוּ': 'they appointed', 'אוֹתוֹ': 'him', 'לְשׁוֹפֵט': 'as a judge',
   'שׁוֹפֵט': 'a judge', 'הַגַּג': 'the roof', 'בַּשָּׂדֶה': 'in the field', 'עַל': 'on, about', 'כִּי': 'because',
-  'אָמַר': 'said', 'לָסוּר': 'to turn in (to stop by)', 'לַבַּיִת': 'to the house', 'בַּיִת': 'house', 'שֶׁלּוֹ': 'his',
+  'אָמַר': 'said', 'לָסוּר': 'to sneak in (to turn in)', 'לַבַּיִת': 'to the house', 'בַּיִת': 'house', 'שֶׁלּוֹ': 'his',
   'רָצָה': 'wanted', 'רָצוּ': 'they wanted', 'רָצְתָה': 'she wanted', 'לְהַכְנִיס': 'to bring in', 'אוֹרְחִים': 'guests',
   'הָאוֹרְחִים': 'the guests', 'הַכְנָסַת': 'bringing in', 'מִצְוַת': 'the mitzvah of', 'מִצְוָה': 'mitzvah',
   'קַר': 'cold', 'בַּחוּץ': 'outside', 'לָתֵת': 'to give', 'לָהֶם': 'to them', 'כֶּסֶף': 'money',
@@ -978,11 +1008,21 @@ const GLOSS = {
 };
 /* Nicer English for whole pieces (answer choices and tiles). */
 const PHRASES = {
+  'כִּי אָסוּר אוֹרְחִים בִּסְדוֹם': 'because guests were not allowed in Sedom', 'כִּי אָסוּר': 'because not allowed', 'אוֹרְחִים בִּסְדוֹם': 'guests in Sedom',
+  'בְּאוֹתוֹ זְמַן': 'at that time', 'בְּשַׁעַר': 'at the gate of', 'לִנְצִיב מֶלַח': 'into a pillar of salt', 'הָפְכָה לִנְצִיב מֶלַח': 'turned into a pillar of salt',
+  'הִיא חָטְאָה': 'she sinned', 'עִם מֶלַח': 'with salt', 'הִיא חָטְאָה עִם מֶלַח': 'she sinned with salt', 'הִיא לֹא רָצְתָה לִבְרֹחַ': 'she did not want to run away',
+  'הִיא צָחֲקָה עַל הַמַּלְאָכִים': 'she laughed at the malachim', 'לֹא מִהֵר': 'did not hurry', 'כִּי הוּא': 'because he',
+  'אֶת הָרְכוּשׁ שֶׁלּוֹ': 'his belongings', 'כִּי הוּא אָסַף אֶת הָרְכוּשׁ שֶׁלּוֹ': 'because he was gathering his belongings',
+  'כִּי הוּא הָיָה עָיֵף מְאֹד': 'because he was very tired', 'כִּי הוּא חִכָּה לְאַבְרָהָם': 'because he waited for Avraham',
+  'לָקַח לַמַּלְאָכִים': 'it took the malachim', 'הַרְבֵּה זְמַן': 'a lot of time', 'לָלֶכֶת מֵחֶבְרוֹן לִסְדוֹם': 'to walk from Chevron to Sedom',
+  'כִּי הֵם נָתְנוּ': 'because they gave', 'לְאַבְרָהָם זְמַן': 'Avraham time', 'לְהִתְפַּלֵּל לַה׳': 'to daven to Hashem',
+  'כִּי הֵם נָתְנוּ לְאַבְרָהָם זְמַן לְהִתְפַּלֵּל לַה׳': 'because they gave Avraham time to daven to Hashem',
+  'כִּי הֵם רָצוּ לֶאֱכֹל': 'because they wanted to eat', 'כִּי הֵם חִכּוּ לְעוֹד אוֹרְחִים': 'because they waited for more guests', 'שֶׁלָּךְ': 'your',
   'ה׳': 'Hashem', 'ה׳ הִמְטִיר': 'Hashem rained down', 'גָּפְרִית וָאֵשׁ': 'burning sulphur and fire',
   'וְהָפַךְ': 'and turned over', 'אֶת הֶעָרִים': 'the cities', 'גֶּשֶׁם וְרוּחַ': 'rain and wind', 'בָּרָד וְקֶרַח': 'hail and ice',
   'לוֹט יָשַׁב': 'Lot sat', 'בְּשַׁעַר סְדוֹם': 'at the gate of Sedom', 'כִּי בְּאוֹתוֹ יוֹם': 'because on that very day',
   'מִנּוּ אוֹתוֹ': 'they appointed him', 'לְשׁוֹפֵט': 'as a judge', 'עַל הַגַּג': 'on the roof', 'בַּשָּׂדֶה': 'in the field',
-  'לוֹט אָמַר': 'Lot said', 'לָסוּר': 'to turn in', 'לַבַּיִת שֶׁלּוֹ': 'to his house', 'כִּי רָצָה': 'because he wanted',
+  'לוֹט אָמַר': 'Lot said', 'לָסוּר': 'to sneak in', 'לַבַּיִת שֶׁלּוֹ': 'to his house', 'כִּי רָצָה': 'because he wanted',
   'לְהַכְנִיס אוֹרְחִים': 'to bring in guests', 'כִּי רָצָה לְהַכְנִיס אוֹרְחִים': 'because he wanted to welcome guests',
   'כִּי הָיָה קַר בַּחוּץ': 'because it was cold outside', 'כִּי רָצָה לָתֵת לָהֶם כֶּסֶף': 'because he wanted to give them money',
   'אֵשֶׁת לוֹט': 'Lot’s wife', 'הִבִּיטָה אַחֲרֶיהָ': 'looked behind her', 'וְנַעֲשְׂתָה נְצִיב מֶלַח': 'and became a pillar of salt',
@@ -1029,7 +1069,7 @@ const PHRASES = {
   'הוּא': 'he', 'הֵם': 'they', 'הִיא': 'she',
   'אָמְרוּ': 'said', 'קָרְאוּ': 'called', 'שָׁלְחוּ': 'sent', 'יָצָא': 'went out', 'הָפַךְ': 'turned over',
   'הָיְתָה': 'became', 'הִשְׁכִּים': 'got up early', 'הִשְׁקִיף': 'looked out', 'זָכַר': 'remembered',
-  'שֶׁלּוֹ': 'his', 'שֶׁלְּךָ': 'yours', 'שֶׁלִּי': 'my, mine', 'שֶׁלָּהּ': 'hers', 'שֶׁלָּנוּ': 'ours',
+  'שֶׁלּוֹ': 'his', 'שֶׁלְּךָ': 'your', 'שֶׁלִּי': 'my', 'שֶׁלָּהּ': 'her', 'שֶׁלָּנוּ': 'our',
   'הַמַּלְאָכִים אֶל לוֹט': 'the malachim to Lot', 'לוֹט אֶל אַנְשֵׁי סְדוֹם': 'Lot to the people of Sedom',
   'אַנְשֵׁי סְדוֹם אֶל לוֹט': 'the people of Sedom to Lot', 'לוֹט אֶל הַחֲתָנִים': 'Lot to his sons-in-law',
   'אֵשֶׁת לוֹט': 'Lot’s wife', 'הֶעָשָׁן שֶׁל סְדוֹם': 'the smoke of Sedom'
@@ -1059,7 +1099,7 @@ function logAnswer(rec) {
   touchPlayer();
   try { const a = JSON.parse(localStorage.getItem('jacklog') || '[]'); a.push(Object.assign({ t: Date.now(), game: 'chumash19' }, rec)); if (a.length > 3000) a.splice(0, a.length - 3000); localStorage.setItem('jacklog', JSON.stringify(a)); } catch (e) {} }
 const readLog = () => { try { return JSON.parse(localStorage.getItem('jacklog') || '[]'); } catch (e) { return []; } };
-const SKILL_LABEL = {}; CHUMASH_TEST.sections.forEach(sec => sec.skills.forEach(k => { SKILL_LABEL[k[0]] = k[1]; }));
+const SKILL_LABEL = {}; [...CHUMASH_TEST.sections, ...CHUMASH_TEST.extra].forEach(sec => sec.skills.forEach(k => { SKILL_LABEL[k[0]] = k[1]; }));
 /* A test question was answered: ok = right on the first try. help = English help on, or a word was tapped. */
 function logSkill(skill, ok, src) {
   const help = !testMode && (helper || tapped);
@@ -1212,7 +1252,8 @@ function home() {
       <button class="iconbtn" id="sndBtn" aria-label="Sound on or off">${soundOn ? '🔊' : '🔈'}</button></div>
     <div class="hero">
       <div class="t he" lang="he">פָּרָשַׁת וַיֵּרָא</div>
-      <div class="s he" lang="he">פֶּרֶק יט · דַּפֵּי חֲזָרָה</div>
+      <div class="s he" lang="he">פֶּרֶק יט · דַּף חֲזָרָה</div>
+      <div class="newsheet">✏️ Now with Morah’s new review sheet!</div>
       ${countdownHTML()}
     </div>
     ${playerCardHTML(pts)}
@@ -1357,7 +1398,7 @@ function flipDraw() {
 }
 function startWordMatch() {
   const set = [];
-  for (const v of shuffle(VOCAB)) { if (!set.some(o => o.en === v.en)) set.push(v); if (set.length === 6) break; }
+  for (const v of [...shuffle(VOCAB.filter(isCoreWord)).slice(0, 5), ...shuffle(VOCAB)]) { if (!set.some(o => o.en === v.en)) set.push(v); if (set.length === 6) break; }
   W = { set, left: shuffle(set), right: shuffle(set), sel: null, done: new Set(), mistakes: 0 };
   wordMatchDraw();
 }
@@ -1421,19 +1462,28 @@ function answerKey() {
       <div class="ans he" lang="he" hidden>${ansHtml}</div><div class="en ansen" hidden>${enHtml}</div>
       <button class="ghost reveal">Show the answer</button>
     </div>`;
+  /* one panel for a word page: every row, with its answers hidden until he taps */
+  const wordKey = (title, he, rows) => `
+    <div class="panel"><div class="qnum">${title} <bdi class="he" lang="he">${he}</bdi></div>
+      ${rows.map(r => `<div class="wk"><div class="he" lang="he">${r[0]}</div>${r[3] ? `<div class="en">${esc(r[3])}</div>` : ''}<div class="ans" hidden><bdi class="he" lang="he">${r[1]}</bdi>${r[2] ? ` = ${esc(r[2])}` : ''}</div></div>`).join('')}
+      <button class="ghost reveal">Show the answers</button>
+    </div>`;
   app.innerHTML = topbar('Answer Key') + `
     <div class="say" style="margin-top:0">Read the question. Say the whole answer out loud. Then tap to check.</div>
     <div class="actions" style="margin:0 0 14px"><button class="ghost" id="all">Show all answers</button></div>
     ${SEQ.map(s => s === 'M'
-      ? card(4, `<div class="q he" lang="he">${hw(MQ)}</div><div class="en">${MQ_EN}</div>`,
+      ? card(15, `<div class="q he" lang="he">${hw(MQ)}</div><div class="en">${MQ_EN}</div>`,
           MALACHIM.map(m => `<div>${hw(mLine(m))}</div>`).join(''),
-          MALACHIM.map(m => `Malach ${['Aleph', 'Bet', 'Gimmel'][MALACHIM.indexOf(m)]}: ${m.eng}, ${esc(m.jen)}.`).join('<br>'))
+          MALACHIM.map(m => `${m.eng}: ${esc(m.jen)}.`).join('<br>'))
       : card(SHEET[s].n - 1, qHTML(SHEET[s], false), hw(fullAnswer(SHEET[s])), esc(SHEET[s].aen))).join('')}
+    ${wordKey('💬 Who said it to whom?', 'מִי אָמַר אֶל מִי', SAID.map(x => [x.s, x.a, '', x.en]))}
+    ${wordKey('➡️ Endings', 'סוֹפִית', SOFIYOT.map(x => [`${x.rest}<span class="mk">${x.suf}</span>`, x.sh, x.sm, '']))}
+    ${wordKey('🔄 Vav Hahipuch', 'הַהִפּוּךְ', HIPUCH.filter(x => x.core).map(x => [`<span class="mk">${x.pre}</span>${x.mid}${x.end ? `<span class="mk">${x.end}</span>` : ''}`, `${x.who} ${x.past}`, `${WHO_EN[x.who]} ${x.en}`, '']))}
     <div class="actions"><button class="btnbig" id="toCross">Play Cross It Out</button><button class="ghost" id="menu">Menu</button></div>`;
   wireTop();
   const show = (panel, animate) => {
-    const a = panel.querySelector('.ans'); if (!a.hidden) return;
-    a.hidden = false; panel.querySelector('.ansen').hidden = false; panel.querySelector('.reveal').hidden = true;
+    const a = panel.querySelectorAll('.ans, .ansen'); if (!a[0].hidden) return;
+    a.forEach(x => { x.hidden = false; }); panel.querySelector('.reveal').hidden = true;
     crossAll(panel, animate);
   };
   document.querySelectorAll('.panel').forEach(p => { p.querySelector('.reveal').onclick = () => { tick(); show(p, true); }; });
@@ -1472,7 +1522,7 @@ function crossQ() {
   Object.assign(C, { phase: 'cross', miss: false, qMiss: false, logged: false, left: nx, fills: it.a.map((a, k) => typeof a === 'string' ? -1 : k).filter(k => k >= 0), fi: 0, newK: -1 });
   app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${SEQ.length}</span>` + comboPill) + crossDots() + `
     <div class="panel" id="panel"><div class="qnum">Question ${it.n}</div>${qHTML(it, nx > 0)}<div class="ans he" lang="he" id="ans" hidden></div><div class="en" id="ansen" hidden></div></div>
-    <div class="say" id="say">${nx > 1 ? `Cross out the ${nx} question words.` : nx ? 'Cross out the question word.' : 'No question word to cross out here!'}</div>
+    <div class="say" id="say">${nx > 1 ? `Cross out the ${nx} words Morah crosses out.` : nx ? 'Cross out the question word.' : 'No question word to cross out here!'}</div>
     <div class="opts" id="opts"></div>`;
   wireTop();
   document.querySelectorAll('button.qw').forEach(b => b.onclick = () => tapWord(b));
@@ -1489,13 +1539,13 @@ function tapWord(b) {
     crossStep(!C.miss, `Q${it.n}: cross out ${t.w}`);
     C.left--;
     const say = $('say'); say.className = 'say yes';
-    say.innerHTML = `Yes! <bdi lang="he">${t.w}</bdi> means “${esc(GLOSS[t.w])}.” ${C.left ? 'Find the other question word.' : 'Now finish the answer.'}`;
+    say.innerHTML = `Yes! <bdi lang="he">${t.w}</bdi> means “${esc(GLOSS[t.w])}.” ${C.left ? `Find ${C.left === 1 ? 'the last one' : C.left + ' more'}.` : 'Now finish the answer.'}`;
     if (!C.left) { C.phase = 'wait'; document.querySelector('.q').classList.add('locked'); setTimeout(crossFill, 1100); }
   } else {
     nope(); C.miss = true; C.qMiss = true;
     b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 450);
     const say = $('say'); say.className = 'say no';
-    say.innerHTML = `<bdi lang="he">${t.w}</bdi> means “${esc(GLOSS[t.w] || '')},” so it stays. Find the question word!`;
+    say.innerHTML = `<bdi lang="he">${t.w}</bdi> means “${esc(GLOSS[t.w] || '')},” so it stays. Try another word!`;
   }
 }
 function crossFill() {
@@ -1535,7 +1585,7 @@ function crossFill() {
 function crossMalachim() {
   Object.assign(C, { phase: 'fill', miss: false, mi: 0 });
   app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${SEQ.length}</span>` + comboPill) + crossDots() + `
-    <div class="panel" id="panel"><div class="qnum">Question 5</div><div class="q he" lang="he">${hw(MQ)}</div><div class="en">${MQ_EN}</div><div class="ans he" lang="he" id="ans"></div></div>
+    <div class="panel" id="panel"><div class="qnum">Question 16</div><div class="q he" lang="he">${hw(MQ)}</div><div class="en">${MQ_EN}</div><div class="ans he" lang="he" id="ans"></div></div>
     <div class="say" id="say">No question word to cross out here! What was each malach’s job?</div>
     <div class="opts" id="opts"></div>`;
   wireTop();
@@ -1544,10 +1594,10 @@ function crossMalachim() {
 }
 function drawMalachim() {
   const ans = $('ans'), opts = $('opts');
-  ans.innerHTML = MALACHIM.map((m, n) => `<div>${hw(`מַלְאָךְ ${m.k} – ${m.name} –`)} ${n < C.mi ? `<span class="fill${n === C.mi - 1 ? ' new' : ''}">${hw(m.job)}.</span>` : `<span class="blank${n === C.mi ? ' cur' : ''}">?</span>`}</div>`).join('');
+  ans.innerHTML = MALACHIM.map((m, n) => `<div>${hw(`${m.name} –`)} ${n < C.mi ? `<span class="fill${n === C.mi - 1 ? ' new' : ''}">${hw(m.job)}.</span>` : `<span class="blank${n === C.mi ? ' cur' : ''}">?</span>`}</div>`).join('');
   if (C.mi >= MALACHIM.length) {
     $('panel').classList.add('ok');
-    $('say').className = 'say yes'; $('say').textContent = 'All three malachim!';
+    $('say').className = 'say yes'; $('say').textContent = 'Both malachim!';
     opts.innerHTML = `<div class="actions" style="margin-top:4px"><button class="btnbig" id="next">${nextLabel()}</button></div>`;
     $('next').onclick = () => { C.i++; crossQ(); };
     return;
@@ -1569,8 +1619,8 @@ function drawMalachim() {
 function finishCross() {
   sendLog();
   const r = C.right, n = C.total, stars = r >= n ? 3 : r >= n - 2 ? 2 : r >= n / 2 ? 1 : 0;
-  const best = store.get('bestCross2', null), isBest = best == null || r > best, run = C.bestCombo || 0;
-  if (isBest) store.set('bestCross2', r);
+  const best = store.get('bestCross3', null), isBest = best == null || r > best, run = C.bestCombo || 0;
+  if (isBest) store.set('bestCross3', r);
   const rt = logRound({ mode: 'cross', score: r, total: n, label: `${r} / ${n}` });
   C = null;
   app.innerHTML = topbar('Cross It Out') + `
@@ -1589,13 +1639,13 @@ function finishCross() {
 /* ============================================================ STEP 3c: BUILD THE ANSWER
    The question shows with its question word already crossed out. Jack taps the pieces of
    the answer in order. A wrong piece shakes; after two misses the right piece glows. */
-const BUILD_ROUND = 6;   /* a short round he will play again, instead of one long slog through all 18 */
+const BUILD_ROUND = 6;   /* a short round he will play again, instead of one long slog */
 function startBuild() {
   const seen = store.get('buildSeen', []);
-  let pool = SHEET.map((_, i) => i).filter(i => !seen.includes(i));
-  if (pool.length < BUILD_ROUND) { pool = SHEET.map((_, i) => i); store.set('buildSeen', []); }
-  const order = shuffle(pool).slice(0, BUILD_ROUND);
-  store.set('buildSeen', store.get('buildSeen', []).concat(order));
+  const fresh = shuffle(CORE.filter(i => !seen.includes(i))), rest = shuffle(CORE.filter(i => seen.includes(i)));
+  const order = shuffle([...fresh, ...rest].slice(0, BUILD_ROUND));   /* the ones he has not built yet always come up first */
+  const now = seen.filter(i => CORE.includes(i)).concat(order);
+  store.set('buildSeen', CORE.every(i => now.includes(i)) ? (fresh.length < BUILD_ROUND ? order : []) : now);
   B = { order, i: 0, mistakes: 0, combo: 0, bestCombo: 0 };
   buildQ();
 }
@@ -1646,8 +1696,8 @@ function pickTile(b) {
 function finishBuild() {
   sendLog();
   const m = B.mistakes, stars = m === 0 ? 3 : m <= 3 ? 2 : 1, qn = B.order.length, run = B.bestCombo || 0;
-  const best = store.get('bestBuild2', null), isBest = best == null || m < best;
-  if (isBest) store.set('bestBuild2', m);
+  const best = store.get('bestBuild3', null), isBest = best == null || m < best;
+  if (isBest) store.set('bestBuild3', m);
   const rt = logRound({ mode: 'build', score: m, total: qn, label: plural(m, 'mistake') });
   B = null;
   app.innerHTML = topbar('Build the Answer') + `
@@ -1657,21 +1707,21 @@ function finishBuild() {
       <div>${m === 0 ? 'No mistakes at all!' : plural(m, 'mistake') + '.'}${isBest && best != null ? ' New best!' : ''}</div>
       ${comboLine({ bestCombo: run })}
       ${rankHTML('build', true, rt, qn)}
-      <div class="actions"><button class="btnbig" id="again">\u{1F504} ${m === 0 ? 'Again \u2014 6 new questions' : 'Try again \u2014 beat ' + plural(m, 'mistake')}</button><button class="ghost" id="menu">Menu</button></div>
+      <div class="actions"><button class="btnbig" id="again">\u{1F504} ${m === 0 ? 'Again \u2014 6 more questions' : 'Try again \u2014 beat ' + plural(m, 'mistake')}</button><button class="ghost" id="menu">Menu</button></div>
     </div>`;
   wireTop();
   $('again').onclick = startBuild; $('menu').onclick = home;
 }
 
 /* ============================================================ STEP 3d: MALACH MATCH
-   Tap a malach, then his job (either order). Then a bonus: why three malachim? */
+   Tap a malach, then his job (either order). Then a bonus: what happened to Lot's wife? */
 function startMatch() {
   tapped = false;
   M = { names: shuffle(MALACHIM), jobs: shuffle(MALACHIM), sel: null, done: new Set(), mistakes: 0, missBonus: false, missBy: {} };
   drawMatch();
 }
 function drawMatch() {
-  const tile = (m, side) => `<button class="tile heb" lang="he" data-side="${side}" data-k="${m.k}">${side === 'N' ? `<span><small>מַלְאָךְ ${m.k}</small>${m.name}<span class="en">${m.eng}</span></span>` : `<span>${m.job}<span class="en">${esc(m.jen)}</span></span>`}</button>`;
+  const tile = (m, side) => `<button class="tile heb" lang="he" data-side="${side}" data-k="${m.k}">${side === 'N' ? `<span>${m.name}<span class="en">${m.eng}</span></span>` : `<span>${m.job}<span class="en">${esc(m.jen)}</span></span>`}</button>`;
   app.innerHTML = topbar('Malach Match', `<span class="pill" id="mist">Mistakes: ${M.mistakes}</span>`) + `
     <div class="panel"><div class="q he" lang="he" style="text-align:center">${hw(MQ)}</div><div class="en" style="text-align:center">${MQ_EN}</div></div>
     <div class="say" id="say">Tap a malach, then tap his job.</div>
@@ -1709,24 +1759,24 @@ function matchBonus() {
   app.innerHTML = topbar('Malach Match', `<span class="pill" id="mist">Mistakes: ${M.mistakes}</span>`) + `
     <div class="say" style="margin-top:0">⭐ Bonus question!</div>
     <div class="panel" id="panel">${qHTML(it, false)}<div class="ans he" lang="he" id="ans"><span>${hw(it.a[0])}</span> <span class="blank cur">?</span></div><div class="en" id="ansen" hidden></div></div>
-    <div class="say" id="say">Why did Hashem send three malachim?</div>
+    <div class="say" id="say">What happened to Lot’s wife?</div>
     <div class="opts" id="opts">${choices.map((c, n) => `<button class="opt he" lang="he" data-n="${n}">${c}<span class="en">${esc(enOf(c))}</span></button>`).join('')}</div>`;
   wireTop();
   crossAll(app, false);
   document.querySelectorAll('#opts .opt').forEach(b => b.onclick = () => {
     if (!M || b.disabled) return;
     if (choices[+b.dataset.n] === blank.f) {
-      yay(); logAnswer({ mode: 'match', item: 'Bonus: why 3 malachim', ok: !M.missBonus }); logSkill('q4', !M.missBonus, 'match');
-      $('ans').innerHTML = `<span>${hw(it.a[0])}</span> <span class="fill new">${hw(blank.f)}</span>.`;
+      yay(); logAnswer({ mode: 'match', item: 'Bonus: what happened to Lot’s wife', ok: !M.missBonus }); logSkill('q4', !M.missBonus, 'match');
+      $('ans').innerHTML = `<span>${hw(it.a[0])}</span> <span class="fill new">${hw(blank.f)}</span> <span>${hw(it.a[2])}</span> <span class="fill">${hw(it.a[3].f)}</span>.`;
       $('ansen').hidden = false; $('ansen').textContent = it.aen;
       $('panel').classList.add('ok');
-      $('say').className = 'say yes'; $('say').textContent = 'Yes! Each malach had his own job.';
+      $('say').className = 'say yes'; $('say').textContent = 'Yes! And that is why it was salt.';
       $('opts').innerHTML = `<div class="actions" style="margin-top:4px"><button class="btnbig" id="next">See my score ›</button></div>`;
       $('next').onclick = finishMatch;
     } else {
       nope(); M.mistakes++; M.missBonus = true; b.disabled = true; b.classList.add('wrong');
       $('mist').textContent = `Mistakes: ${M.mistakes}`;
-      $('say').className = 'say no'; $('say').textContent = 'Not that one. Think about the three jobs!';
+      $('say').className = 'say no'; $('say').textContent = 'Not that one. Think about what happened when she looked back!';
     }
   });
 }
@@ -1754,10 +1804,13 @@ function finishMatch() {
    Each item shows a Hebrew word or sentence and asks one or two multiple-choice steps.
    Score = steps right on the first try. */
 const pick = (right, pool, n = 3) => shuffle([right, ...shuffle([...new Set(pool)].filter(p => p !== right && !right.includes(p) && !p.includes(right))).slice(0, n - 1)]);
+/* English choices: the right one, the wrong person with the same verb, and the right person with another verb */
+const hipEn = x => shuffle([`${WHO_EN[x.who]} ${x.en}`, `${x.who === 'הֵם' ? 'He' : 'They'} ${x.en}`, `${WHO_EN[x.who]} ${shuffle(HIPUCH.filter(h => h.w !== x.w && !!h.core === !!x.core))[0].en}`]);
 const mkHipuch = x => ({ skill: 'h:' + x.w, show: `<span class="mk">${x.pre}</span>${x.mid}${x.end ? `<span class="mk">${x.end}</span>` : ''}`, big: true, item: x.w, answer: `${x.who} ${x.past}`,
   steps: [
     { ask: 'Who did it? Look at the letters in red.', he: true, right: x.who, choices: ['הוּא', 'הֵם', 'הִיא'] },
-    { ask: 'What did they do?', he: true, right: x.past, choices: pick(x.past, HIPUCH.map(h => h.past)) }
+    { ask: 'What did they do?', he: true, right: x.past, choices: pick(x.past, HIPUCH.filter(h => !!h.core === !!x.core).map(h => h.past)) },
+    { ask: 'Now in English:', right: `${WHO_EN[x.who]} ${x.en}`, choices: hipEn(x) }
   ],
   after: `${x.w} = ${x.who} ${x.past} = “${WHO_EN[x.who]} ${x.en}.”` });
 const mkTch = x => {
@@ -1769,10 +1822,12 @@ const mkTch = x => {
     ],
     after: `${x.pl} = “${x.pm}.” ${x.w} = “${x.en}.”` };
 };
+const plain = t => t.replace(/[֑-ׇ]/g, '');
 const mkSof = x => ({ skill: 's:' + x.w, show: x.w, show2: `${x.rest}<span class="mk">${x.suf}</span>`, big: true, item: x.w, answer: x.sh,
   steps: [
-    { ask: `The ending ${x.suf} means…`, he: true, right: x.sh, choices: shuffle([...new Set(SOFIYOT.map(t => t.sh))]) },
-    { ask: 'What does the whole word mean?', right: x.en, choices: pick(x.en, SOFIYOT.map(t => t.en)) }
+    { ask: 'Find the ending. Which letters were added at the end?', he: true, noEn: true, right: x.suf, choices: shuffle([x.suf, ...shuffle([...new Set(SOFIYOT.map(t => t.suf))].filter(f => f[0] !== x.suf[0])).slice(0, 2)]) },
+    { ask: `The ending ${x.suf} in Hebrew is…`, he: true, right: x.sh, choices: shuffle([x.sh, ...shuffle([...new Set(SOFIYOT.map(t => t.sh))].filter(h => plain(h) !== plain(x.sh))).slice(0, 3)]) },
+    { ask: 'And in English?', right: x.sm, choices: shuffle([x.sm, ...shuffle([...new Set(SOFIYOT.map(t => t.sm))].filter(m => m !== x.sm)).slice(0, 3)]) }
   ],
   after: `${x.suf} = ${x.sh} = “${x.sm}.” ${x.w} = “${x.en}.”` });
 const mkMimi = (x, i) => ({ skill: 'mimi:' + (i + 1), show: hw(x.s), en: x.en, item: x.s, answer: x.a,
@@ -1803,14 +1858,14 @@ function makeItem(id) {
   throw new Error('No question for ' + id);
 }
 const DRILLS = {
-  hipuch: { title: 'Vav Hahipuch', he: 'הַהִפּוּךְ', ico: '🔄', blurb: 'Who did it, and what did they do?', rule: HIPUCH_RULE, items: () => shuffle(HIPUCH.map(mkHipuch)) },
+  hipuch: { title: 'Vav Hahipuch', he: 'הַהִפּוּךְ', ico: '🔄', blurb: 'Who did it, and what did they do?', rule: HIPUCH_RULE, items: () => shuffle(HIPUCH.filter(x => x.core).map(mkHipuch)) },
   tchiliyot: { title: 'Prefixes', he: 'תְּחִלִּיּוֹת', ico: '⬅️', blurb: 'Letters added at the beginning of a word', items: () => shuffle(TCHILIYOT.map(mkTch)) },
-  sofiyot: { title: 'Endings', he: 'סוֹפִיּוֹת', ico: '➡️', blurb: 'Letters added at the end of a word', items: () => shuffle(SOFIYOT.map(mkSof)) },
+  sofiyot: { title: 'Endings', he: 'סוֹפִיּוֹת', ico: '➡️', blurb: 'Find the ending, then say it in Hebrew and English', items: () => shuffle(SOFIYOT.map(mkSof)) },
   mimi: { title: 'Who Am I?', he: 'מִי אֲנִי', ico: '🙋', blurb: 'Who in the story did this?', items: () => shuffle(MIMI.map(mkMimi)) },
   said: { title: 'Who Said It?', he: 'מִי אָמַר אֶל מִי', ico: '💬', blurb: 'Who said it, and to whom?', items: () => shuffle(SAID.map(mkSaid)) },
   tf: { title: 'About Whom?', he: 'עַל מִי נֶאֱמַר', ico: '🔎', blurb: 'Who is this pasuk talking about?', items: () => shuffle(TF.map(mkTf)) }
 };
-const drillTotal = k => ({ hipuch: HIPUCH.length * 2, tchiliyot: TCHILIYOT.length * 2, sofiyot: SOFIYOT.length * 2, mimi: MIMI.length, said: SAID.length, tf: TF.length })[k];
+const drillTotal = k => ({ hipuch: HIPUCH.filter(x => x.core).length * 3, tchiliyot: TCHILIYOT.length * 2, sofiyot: SOFIYOT.length * 3, mimi: MIMI.length, said: SAID.length, tf: TF.length })[k];
 function startDrill(k) {
   D = { k, def: DRILLS[k], items: DRILLS[k].items(), i: 0, right: 0, total: drillTotal(k), marks: [] };
   drillItem();
@@ -1836,7 +1891,7 @@ function drillStep() {
   $('say').className = 'say'; $('say').innerHTML = bidi(st.ask);
   const opts = $('opts');
   opts.innerHTML = st.choices.map((c, n) => {
-    const en = st.he ? enOf(c) : '';
+    const en = st.he && !st.noEn ? enOf(c) : '';
     return `<button class="opt${st.he ? ' he' : ''}" ${st.he ? 'lang="he"' : ''} data-n="${n}">${esc(c)}${en.trim() ? `<span class="en">${esc(en)}</span>` : ''}</button>`;
   }).join('');
   opts.querySelectorAll('.opt').forEach(b => b.onclick = () => {
@@ -1898,13 +1953,15 @@ const LEVELS = [
   { mode: 'match', ico: '✨', name: 'Malach Match', go: () => startMatch() },
   { mode: 'sp-bank', ico: '🔤', name: 'Spelling: Letter Bank', go: () => startSpell('bank') },
   { mode: 'build', ico: '🧱', name: 'Build the Answer', go: () => startBuild() },
-  { drill: 'mimi' }, { drill: 'hipuch' },
-  { mode: 'sp-keys', ico: '⌨️', name: 'Spelling: Aleph-Bet Keys', go: () => startSpell('keys') },
-  { drill: 'tchiliyot' }, { drill: 'sofiyot' }, { drill: 'said' }, { drill: 'tf' },
-  { mode: 'sp-write', ico: '✍️', name: 'Spelling: Look, Cover, Write', go: () => startSpell('write') },
-  { mode: 'ptest', ico: '👑', name: 'BOSS: Practice Test', boss: true, go: () => startSession('test') }
+  { drill: 'said' }, { drill: 'sofiyot' }, { drill: 'hipuch' },
+  { mode: 'ptest', ico: '👑', name: 'BOSS: Practice Test', boss: true, go: () => startSession('test') },
+  /* bonus levels: not on the final review sheet */
+  { mode: 'sp-keys', ico: '⌨️', name: 'Bonus: Aleph-Bet Keys', go: () => startSpell('keys') },
+  { drill: 'mimi', bonus: true }, { drill: 'tchiliyot', bonus: true }, { drill: 'tf', bonus: true },
+  { mode: 'sp-write', ico: '✍️', name: 'Bonus: Look, Cover, Write', go: () => startSpell('write') }
 ];
-LEVELS.forEach(L => { if (L.drill) Object.assign(L, { mode: 'd-' + L.drill, ico: DRILLS[L.drill].ico, name: DRILLS[L.drill].title, go: () => startDrill(L.drill) }); });
+LEVELS.forEach(L => { if (L.drill) Object.assign(L, { mode: 'd-' + L.drill, ico: DRILLS[L.drill].ico, name: (L.bonus ? 'Bonus: ' : '') + DRILLS[L.drill].title, go: () => startDrill(L.drill) }); });
+const BOSS_AT = LEVELS.findIndex(L => L.boss);   /* the Boss opens when the level before it is cleared */
 const OPEN_AHEAD = 3;   /* how many level types ahead of the one he is on stay open */
 const LOW_MODE = m => m === 'words' || m === 'match' || m === 'build';   /* scored by mistakes: fewer is better */
 function roundStars(e) {
@@ -2142,7 +2199,7 @@ function mapHTML(st) {
     const r = recs[s.L.mode], rh = r ? whoOf(r) : '';
     const recTag = r ? `<span class="crown${rh === player ? ' mine' : ''}">👑 ${rh === player ? 'You' : esc(rh)}: ${esc(r.label)}${rh !== player ? ' · beat it!' : ''}</span>` : '';
     const front = st.findIndex(x => !x.passed);
-    const sub = !s.open ? (s.L.boss ? `Opens ${bossDayName()}, or clear level ${n - 1}` : `Opens when you clear level ${front + 1}`) : '';
+    const sub = !s.open ? (s.L.boss ? `Opens ${bossDayName()}, or clear level ${BOSS_AT}` : `Opens when you clear level ${front + 1}`) : '';
     return `<div class="lv ${cls}" style="left:${x.toFixed(1)}%;top:${ys[i]}px">
       <button class="lvb" data-lv="${i}" aria-label="Level ${i + 1}: ${esc(s.L.name)}${s.open ? '' : ' (locked)'}"><span class="lico">${s.L.ico}</span>${!s.open ? '<span class="lock">🔒</span>' : ''}${i === cur ? '<span class="play">PLAY</span>' : ''}${fresh.includes(i) ? '<span class="newb">NEW!</span>' : ''}</button>
       <div class="lvl ${left ? 'l' : 'r'}" style="width:${lw}px"><b>${i + 1}. ${esc(s.L.name)}</b>
@@ -2166,7 +2223,7 @@ function wireMap(st) {
     if (s.open) { tick(); return s.L.go(); }
     nope(); b.parentElement.classList.remove('shake'); void b.offsetWidth; b.parentElement.classList.add('shake');
     const front = st.findIndex(x => !x.passed);
-    toast(s.L.boss ? `👑 The Boss Level opens ${bossDayName()}, or as soon as you clear level ${st.length - 1}!` : `🔒 Clear level ${front + 1}, ${esc(st[front].L.name)}, and this one opens. Any level without a 🔒 you can play right now!`);
+    toast(s.L.boss ? `👑 The Boss Level opens ${bossDayName()}, or as soon as you clear level ${BOSS_AT}!` : `🔒 Clear level ${front + 1}, ${esc(st[front].L.name)}, and this one opens. Any level without a 🔒 you can play right now!`);
   });
 }
 function familyHTML() {
@@ -2197,12 +2254,12 @@ window.addEventListener('resize', () => { if ($('mapSec') && Math.abs(app.client
 /* ============================================================ READY FOR THE TEST?
    The checklist on the Chumash page, Today's practice (weakest questions first, at most two from each part)
    and the practice test (a few questions from every part, one try each, English help off). */
-const SECS = CHUMASH_TEST.sections, secName = id => (SECS.find(s => s.id === id) || {}).name || '';
-const TEST_PLAN = { sheet1: 2, sheet2: 2, sheet3: 2, mal: 1, sheet4: 1, hipuch: 2, sofiyot: 2, mimi: 2, tchiliyot: 2, said: 2, tf: 2 };
+const SECS = CHUMASH_TEST.sections, ALL_SECS = [...SECS, ...CHUMASH_TEST.extra], secName = id => (ALL_SECS.find(s => s.id === id) || {}).name || '';
+const TEST_PLAN = { sheet1: 4, sheet3: 5, mal: 2, said: 4, sofiyot: 4, hipuch: 3 };   /* every written question, plus some of each word part */
 function readyCardHTML() {
   const R = chumashReadiness(readLog()), pct = Math.round(100 * R.ready / R.total);
   return `<section class="ready" id="readyCard">
-    <div class="rhead"><h2>✅ Ready for the test?</h2><span class="rbig">${R.ready} <small>of ${R.total}</small></span></div>
+    <div class="rhead"><h2>✅ Morah’s review sheet</h2><span class="rbig">${R.ready} <small>of ${R.total}</small></span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="rlist">${R.sections.map(s => `<button class="rrow ${s.state}" data-go="${s.id}"><span class="ricon">${s.state === 'ready' ? '✓' : s.state === 'practicing' ? '½' : ''}</span><span class="rname">${esc(s.name)}${s.he ? ` <bdi lang="he">${s.he}</bdi>` : ''}</span><span class="rcount">${s.ready}/${s.total}</span><span class="rmini"><i style="width:${Math.round(100 * s.ready / s.total)}%"></i></span></button>`).join('')}</div>
     <p class="rnote">${helper ? '⚠️ The <b>EN</b> help is on. Questions only turn green when you answer them right with EN off.' : 'A question turns green when you get it right the first time, with no help.'}</p>
@@ -2213,7 +2270,7 @@ function wireReadyCard() {
   if (!$('readyCard')) return;
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
     const id = b.dataset.go;
-    if (id === 'sheet1' || id === 'sheet2') startCross(); else if (id === 'mal') startMatch(); else startDrill(id);
+    if (/^sheet/.test(id)) startCross(); else if (id === 'mal') startMatch(); else startDrill(id);
   });
   $('todayBtn').onclick = () => startSession('today');
   if ($('ptestBtn')) $('ptestBtn').onclick = () => startSession('test');
@@ -2222,8 +2279,9 @@ function buildTest() {
   return SECS.flatMap(sec => shuffle(sec.skills.map(k => k[0])).slice(0, TEST_PLAN[sec.id] || 1).map(id => Object.assign(makeItem(id), { sec: sec.id })));
 }
 function buildToday() {
-  const R = chumashReadiness(readLog()), rank = { new: 0, missed: 1, help: 2, ready: 3 }, order = SECS.map(s => s.id);
-  const all = shuffle(R.sections.flatMap(sec => sec.items.map(i => Object.assign({ sec: sec.id }, i)))).sort((a, b) => rank[a.status] - rank[b.status] || a.t - b.t);
+  const R = chumashReadiness(readLog()), rank = { new: 0, missed: 1, help: 2, ready: 3 }, order = ALL_SECS.map(s => s.id);
+  /* the final sheet only, until all of it is ready; then the extra questions join in */
+  const all = shuffle((R.ready === R.total ? [...R.extra, ...R.sections] : R.sections).flatMap(sec => sec.items.map(i => Object.assign({ sec: sec.id }, i)))).sort((a, b) => rank[a.status] - rank[b.status] || a.t - b.t);
   const per = {}, chosen = [];
   for (const q of all) { if (chosen.length >= 10) break; if ((per[q.sec] || 0) >= 2) continue; per[q.sec] = (per[q.sec] || 0) + 1; chosen.push(q); }
   return chosen.sort((a, b) => order.indexOf(a.sec) - order.indexOf(b.sec)).map(q => Object.assign(makeItem(q.id), { sec: q.sec }));
@@ -2307,7 +2365,7 @@ function sessDone() {
       <div>${k === 'test' ? (r === n ? 'Perfect! You’re ready for the test!' : r >= n - 2 ? 'Almost there! Look at the ones below.' : 'Good practice! Work on the parts in red.') : 'Right the first time.'}</div>
       <div class="unlocked">Ready for the test: ${now.ready > before ? `${before} → ` : ''}${now.ready} of ${now.total}</div>
       ${helped ? `<p class="rnote">${helped} ${helped === 1 ? 'answer' : 'answers'} had English help, so ${helped === 1 ? 'it doesn’t' : 'they don’t'} count toward Ready yet. Try them again with EN off.</p>` : ''}
-      <div class="secres">${SECS.filter(s => per[s.id]).map(s => `<div class="srow2 ${per[s.id][0] === per[s.id][1] ? '' : 'no'}"><span>${esc(s.name)}</span><b>${per[s.id][0]} / ${per[s.id][1]}</b></div>`).join('')}</div>
+      <div class="secres">${ALL_SECS.filter(s => per[s.id]).map(s => `<div class="srow2 ${per[s.id][0] === per[s.id][1] ? '' : 'no'}"><span>${esc(s.name)}</span><b>${per[s.id][0]} / ${per[s.id][1]}</b></div>`).join('')}</div>
       ${missed.length ? `<div class="reviewlist"><h3>Look at these again</h3>${missed.map(it => `<div class="rv"><div class="dshow" lang="he">${it.show}</div><span>${bidi(it.answer)}</span></div>`).join('')}</div>` : ''}
       ${k === 'test' ? rankHTML('ptest', false, rt, n) : roundExtras('today', rt)}
       <div class="actions"><button class="btnbig" id="again">${k === 'test' ? 'Take it again' : 'Practice more'}</button><button class="ghost" id="menu">Menu</button></div>
@@ -2335,7 +2393,7 @@ const spBest = (k, n) => { const b = store.get('bestSp_' + k, null); return b !=
 const spellKnown = (who = player) => { const st = spellStatus(who); return SPELL.filter(v => st[v.w] === 'right').length; };
 /* the words for a round: missed ones first, then new ones, then ones he already knows */
 function spellPick(n) {
-  const st = spellStatus(), g = k => shuffle(SPELL.filter(v => (st[v.w] || 'new') === k));
+  const st = spellStatus(), g = k => shuffle(SPELL.filter(v => (st[v.w] || 'new') === k)).sort((a, b) => CORE_SPELL.includes(b.w) - CORE_SPELL.includes(a.w));
   return shuffle([...g('missed'), ...g('new'), ...g('right')].slice(0, n));
 }
 function spPrompt(v) {
