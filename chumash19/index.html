@@ -490,7 +490,7 @@ button.avc:active { transform: translateY(2px); }
 <body>
 <div class="band" aria-hidden="true"></div>
 <main class="wrap" id="app" aria-live="polite"></main>
-<script src="ready.js?v=4" charset="utf-8"></script>
+<script src="ready.js?v=5" charset="utf-8"></script>
 <script>
 const $ = id => document.getElementById(id), app = $('app');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -780,8 +780,8 @@ const SP_ROUND = 10, SP_WROUND = 8;
    tiles: the same answer cut into pieces for Build the Answer (must read the same as a).
    en / aen: the question and answer in English (shown when English help is on).
    core: true = on the teacher's shorter FINAL review sheet (Dec 31, 2026), with her new answers. The levels,
-   Today's Practice and the Boss test use these. Questions 5-10 were not in the final packet, so they keep the answers from her first
-   answer key. The rest are from that longer first sheet and come up only
+   Today's Practice and the Boss test use these. Questions 5-10 came on a separate page with no answers, so they keep the answers from her
+   first answer key. mc: true = multiple choice on her page (two choices), so it is not in Build the Answer. The rest are from that longer first sheet and come up only
    as extra practice once every core question is ready.
    ============================================================ */
 const SHEET = [
@@ -801,9 +801,9 @@ const SHEET = [
     en: '<b>What happened</b> to Lot’s wife, <b>and why</b> was that her punishment?', aen: 'Lot’s wife turned into a pillar of salt because she sinned with salt.',
     a: ['אֵשֶׁת לוֹט', { f: 'הָפְכָה לִנְצִיב מֶלַח', alt: ['בָּרְחָה לְצוֹעַר', 'נִשְׁאֲרָה בִּסְדוֹם'], lab: 'Q4: what happened to Lot’s wife' }, 'כִּי', { f: 'הִיא חָטְאָה עִם מֶלַח', alt: ['הִיא לֹא רָצְתָה לִבְרֹחַ', 'הִיא צָחֲקָה עַל הַמַּלְאָכִים'], lab: 'Q4: why salt was her punishment' }],
     tiles: ['אֵשֶׁת לוֹט', 'הָפְכָה', 'לִנְצִיב מֶלַח', 'כִּי', 'הִיא חָטְאָה', 'עִם מֶלַח'] },
-  { n: 5, core: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'רָצוּ' }, { w: 'לַעֲזֹב' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
+  { n: 5, core: true, mc: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'רָצוּ' }, { w: 'לַעֲזֹב' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
     en: '<b>Who</b> did not want to leave Sedom?', aen: 'Lot’s sons-in-law did not want to leave Sedom.',
-    a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים', 'אַנְשֵׁי צוֹעַר'], lab: 'Q5: who would not leave Sedom' }, 'לֹא רָצוּ לַעֲזֹב אֶת סְדוֹם'],
+    a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים'], lab: 'Q5: who would not leave Sedom' }, 'לֹא רָצוּ לַעֲזֹב אֶת סְדוֹם'],
     tiles: ['הַחֲתָנִים שֶׁל לוֹט', 'לֹא רָצוּ', 'לַעֲזֹב', 'אֶת סְדוֹם'] },
   { n: 6, core: true, q: [{ w: 'לָמָּה', x: true }, { w: 'הָעֹנֶשׁ' }, { w: 'הִתְחִיל' }, { w: 'עִם' }, { w: 'הַקְּטַנִּים' }],
     en: '<b>Why</b> did the punishment start with the small ones?', aen: 'The punishment started with the small ones because the young ones started the sin first.',
@@ -813,18 +813,18 @@ const SHEET = [
     en: '<b>From whom</b> did Lot learn the mitzvah of welcoming guests?', aen: 'Lot learned the mitzvah of welcoming guests from Avraham.',
     a: ['לוֹט לָמַד עַל מִצְוַת הַכְנָסַת אוֹרְחִים', { f: 'מֵאַבְרָהָם', alt: ['מֵאַנְשֵׁי סְדוֹם', 'מֵהַחֲתָנִים'], lab: 'Q7: from whom Lot learned' }],
     tiles: ['לוֹט לָמַד', 'עַל מִצְוַת', 'הַכְנָסַת אוֹרְחִים', 'מֵאַבְרָהָם'] },
-  { n: 8, core: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'הֶאֱמִינוּ' }, { w: 'שֶׁה׳' }, { w: 'יַשְׁמִיד' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
+  { n: 8, core: true, mc: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'הֶאֱמִינוּ' }, { w: 'שֶׁה׳' }, { w: 'יַשְׁמִיד' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
     en: '<b>Who</b> did not believe that Hashem would destroy Sedom?', aen: 'Lot’s sons-in-law did not believe that Hashem would destroy Sedom.',
-    a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים', 'אֵשֶׁת לוֹט'], lab: 'Q8: who did not believe' }, 'לֹא הֶאֱמִינוּ שֶׁה׳ יַשְׁמִיד אֶת סְדוֹם'],
+    a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים'], lab: 'Q8: who did not believe' }, 'לֹא הֶאֱמִינוּ שֶׁה׳ יַשְׁמִיד אֶת סְדוֹם'],
     tiles: ['הַחֲתָנִים שֶׁל לוֹט', 'לֹא הֶאֱמִינוּ', 'שֶׁה׳ יַשְׁמִיד', 'אֶת סְדוֹם'] },
   { n: 9, core: true, q: [{ w: 'מָה', x: true }, { w: 'עָשׂוּ' }, { w: 'הַמַּלְאָכִים' }, { w: 'לְאַנְשֵׁי' }, { w: 'סְדוֹם' }],
     en: '<b>What</b> did the malachim do to the people of Sedom?', aen: 'The malachim hit them with sanverim (blindness).',
     a: ['הַמַּלְאָכִים', { f: 'הִכּוּ אוֹתָם בַּסַּנְוֵרִים', alt: ['שָׁלְחוּ אוֹתָם הַבַּיְתָה', 'נָתְנוּ לָהֶם אֹכֶל'], lab: 'Q9: what the malachim did' }],
     tiles: ['הַמַּלְאָכִים', 'הִכּוּ אוֹתָם', 'בַּסַּנְוֵרִים'] },
-  { n: 10, core: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁחָשְׁבוּ' }, { w: 'שֶׁלּוֹט' }, { w: 'עוֹשֶׂה' }, { w: 'צְחוֹק' }],
-    en: '<b>Who</b> thought that Lot was making a joke?', aen: 'Lot’s sons-in-law thought he was making a joke.',
-    a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים', 'אַנְשֵׁי סְדוֹם'], lab: 'Q10: who thought Lot was joking' }, 'חָשְׁבוּ שֶׁלּוֹט עוֹשֶׂה צְחוֹק'],
-    tiles: ['הַחֲתָנִים שֶׁל לוֹט', 'חָשְׁבוּ', 'שֶׁלּוֹט', 'עוֹשֶׂה צְחוֹק'] },
+  { n: 10, core: true, mc: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁחָשְׁבוּ' }, { w: 'שֶׁלּוֹט' }, { w: 'הָיָה' }, { w: 'כְּמוֹ' }, { w: 'אִישׁ' }, { w: 'שֶׁעוֹשֶׂה' }, { w: 'צְחוֹק' }],
+    en: '<b>Who</b> thought that Lot was like a man making a joke?', aen: 'Lot’s sons-in-law thought he was like a man making a joke.',
+    a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים'], lab: 'Q10: who thought Lot was joking' }, 'חָשְׁבוּ שֶׁלּוֹט הָיָה כְּמוֹ אִישׁ שֶׁעוֹשֶׂה צְחוֹק'],
+    tiles: ['הַחֲתָנִים שֶׁל לוֹט', 'חָשְׁבוּ', 'שֶׁלּוֹט הָיָה', 'כְּמוֹ אִישׁ', 'שֶׁעוֹשֶׂה צְחוֹק'] },
   { n: 11, core: true, q: [{ w: 'לְאֵיפֹה', x: true }, { w: 'רָצָה' }, { w: 'לוֹט' }, { w: 'לִבְרֹחַ' }],
     en: '<b>Where</b> did Lot want to run away to?', aen: 'Lot wanted to run away to Tzoar.',
     a: ['לוֹט רָצָה לִבְרֹחַ', { f: 'לְצוֹעַר', alt: ['לְחֶבְרוֹן', 'לַעֲמֹרָה'], lab: 'Q11: where Lot ran to' }],
@@ -938,6 +938,7 @@ const TF = [   /* עַל מִי נֶאֱמַר? */
 const TF_POOL = ['אֵשֶׁת לוֹט', 'הֶעָשָׁן שֶׁל סְדוֹם', 'ה׳', 'אַבְרָהָם'];
 /* What each Hebrew word means, for tap-a-word. */
 const GLOSS = {
+  'כְּמוֹ': 'like', 'אִישׁ': 'a man', 'שֶׁעוֹשֶׂה': 'who is making',
   'שִׁחֵת': 'destroyed', 'בָּנָה': 'built', 'אָסוּר': 'not allowed', 'הָפְכָה': 'turned into', 'לִנְצִיב': 'into a pillar of',
   'לְחֶבְרוֹן': 'to Chevron', 'אָסַף': 'gathered', 'הָרְכוּשׁ': 'the belongings', 'רְכוּשׁ': 'belongings', 'לְהִתְפַּלֵּל': 'to daven', 'לַה׳': 'to Hashem',
   'לֶאֱכֹל': 'to eat', 'חִכּוּ': 'waited', 'לְעוֹד': 'for more', 'בֵּיתֵךְ': 'your house', 'שֶׁלָּךְ': 'your, yours', 'אֶל': 'to',
@@ -1011,6 +1012,7 @@ const GLOSS = {
 };
 /* Nicer English for whole pieces (answer choices and tiles). */
 const PHRASES = {
+  'שֶׁלּוֹט הָיָה': 'that Lot was', 'כְּמוֹ אִישׁ': 'like a man', 'שֶׁעוֹשֶׂה צְחוֹק': 'who is making a joke',
   'כִּי אָסוּר אוֹרְחִים בִּסְדוֹם': 'because guests were not allowed in Sedom', 'כִּי אָסוּר': 'because not allowed', 'אוֹרְחִים בִּסְדוֹם': 'guests in Sedom',
   'בְּאוֹתוֹ זְמַן': 'at that time', 'בְּשַׁעַר': 'at the gate of', 'לִנְצִיב מֶלַח': 'into a pillar of salt', 'הָפְכָה לִנְצִיב מֶלַח': 'turned into a pillar of salt',
   'הִיא חָטְאָה': 'she sinned', 'עִם מֶלַח': 'with salt', 'הִיא חָטְאָה עִם מֶלַח': 'she sinned with salt', 'הִיא לֹא רָצְתָה לִבְרֹחַ': 'she did not want to run away',
@@ -1645,12 +1647,13 @@ function finishCross() {
    The question shows with its question word already crossed out. Jack taps the pieces of
    the answer in order. A wrong piece shakes; after two misses the right piece glows. */
 const BUILD_ROUND = 6;   /* a short round he will play again, instead of one long slog */
+const WRITTEN = CORE.filter(i => !SHEET[i].mc);
 function startBuild() {
   const seen = store.get('buildSeen', []);
-  const fresh = shuffle(CORE.filter(i => !seen.includes(i))), rest = shuffle(CORE.filter(i => seen.includes(i)));
+  const fresh = shuffle(WRITTEN.filter(i => !seen.includes(i))), rest = shuffle(WRITTEN.filter(i => seen.includes(i)));
   const order = shuffle([...fresh, ...rest].slice(0, BUILD_ROUND));   /* the ones he has not built yet always come up first */
-  const now = seen.filter(i => CORE.includes(i)).concat(order);
-  store.set('buildSeen', CORE.every(i => now.includes(i)) ? (fresh.length < BUILD_ROUND ? order : []) : now);
+  const now = seen.filter(i => WRITTEN.includes(i)).concat(order);
+  store.set('buildSeen', WRITTEN.every(i => now.includes(i)) ? (fresh.length < BUILD_ROUND ? order : []) : now);
   B = { order, i: 0, mistakes: 0, combo: 0, bestCombo: 0 };
   buildQ();
 }
@@ -1845,8 +1848,9 @@ const mkTf = (x, i) => ({ skill: 'tf:' + (i + 1), show: hw(x.s), en: x.en, item:
 const mkSheet = it => {
   const right = fullAnswer(it), variants = [];
   it.a.forEach((a, k) => { if (typeof a !== 'string') a.alt.forEach(alt => variants.push(it.a.map((b, j) => j === k ? alt : (typeof b === 'string' ? b : b.f)).join(' ') + '.')); });
+  const mc = it.mc && it.a.find(a => typeof a !== 'string');
   return { skill: 'q' + it.n, show: hw(it.q.map(t => t.w).join(' ') + (it.stmt ? '' : '?')), enHtml: it.en, item: 'Q' + it.n, answer: right,
-    steps: [{ ask: 'Which is the right answer?', he: true, noEn: true, right, choices: shuffle([right, ...shuffle([...new Set(variants)]).slice(0, 2)]) }], after: it.aen };
+    steps: [mc ? { ask: 'Which is the right answer?', he: true, right: mc.f, choices: shuffle([mc.f, ...mc.alt]) } : { ask: 'Which is the right answer?', he: true, noEn: true, right, choices: shuffle([right, ...shuffle([...new Set(variants)]).slice(0, 2)]) }], after: it.aen };
 };
 const mkMal = m => ({ skill: 'm-' + m.eng.toLowerCase(), show: hw(`מָה הָיָה הַתַּפְקִיד שֶׁל ${m.name}?`), en: `What was ${m.eng}’s job?`, item: m.eng, answer: m.job,
   steps: [{ ask: 'What was his job?', he: true, right: m.job, choices: shuffle([...MALACHIM.map(x => x.job), MAL_DECOY]) }], after: `${m.eng}: ${m.jen}.` });
