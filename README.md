@@ -30,7 +30,7 @@ Play it at https://tzirelsmulevitz-wq.github.io/shorashim-game/shorashim/
 
 ## Chumash perek 19: the final review sheet
 
-`chumash19/` follows the teacher's shorter answer key from Dec 31, 2026: questions 1-4 and 11-16, Who Said It, Endings and Vav Hahipuch (4 words). In `chumash19/index.html`, `core: true` marks those questions in `SHEET` and `HIPUCH`; levels 1-10 and the practice test use only them. Items from her first, longer sheet are in the bonus levels, and in Today's Practice once all core questions are ready. `chumash19/ready.js` has `sections` (counted), `extra` (never counted) and `newKey` (questions whose answer changed: older tries don't count).
+`chumash19/` follows the teacher's shorter answer key from Dec 31, 2026: questions 1-16 (5-10 keep the answers from her first key), Who Said It, Endings and Vav Hahipuch (4 words). In `chumash19/index.html`, `core: true` marks those questions in `SHEET` and `HIPUCH`; levels 1-10 and the practice test use only them. Items from her first, longer sheet are in the bonus levels, and in Today's Practice once all core questions are ready. `chumash19/ready.js` has `sections` (counted), `extra` (never counted) and `newKey` (questions whose answer changed: older tries don't count).
 
 ## Chumash
 

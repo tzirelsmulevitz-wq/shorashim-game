@@ -490,7 +490,7 @@ button.avc:active { transform: translateY(2px); }
 <body>
 <div class="band" aria-hidden="true"></div>
 <main class="wrap" id="app" aria-live="polite"></main>
-<script src="ready.js?v=3" charset="utf-8"></script>
+<script src="ready.js?v=4" charset="utf-8"></script>
 <script>
 const $ = id => document.getElementById(id), app = $('app');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -711,7 +711,7 @@ const VOCAB = [
 ];
 /* the words in the final review sheet come first in Flip Cards and fill most of each Word Match */
 const CORE_WORDS = ['אָסוּר', 'לָסוּר', 'רְכוּשׁ', 'אָסַף', 'חָטְאָה', 'הָפְכָה', 'לְהִתְפַּלֵּל', 'זְמַן', 'שִׁחֵת', 'עֹנֶשׁ', 'לִבְרֹחַ', 'לְהַצִּיל', 'לַהֲפֹךְ',
-  'שַׁעַר', 'אוֹרְחִים', 'נְצִיב מֶלַח', 'מֶלַח', 'צוֹעַר', 'זְכוּת', 'הַר', 'תַּפְקִיד', 'מַלְאָכִים', 'מִי', 'מָה', 'לָמָּה', 'אֵיפֹה'];
+  'שַׁעַר', 'אוֹרְחִים', 'נְצִיב מֶלַח', 'מֶלַח', 'צוֹעַר', 'זְכוּת', 'הַר', 'תַּפְקִיד', 'מַלְאָכִים', 'חֲתָנִים', 'סַנְוֵרִים', 'עֲבֵרָה', 'צְחוֹק', 'הַכְנָסַת אוֹרְחִים', 'מִי', 'מָה', 'לָמָּה', 'אֵיפֹה'];
 const isCoreWord = v => CORE_WORDS.includes(v.h);
 VOCAB.sort((a, b) => isCoreWord(b) - isCoreWord(a));
 
@@ -760,7 +760,7 @@ const SPELL = [
   { w: 'אסור', n: 'אָסוּר', en: 'not allowed', say: 'asur', emo: '⛔' }
 ];
 /* words he has to write in the answers on the final sheet: these come up before the others */
-const CORE_SPELL = ['לוט', 'סדום', 'עמורה', 'שער', 'בית', 'אורחים', 'אסור', 'נציב', 'מלח', 'צוער', 'אברהם', 'זכות', 'רכוש', 'הר', 'מלאכים', 'זמן'];
+const CORE_SPELL = ['לוט', 'סדום', 'עמורה', 'שער', 'בית', 'אורחים', 'אסור', 'נציב', 'מלח', 'צוער', 'אברהם', 'זכות', 'רכוש', 'הר', 'מלאכים', 'זמן', 'חתנים', 'סנורים', 'הכנסת'];
 const LNAME = { 'א': 'Aleph', 'ב': 'Bet', 'ג': 'Gimmel', 'ד': 'Dalet', 'ה': 'Hey', 'ו': 'Vav', 'ז': 'Zayin', 'ח': 'Chet', 'ט': 'Tet',
   'י': 'Yud', 'כ': 'Kaf', 'ך': 'Chaf sofit', 'ל': 'Lamed', 'מ': 'Mem', 'ם': 'Mem sofit', 'נ': 'Nun', 'ן': 'Nun sofit', 'ס': 'Samech',
   'ע': 'Ayin', 'פ': 'Pey', 'ף': 'Fey sofit', 'צ': 'Tzadi', 'ץ': 'Tzadi sofit', 'ק': 'Kuf', 'ר': 'Reish', 'ש': 'Shin', 'ת': 'Tav' };
@@ -780,7 +780,8 @@ const SP_ROUND = 10, SP_WROUND = 8;
    tiles: the same answer cut into pieces for Build the Answer (must read the same as a).
    en / aen: the question and answer in English (shown when English help is on).
    core: true = on the teacher's shorter FINAL review sheet (Dec 31, 2026), with her new answers. The levels,
-   Today's Practice and the Boss test use these. The rest are from her first, longer sheet and come up only
+   Today's Practice and the Boss test use these. Questions 5-10 were not in the final packet, so they keep the answers from her first
+   answer key. The rest are from that longer first sheet and come up only
    as extra practice once every core question is ready.
    ============================================================ */
 const SHEET = [
@@ -800,27 +801,27 @@ const SHEET = [
     en: '<b>What happened</b> to Lot’s wife, <b>and why</b> was that her punishment?', aen: 'Lot’s wife turned into a pillar of salt because she sinned with salt.',
     a: ['אֵשֶׁת לוֹט', { f: 'הָפְכָה לִנְצִיב מֶלַח', alt: ['בָּרְחָה לְצוֹעַר', 'נִשְׁאֲרָה בִּסְדוֹם'], lab: 'Q4: what happened to Lot’s wife' }, 'כִּי', { f: 'הִיא חָטְאָה עִם מֶלַח', alt: ['הִיא לֹא רָצְתָה לִבְרֹחַ', 'הִיא צָחֲקָה עַל הַמַּלְאָכִים'], lab: 'Q4: why salt was her punishment' }],
     tiles: ['אֵשֶׁת לוֹט', 'הָפְכָה', 'לִנְצִיב מֶלַח', 'כִּי', 'הִיא חָטְאָה', 'עִם מֶלַח'] },
-  { n: 5, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'רָצוּ' }, { w: 'לַעֲזֹב' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
+  { n: 5, core: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'רָצוּ' }, { w: 'לַעֲזֹב' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
     en: '<b>Who</b> did not want to leave Sedom?', aen: 'Lot’s sons-in-law did not want to leave Sedom.',
     a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים', 'אַנְשֵׁי צוֹעַר'], lab: 'Q5: who would not leave Sedom' }, 'לֹא רָצוּ לַעֲזֹב אֶת סְדוֹם'],
     tiles: ['הַחֲתָנִים שֶׁל לוֹט', 'לֹא רָצוּ', 'לַעֲזֹב', 'אֶת סְדוֹם'] },
-  { n: 6, q: [{ w: 'לָמָּה', x: true }, { w: 'הָעֹנֶשׁ' }, { w: 'הִתְחִיל' }, { w: 'עִם' }, { w: 'הַקְּטַנִּים' }],
+  { n: 6, core: true, q: [{ w: 'לָמָּה', x: true }, { w: 'הָעֹנֶשׁ' }, { w: 'הִתְחִיל' }, { w: 'עִם' }, { w: 'הַקְּטַנִּים' }],
     en: '<b>Why</b> did the punishment start with the small ones?', aen: 'The punishment started with the small ones because the young ones started the sin first.',
     a: ['הָעֹנֶשׁ הִתְחִיל עִם הַקְּטַנִּים', { f: 'כִּי הַקְּטַנִּים הִתְחִילוּ בָּעֲבֵרָה רִאשׁוֹנִים', alt: ['כִּי הֵם צָעֲקוּ הֲכִי חָזָק', 'כִּי הֵם עָמְדוּ בַּחוּץ'], lab: 'Q6: why the small ones first' }],
     tiles: ['הָעֹנֶשׁ הִתְחִיל', 'עִם הַקְּטַנִּים', 'כִּי הַקְּטַנִּים', 'הִתְחִילוּ בָּעֲבֵרָה', 'רִאשׁוֹנִים'] },
-  { n: 7, q: [{ w: 'מִמִּי', x: true }, { w: 'לוֹט' }, { w: 'לָמַד' }, { w: 'עַל' }, { w: 'מִצְוַת' }, { w: 'הַכְנָסַת' }, { w: 'אוֹרְחִים' }],
+  { n: 7, core: true, q: [{ w: 'מִמִּי', x: true }, { w: 'לוֹט' }, { w: 'לָמַד' }, { w: 'עַל' }, { w: 'מִצְוַת' }, { w: 'הַכְנָסַת' }, { w: 'אוֹרְחִים' }],
     en: '<b>From whom</b> did Lot learn the mitzvah of welcoming guests?', aen: 'Lot learned the mitzvah of welcoming guests from Avraham.',
     a: ['לוֹט לָמַד עַל מִצְוַת הַכְנָסַת אוֹרְחִים', { f: 'מֵאַבְרָהָם', alt: ['מֵאַנְשֵׁי סְדוֹם', 'מֵהַחֲתָנִים'], lab: 'Q7: from whom Lot learned' }],
     tiles: ['לוֹט לָמַד', 'עַל מִצְוַת', 'הַכְנָסַת אוֹרְחִים', 'מֵאַבְרָהָם'] },
-  { n: 8, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'הֶאֱמִינוּ' }, { w: 'שֶׁה׳' }, { w: 'יַשְׁמִיד' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
+  { n: 8, core: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁלֹּא' }, { w: 'הֶאֱמִינוּ' }, { w: 'שֶׁה׳' }, { w: 'יַשְׁמִיד' }, { w: 'אֶת' }, { w: 'סְדוֹם' }],
     en: '<b>Who</b> did not believe that Hashem would destroy Sedom?', aen: 'Lot’s sons-in-law did not believe that Hashem would destroy Sedom.',
     a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים', 'אֵשֶׁת לוֹט'], lab: 'Q8: who did not believe' }, 'לֹא הֶאֱמִינוּ שֶׁה׳ יַשְׁמִיד אֶת סְדוֹם'],
     tiles: ['הַחֲתָנִים שֶׁל לוֹט', 'לֹא הֶאֱמִינוּ', 'שֶׁה׳ יַשְׁמִיד', 'אֶת סְדוֹם'] },
-  { n: 9, q: [{ w: 'מָה', x: true }, { w: 'עָשׂוּ' }, { w: 'הַמַּלְאָכִים' }, { w: 'לְאַנְשֵׁי' }, { w: 'סְדוֹם' }],
+  { n: 9, core: true, q: [{ w: 'מָה', x: true }, { w: 'עָשׂוּ' }, { w: 'הַמַּלְאָכִים' }, { w: 'לְאַנְשֵׁי' }, { w: 'סְדוֹם' }],
     en: '<b>What</b> did the malachim do to the people of Sedom?', aen: 'The malachim hit them with sanverim (blindness).',
     a: ['הַמַּלְאָכִים', { f: 'הִכּוּ אוֹתָם בַּסַּנְוֵרִים', alt: ['שָׁלְחוּ אוֹתָם הַבַּיְתָה', 'נָתְנוּ לָהֶם אֹכֶל'], lab: 'Q9: what the malachim did' }],
     tiles: ['הַמַּלְאָכִים', 'הִכּוּ אוֹתָם', 'בַּסַּנְוֵרִים'] },
-  { n: 10, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁחָשְׁבוּ' }, { w: 'שֶׁלּוֹט' }, { w: 'עוֹשֶׂה' }, { w: 'צְחוֹק' }],
+  { n: 10, core: true, q: [{ w: 'מִי', x: true }, { w: 'הֵם' }, { w: 'שֶׁחָשְׁבוּ' }, { w: 'שֶׁלּוֹט' }, { w: 'עוֹשֶׂה' }, { w: 'צְחוֹק' }],
     en: '<b>Who</b> thought that Lot was making a joke?', aen: 'Lot’s sons-in-law thought he was making a joke.',
     a: [{ f: 'הַחֲתָנִים שֶׁל לוֹט', alt: ['הַמַּלְאָכִים', 'אַנְשֵׁי סְדוֹם'], lab: 'Q10: who thought Lot was joking' }, 'חָשְׁבוּ שֶׁלּוֹט עוֹשֶׂה צְחוֹק'],
     tiles: ['הַחֲתָנִים שֶׁל לוֹט', 'חָשְׁבוּ', 'שֶׁלּוֹט', 'עוֹשֶׂה צְחוֹק'] },
@@ -857,9 +858,11 @@ const SHEET = [
     a: [{ f: 'אֵשֶׁת לוֹט בִּקְשָׁה מֶלַח מֵהַשְּׁכֵנִים', alt: ['הַחֲתָנִים סִפְּרוּ לָהֶם', 'הֵם רָאוּ אוֹתָם בָּרְחוֹב'], lab: 'Q19: how Sedom found out' }, 'בִּשְׁבִיל הָאוֹרְחִים'],
     tiles: ['אֵשֶׁת לוֹט', 'בִּקְשָׁה מֶלַח', 'מֵהַשְּׁכֵנִים', 'בִּשְׁבִיל הָאוֹרְחִים'] }
 ];
-/* The questions on the final sheet, in its order: 1-4, 11-15, then question 16 (each malach's job, 'M'). */
+/* The questions in order: 1-15, then question 16 (each malach's job, 'M'). */
 const CORE = SHEET.map((it, i) => it.core ? i : -1).filter(i => i >= 0);
 const SEQ = [...CORE, 'M'];
+/* Cross It Out is played in two short halves that take turns: questions 1-7, then 8-16 (18 steps each). */
+const HALVES = [SEQ.slice(0, 7), SEQ.slice(7)];
 const MQ = 'מָה הָיָה הַתַּפְקִיד שֶׁל כָּל מַלְאָךְ?', MQ_EN = '<b>What</b> was each malach’s job?';
 const MALACHIM = [
   { k: 'א', name: 'גַּבְרִיאֵל', eng: 'Gavriel', job: 'לַהֲפֹךְ אֶת סְדוֹם', jen: 'to destroy Sedom' },
@@ -1499,9 +1502,10 @@ function answerKey() {
    Question 5: pick each malach's job. Score = steps done right on the first try. */
 const crossCount = it => it.q.filter(t => t.x).length + it.a.filter(a => typeof a !== 'string').length;
 /* Only the items Cross It Out actually walks (SEQ), not the whole sheet — otherwise the score is out of more than can be asked. */
-const crossTotal = () => SEQ.reduce((s, k) => s + (k === 'M' ? MALACHIM.length : crossCount(SHEET[k])), 0);
+const crossTotal = seq => seq.reduce((s, k) => s + (k === 'M' ? MALACHIM.length : crossCount(SHEET[k])), 0);
 function startCross() {
-  C = { i: 0, right: 0, total: crossTotal(), marks: [], combo: 0, bestCombo: 0 };
+  const half = store.get('crossHalf', 0) % 2, seq = HALVES[half];
+  C = { half, seq, i: 0, right: 0, total: crossTotal(seq), marks: [], combo: 0, bestCombo: 0 };
   crossQ();
 }
 function crossDots() { return `<div class="dots">${Array.from({ length: C.total }, (_, n) => `<span class="dot ${C.marks[n] === true ? 'g' : C.marks[n] === false ? 'b' : ''}"></span>`).join('')}</div>`; }
@@ -1512,15 +1516,15 @@ function crossStep(ok, item) {
   C.miss = false;
   const d = document.querySelectorAll('.dots .dot')[C.marks.length - 1]; if (d) d.className = 'dot ' + (ok ? 'g' : 'b');
 }
-const curItem = () => SHEET[SEQ[C.i]];
-const nextLabel = () => C.i + 1 < SEQ.length ? 'Next question ›' : 'See my score ›';
+const curItem = () => SHEET[C.seq[C.i]];
+const nextLabel = () => C.i + 1 < C.seq.length ? 'Next question ›' : 'See my score ›';
 function crossQ() {
-  if (C.i >= SEQ.length) return finishCross();
-  if (SEQ[C.i] === 'M') return crossMalachim();
+  if (C.i >= C.seq.length) return finishCross();
+  if (C.seq[C.i] === 'M') return crossMalachim();
   const it = curItem(), nx = it.q.filter(t => t.x).length;
   tapped = false;
   Object.assign(C, { phase: 'cross', miss: false, qMiss: false, logged: false, left: nx, fills: it.a.map((a, k) => typeof a === 'string' ? -1 : k).filter(k => k >= 0), fi: 0, newK: -1 });
-  app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${SEQ.length}</span>` + comboPill) + crossDots() + `
+  app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${C.seq.length}</span>` + comboPill) + crossDots() + `
     <div class="panel" id="panel"><div class="qnum">Question ${it.n}</div>${qHTML(it, nx > 0)}<div class="ans he" lang="he" id="ans" hidden></div><div class="en" id="ansen" hidden></div></div>
     <div class="say" id="say">${nx > 1 ? `Cross out the ${nx} words Morah crosses out.` : nx ? 'Cross out the question word.' : 'No question word to cross out here!'}</div>
     <div class="opts" id="opts"></div>`;
@@ -1584,7 +1588,7 @@ function crossFill() {
 }
 function crossMalachim() {
   Object.assign(C, { phase: 'fill', miss: false, mi: 0 });
-  app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${SEQ.length}</span>` + comboPill) + crossDots() + `
+  app.innerHTML = topbar('Cross It Out', `<span class="pill">${C.i + 1} of ${C.seq.length}</span>` + comboPill) + crossDots() + `
     <div class="panel" id="panel"><div class="qnum">Question 16</div><div class="q he" lang="he">${hw(MQ)}</div><div class="en">${MQ_EN}</div><div class="ans he" lang="he" id="ans"></div></div>
     <div class="say" id="say">No question word to cross out here! What was each malach’s job?</div>
     <div class="opts" id="opts"></div>`;
@@ -1619,8 +1623,9 @@ function drawMalachim() {
 function finishCross() {
   sendLog();
   const r = C.right, n = C.total, stars = r >= n ? 3 : r >= n - 2 ? 2 : r >= n / 2 ? 1 : 0;
-  const best = store.get('bestCross3', null), isBest = best == null || r > best, run = C.bestCombo || 0;
-  if (isBest) store.set('bestCross3', r);
+  store.set('crossHalf', C.half + 1);
+  const best = store.get('bestCross4', null), isBest = best == null || r > best, run = C.bestCombo || 0;
+  if (isBest) store.set('bestCross4', r);
   const rt = logRound({ mode: 'cross', score: r, total: n, label: `${r} / ${n}` });
   C = null;
   app.innerHTML = topbar('Cross It Out') + `
@@ -1630,7 +1635,7 @@ function finishCross() {
       <div>${r === n ? 'Perfect! Every step right the first time!' : stars >= 2 ? 'Great job!' : 'Keep practicing!'}${isBest && best != null ? ' New best!' : ''}</div>
       ${comboLine({ bestCombo: run })}
       ${rankHTML('cross', false, rt, n)}
-      <div class="actions"><button class="btnbig" id="again">\u{1F504} ${r === n ? 'Play again' : 'Try again \u2014 beat ' + Math.max(r, best || 0) + ' / ' + n}</button><button class="ghost" id="key">Answer Key</button><button class="ghost" id="menu">Menu</button></div>
+      <div class="actions"><button class="btnbig" id="again">\u{1F504} Play the other half ›</button><button class="ghost" id="key">Answer Key</button><button class="ghost" id="menu">Menu</button></div>
     </div>`;
   wireTop();
   $('again').onclick = startCross; $('key').onclick = answerKey; $('menu').onclick = home;
@@ -2255,7 +2260,7 @@ window.addEventListener('resize', () => { if ($('mapSec') && Math.abs(app.client
    The checklist on the Chumash page, Today's practice (weakest questions first, at most two from each part)
    and the practice test (a few questions from every part, one try each, English help off). */
 const SECS = CHUMASH_TEST.sections, ALL_SECS = [...SECS, ...CHUMASH_TEST.extra], secName = id => (ALL_SECS.find(s => s.id === id) || {}).name || '';
-const TEST_PLAN = { sheet1: 4, sheet3: 5, mal: 2, said: 4, sofiyot: 4, hipuch: 3 };   /* every written question, plus some of each word part */
+const TEST_PLAN = { sheet1: 4, sheet2: 6, sheet3: 5, mal: 2, said: 4, sofiyot: 4, hipuch: 3 };   /* every written question, plus some of each word part */
 function readyCardHTML() {
   const R = chumashReadiness(readLog()), pct = Math.round(100 * R.ready / R.total);
   return `<section class="ready" id="readyCard">
