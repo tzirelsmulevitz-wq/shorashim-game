@@ -231,6 +231,66 @@ mark { background: var(--mark); color: var(--mark-ink); border-radius: 5px; padd
    check?: { q, a, why, look }, choices: [{ text, to }] } or { paras, ending: { kind: super|good|oops, title, tip } } }. */
 const STORIES = [
   {
+    id: 'silver-hawk-ceiling-fan', title: 'The Silver Hawk and the Ceiling Fan', topic: 'Paper airplane contest', emoji: '✈️',
+    paras: [
+      'WHOOSH! Jack’s paper airplane zoomed across the shul social hall, and it landed in the ceiling fan. It was the last throw of the Winter Break Airplane Cup.',
+      'The whole hall gasped. Jack’s team, Ben, Sammy, and Ezra, stared up at the Silver Hawk. It sat on a fan blade, and the fan turned slowly, like a giant pinwheel. Mr. Goldfarb, the judge, held up his stopwatch. “A flight is measured from the launch to where the plane lands,” he said. A *launch* is the push that starts a flight. “You have two minutes.”',
+      '“Get a ladder!” Sammy cried. “No ladders,” said Mr. Goldfarb. “Rule number one.” Ben jumped. Sammy swung a broom. The plane was too high. *Tick, tick, tick* went the stopwatch.',
+      'Ezra pointed at the wall. “That big switch says FAN,” he said. “It has a HIGH button.” Jack looked at the slow, turning blade. Then he looked at the far wall, where the pretzel table stood. His eyes got wide.',
+      '“Ezra, stand by the switch,” Jack whispered. “Sammy, watch the blade. Shout when it points at the pretzels.” “Why?” asked Ben. “A fast spinner flings things off,” said Jack. “Like a wet dog!”',
+      'The blade crept around. Ben held his breath. “Almost… NOW!” Sammy yelled. Ezra smashed the HIGH button. *Zzzzwoooom!* The fan spun faster and faster, and the Silver Hawk shot off the blade like a stone from a slingshot.',
+      'It sailed over the juice table. It sailed over Mr. Goldfarb’s head. *PLOP!* It landed in the giant bowl of pretzels, and pretzels flew everywhere. The crowd was *astonished*. That means very, very surprised.',
+      'Sammy raced over with the measuring tape. “Forty-four feet!” he yelled. “A new record!” Mr. Goldfarb scratched his chin. “Rule number one says no ladders,” he said slowly. “It never says a word about fans.” He grinned. “Jack’s team wins!”',
+      'The prize was a tiny golden paper airplane. “Ezra,” Jack said, “this is thanks to your finger.” Then he hugged the trophy. “And nobody is *ever* throwing this one.”'
+    ],
+    predict: { after: 3, q: 'What do you think Jack will do to get the plane down?',
+      a: ['Use the fan to send it flying', 'Ask for a ladder', 'Give up and go home'],
+      clue: 'Ezra pointed at the wall. “That big switch says FAN,” he said.', reveal: 5 },
+    clues: [
+      { q: 'How can you tell Mr. Goldfarb is a fair judge?',
+        a: ['He follows the rules exactly, even when surprised', 'He lets his favorite team win', 'He likes to say no', 'He throws the planes himself'],
+        look: ['“It never says a word about fans.”'] },
+      { q: 'How can you tell the four friends are a good team?',
+        a: ['Each one had a job in the plan', 'They all did the same thing', 'They argued the whole time', 'Only Jack did anything'],
+        look: ['“Ezra, stand by the switch,” Jack whispered.', '“Sammy, watch the blade.'] }
+    ],
+    retell: ['Jack’s plane got stuck in the ceiling fan', 'Ben jumped and Sammy swung a broom', 'Jack planned to speed up the fan', 'The plane landed in the pretzel bowl', 'Mr. Goldfarb said Jack’s team won'],
+    details: [
+      { i: 1, a: ['Sammy swung a broom', 'Ben climbed a ladder', 'Ezra threw a shoe'] },
+      { i: 3, a: ['Pretzels flew everywhere', 'The plane landed in the juice', 'The plane hit the judge'] }
+    ],
+    qs: [
+      { q: 'Where did the Silver Hawk get stuck?',
+        a: ['On a ceiling fan blade', 'In the pretzel bowl', 'On a shelf', 'In Mr. Goldfarb’s hat'],
+        why: 'Jack’s plane landed on a fan blade high over the hall.',
+        look: ['It sat on a fan blade, and the fan turned slowly, like a giant pinwheel.'] },
+      { q: 'What was rule number one?',
+        a: ['No ladders', 'No pretzels', 'No broom', 'No fans'],
+        why: 'Mr. Goldfarb said ladders were not allowed, which is rule number one.',
+        look: ['“No ladders,” said Mr. Goldfarb. “Rule number one.”'] },
+      { q: 'Why did Jack want the fan to spin on HIGH?',
+        a: ['A fast spinner flings things off', 'The hall was too hot', 'He wanted to dry the pretzels', 'Ben asked him to'],
+        why: 'Jack knew a fast-spinning fan would fling the plane off, like water from a wet dog.',
+        look: ['“A fast spinner flings things off,” said Jack.'] },
+      { q: 'Why did Jack wait until the blade pointed at the pretzels?',
+        a: ['The plane would fly far across the hall', 'He was hungry', 'The stopwatch was broken', 'Sammy told a joke'],
+        why: 'The pretzel table was far away, so the plane would fly a long way.',
+        look: ['Then he looked at the far wall, where the pretzel table stood.', '“Sammy, watch the blade. Shout when it points at the pretzels.”'] },
+      { q: 'What does “astonished” mean?',
+        a: ['Very, very surprised', 'Very hungry', 'Fast asleep', 'Quite angry'],
+        why: 'The story tells you: astonished means very, very surprised.',
+        look: ['That means very, very surprised.'] },
+      { q: 'What does “like a stone from a slingshot” tell you about the plane?',
+        a: ['It shot off very fast', 'It floated slowly', 'It was made of stone', 'It fell straight down'],
+        why: 'A stone from a slingshot zooms out fast, just like the Silver Hawk.',
+        look: ['the Silver Hawk shot off the blade like a stone from a slingshot.'] },
+      { q: 'What is the big lesson of this story?',
+        a: ['Clever thinking and teamwork can solve a tricky problem', 'Never throw paper airplanes', 'Ladders are always best', 'Pretzels make planes fly'],
+        why: 'Jack made a clever plan and each friend did a job, so they solved the problem together.',
+        look: ['“Ezra, stand by the switch,” Jack whispered.'] }
+    ]
+  },
+  {
     id: 'operation-almond-tree', type: 'adventure', title: 'Operation Almond Tree', topic: 'Tu BiShvat mission', emoji: '🌳',
     start: 'start',
     nodes: {
